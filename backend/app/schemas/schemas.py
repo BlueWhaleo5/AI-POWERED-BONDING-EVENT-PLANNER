@@ -1,0 +1,164 @@
+"""
+Pydantic Schemas for BondAI API
+"""
+import uuid
+from datetime import datetime
+from typing import Optional
+from pydantic import BaseModel, EmailStr, Field
+
+
+# ─────────────────────────────── Auth ────
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+    full_name: Optional[str] = None
+    org_name: str  # Creates a new org on register
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: str
+    org_id: str
+    role: str
+
+
+# ─────────────────────────────── Venues ────
+
+class VenueBase(BaseModel):
+    name: str
+    city: str
+    district: Optional[str] = None
+    address: str
+    capacity_min: int = 10
+    capacity_max: int = 500
+    price_per_person: Optional[float] = None
+    avg_rating: Optional[float] = None
+    venue_types: list[str] = []
+    amenities: list[str] = []
+    suitable_activities: list[str] = []
+    image_urls: list[str] = []
+
+
+class VenueCreate(VenueBase):
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    data_sources: dict = {}
+
+
+class VenueResponse(VenueBase):
+    id: uuid.UUID
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    spatial_model_url: Optional[str] = None
+    data_quality_score: float
+    is_partner: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class VenueSearchRequest(BaseModel):
+    query: str = Field(description="Natural language query, e.g. 'Không gian ngoài trời 50 người HCM'")
+    # Required: search is always scoped to one province/city — this is also
+    # the Qdrant custom shard key, so it routes the query straight to that
+    # province's shard instead of scanning the whole collection.
+    city: str = Field(description="Province/city to search within, e.g. 'Hồ Chí Minh'")
+    capacity: Optional[int] = None
+    max_price_per_person: Optional[float] = None
+    venue_types: list[str] = []
+    amenities: list[str] = []
+    limit: int = Field(default=5, le=20)
+
+
+class VenueSearchResult(BaseModel):
+    venue: VenueResponse
+    relevance_score: float
+
+
+# ─────────────────────────────── Proposals ────
+
+class InputMatrix(BaseModel):
+    budget_total: float = Field(description="Tổng ngân sách (VNĐ)")
+    team_size: int = Field(ge=5, le=5000, description="Số lượng người tham gia")
+    event_date: Optional[str] = None  # ISO date string
+    duration_days: int = Field(default=1, ge=1, le=7)
+    city: str = "Ho Chi Minh City"
+    objectives: list[str] = Field(
+        description="Mục tiêu sự kiện",
+        examples=[["team_bonding", "celebration", "kickoff", "training"]]
+    )
+    soft_requirements: Optional[str] = Field(
+        default=None,
+        description="Yêu cầu mềm bằng ngôn ngữ tự nhiên",
+        examples=["Muốn không gian xanh, view đẹp, có bể bơi"]
+    )
+    excluded_activities: list[str] = []
+
+
+class ProposalCreate(BaseModel):
+    input_matrix: InputMatrix
+
+
+class ProposalStatusResponse(BaseModel):
+    id: uuid.UUID
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProposalResponse(BaseModel):
+    id: uuid.UUID
+    status: str
+    input_matrix: dict
+    content: Optional[dict] = None
+    share_token: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ─────────────────────────────── Voting ────
+
+class VoteSessionCreate(BaseModel):
+    expires_hours: int = Field(default=72, ge=1, le=168)
+
+
+class VoteSessionResponse(BaseModel):
+    id: uuid.UUID
+    public_token: str
+    voting_url: str
+    expires_at: Optional[datetime]
+
+
+class VoteSubmit(BaseModel):
+    voter_name: str = Field(min_length=1, max_length=100)
+    venue_id: uuid.UUID
+    rating: int = Field(ge=1, le=5)
+    feedback: Optional[str] = None
+
+
+# ─────────────────────────────── Generic ────
+
+class TaskStatusResponse(BaseModel):
+    task_id: str
+    status: str
+    result: Optional[dict] = None
+    error: Optional[str] = None
+
+
+class PaginatedResponse(BaseModel):
+    items: list
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

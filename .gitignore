@@ -1,0 +1,45 @@
+# Environment & Virtual Envs
+.env
+venv/
+env/
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python build/cache
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+.next/
+out/
+build/
+dist/
+.vercel
+*.tsbuildinfo
+
+# Project specific
+.claude/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Tránh commit nhầm các file môi trường khác
+.env.*
+!.env.example

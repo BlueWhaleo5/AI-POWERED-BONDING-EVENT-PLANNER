@@ -1,0 +1,70 @@
+# docker-compose.yml — Local Development Services
+# Only includes services you can't easily use as free cloud tier
+# (MinIO for object storage, Redis for task queue/cache)
+#
+# Supabase PostgreSQL and Qdrant Cloud are used as free cloud services.
+# Run: docker-compose up -d
+
+services:
+  # ---------------------------------------------------
+  # MinIO — S3-compatible Object Storage (local dev)
+  # Production equivalent: Cloudflare R2 (free 10GB)
+  # Same code, just different .env values
+  # ---------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    container_name: bondai_minio
+    ports:
+      - "9000:9000"       # S3 API endpoint
+      - "9001:9001"       # MinIO Console (Web UI)
+    environment:
+      MINIO_ROOT_USER: bondai
+      MINIO_ROOT_PASSWORD: bondai_secret
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ---------------------------------------------------
+  # Redis — Task queue broker + cache
+  # Production equivalent: Upstash Redis (free serverless)
+  # ---------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: bondai_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  # ---------------------------------------------------
+  # MinIO bucket initialization (runs once then exits)
+  # Creates the default buckets needed by BondAI
+  # ---------------------------------------------------
+  minio-init:
+    image: minio/mc:latest
+    container_name: bondai_minio_init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 bondai bondai_secret;
+      mc mb --ignore-existing local/bondai-venues;
+      mc mb --ignore-existing local/bondai-spatial;
+      mc anonymous set public local/bondai-venues;
+      mc anonymous set public local/bondai-spatial;
+      echo '✅ MinIO buckets ready';
+      "
+    restart: "no"
+
+volumes:
+  minio_data:
+  redis_data:

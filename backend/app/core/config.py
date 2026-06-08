@@ -1,0 +1,59 @@
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # App
+    APP_ENV: str = "development"
+    SECRET_KEY: str = "changeme"
+
+    # Database (Supabase PostgreSQL - only use for DB, not storage)
+    DATABASE_URL: str
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    SUPABASE_SERVICE_KEY: str = ""
+
+    # Qdrant
+    QDRANT_URL: str
+    QDRANT_API_KEY: str
+    QDRANT_COLLECTION_NAME: str = "bondai_venues"
+    # Custom sharding: one shard key per province/city (~63 in Vietnam + headroom).
+    # Search/upsert always scope by city, so Qdrant routes straight to that
+    # province's shard instead of scanning the whole collection.
+    QDRANT_SHARD_NUMBER: int = 64
+
+    # LLM (Free)
+    GOOGLE_API_KEY: str
+    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.1-8b-instant"
+
+    # Embedding (Gemini free)
+    EMBEDDING_MODEL: str = "models/text-embedding-004"
+
+    # Redis (local Docker or Upstash in prod)
+    REDIS_URL: str = "redis://localhost:6379/0"
+
+    # S3-Compatible Object Storage
+    # Dev:  MinIO (docker-compose)
+    # Prod: Cloudflare R2 (free 10GB) — same code, just change .env
+    S3_ENDPOINT_URL: str = "http://localhost:9000"
+    S3_ACCESS_KEY: str = "bondai"
+    S3_SECRET_KEY: str = "bondai_secret"
+    S3_REGION: str = "us-east-1"          # MinIO ignores this; R2 uses "auto"
+    S3_BUCKET_VENUES: str = "bondai-venues"
+    S3_BUCKET_SPATIAL: str = "bondai-spatial"
+    S3_BUCKET_RAW: str = "bondai-raw"
+    # Public base URL for serving files
+    # Dev:  http://localhost:9000
+    # Prod: https://pub-xxxx.r2.dev  (Cloudflare R2 public domain)
+    S3_PUBLIC_URL: str = "http://localhost:9000"
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()

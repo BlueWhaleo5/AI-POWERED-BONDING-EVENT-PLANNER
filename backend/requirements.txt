@@ -1,0 +1,47 @@
+# Web Framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+psycopg2-binary==2.9.10  # sync driver used by Alembic migrations
+alembic==1.14.0
+geoalchemy2==0.16.0
+
+# S3-Compatible Object Storage (MinIO local, Cloudflare R2 in prod)
+aioboto3==13.3.0
+
+# Vector DB
+qdrant-client==1.12.1
+
+# AI / LLM
+langchain==0.3.10
+langchain-google-genai==2.0.7
+langchain-groq==0.2.2
+google-generativeai==0.8.3
+
+# HTTP / Async
+httpx==0.28.0
+aiofiles==24.1.0
+
+# Scraping
+playwright==1.49.0
+beautifulsoup4==4.12.3
+lxml==5.3.0
+scrapy==2.12.0
+
+# Task Queue
+celery[redis]==5.4.0
+redis==5.2.0
+
+# Validation & Config
+pydantic[email]==2.10.3
+pydantic-settings==2.6.1
+python-dotenv==1.0.1
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Utilities
+python-multipart==0.0.19
+pillow==11.0.0
