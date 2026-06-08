@@ -13,9 +13,10 @@ from app.services.scraper.venue_scraper import run_osm_seed
 
 async def main():
     cities = [
-        ("Ho Chi Minh City", 300),
-        ("Hanoi", 200),
-        ("Da Nang", 100),
+        ("Ho Chi Minh City", 200),
+        ("Phan Thiet", 200),
+        ("Nha Trang", 100),
+        ("Vung Tau", 300),
     ]
     async with AsyncSessionLocal() as db:
         for city, limit in cities:

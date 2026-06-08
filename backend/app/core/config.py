@@ -28,6 +28,20 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.1-8b-instant"
 
+    # Google Places API — optional enrichment for OSM-sourced venues
+    # (rating, review_count, price tier, formatted address, photos).
+    # OSM has near-zero coverage of these fields; Places fills the gap.
+    # Leave blank to skip enrichment (scraper still works, just thinner data).
+    GOOGLE_PLACES_API_KEY: str = ""
+    # Hard cap on Places API calls (Find Place + Details, ~2 calls/venue) per
+    # single scrape run — Places is a *paid* API (Google grants ~$200/month
+    # free credit, then bills per request, more for rating/price/photo
+    # fields). This cap is the safety valve that keeps a big seed run (or an
+    # accidental re-run) from silently burning through quota/credit. Lower it
+    # for cautious testing, raise it once you're confident about the cost
+    # per run; 0 disables enrichment outright regardless of the API key.
+    GOOGLE_PLACES_MAX_ENRICH_PER_RUN: int = 50
+
     # Embedding (Gemini free)
     EMBEDDING_MODEL: str = "models/text-embedding-004"
 

@@ -1,0 +1,4320 @@
+[
+  {
+    "name": "Cửa Hàng Bánh Tôm Hồ Tây",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0473212,
+    "longitude": 105.8376261,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "310727632",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Đức Thái",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0340035,
+    "longitude": 105.8471444,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "335641430",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Cây Bàng Đổ",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0273274,
+    "longitude": 105.8220368,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "422416741",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Kafa",
+    "address": "Đường Nguyễn Khánh Toàn",
+    "city": "Hanoi",
+    "latitude": 21.0378611,
+    "longitude": 105.8010007,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "423736651",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Chay Phương Nam",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0222319,
+    "longitude": 105.84695,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442030353",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà hàng Nam Phương",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0217552,
+    "longitude": 105.8563856,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442030367",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nha Hang Little Italian",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0169539,
+    "longitude": 105.852831,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442030389",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nha Hang Indochine",
+    "address": "Nam Ngư",
+    "city": "Hanoi",
+    "latitude": 21.0265868,
+    "longitude": 105.8430053,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442031761",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Prince",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0273109,
+    "longitude": 105.8435309,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442031782",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Somerset Grand Hanoi",
+    "address": "Phố Hai Bà Trưng",
+    "city": "Hanoi",
+    "latitude": 21.0258326,
+    "longitude": 105.8463672,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442033049",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Big One",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0098613,
+    "longitude": 105.8476486,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442910045",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0113724,
+    "longitude": 105.8495887,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442977691",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Sushi Tiger",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.028523,
+    "longitude": 105.8061561,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "442994566",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Thành Công",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0137437,
+    "longitude": 105.8132213,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "446033479",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trà Xuân Tửu",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0297549,
+    "longitude": 105.8277638,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "446043000",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cây Si",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0288674,
+    "longitude": 105.8431006,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "446043425",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà hàng Thành Lộc",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0083549,
+    "longitude": 105.8567708,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "446044222",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Hao",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.041759,
+    "longitude": 105.8702416,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "481837528",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Đông Á",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0353948,
+    "longitude": 105.8533211,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "707253009",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Thu Giang Guest House",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0316783,
+    "longitude": 105.8479749,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "707253042",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Real Darling Cafe Guesthouse",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0326388,
+    "longitude": 105.8495639,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488307",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Classic 2",
+    "address": "Lương Ngọc Quyến",
+    "city": "Hanoi",
+    "latitude": 21.0346495,
+    "longitude": 105.8517404,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488311",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Indochina Queen",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0354757,
+    "longitude": 105.8527489,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488313",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Backpackers",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0293871,
+    "longitude": 105.8480711,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488315",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Phoenix II",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0354506,
+    "longitude": 105.8525879,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488335",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phu Hoa",
+    "address": "Lương Văn Can",
+    "city": "Hanoi",
+    "latitude": 21.0334478,
+    "longitude": 105.8500291,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488337",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Little Hanoi Diamond",
+    "address": "Bát Đàn",
+    "city": "Hanoi",
+    "latitude": 21.033677,
+    "longitude": 105.8476149,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488339",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Little Hanoi",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0349399,
+    "longitude": 105.8469714,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488342",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Prince Hotel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0347507,
+    "longitude": 105.8516905,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488343",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Classic",
+    "address": "Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.032831,
+    "longitude": 105.8539652,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488382",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Prince 57 Hotel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0326352,
+    "longitude": 105.8539615,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488383",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Youth",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0331149,
+    "longitude": 105.8504878,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488386",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tien Thuy Hotel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0321235,
+    "longitude": 105.8549831,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488387",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Gecko 2",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0334005,
+    "longitude": 105.85244,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708488388",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Lotus",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0308292,
+    "longitude": 105.8493639,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708630499",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Zephyr Hotel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0256167,
+    "longitude": 105.8514292,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708630512",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Bạch Tùng Điệp",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0329471,
+    "longitude": 105.847996,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708695655",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Camellia",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.033588,
+    "longitude": 105.852824,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708695656",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Gecko III",
+    "address": "Bát Đàn",
+    "city": "Hanoi",
+    "latitude": 21.0336704,
+    "longitude": 105.8473559,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708695657",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Drift Backpackers Hostel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0191472,
+    "longitude": 105.8484037,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708695659",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Maison D'Hanoi",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0311045,
+    "longitude": 105.8494873,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "708698000",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Little Hanoi",
+    "address": "Phố Hàng Gai",
+    "city": "Hanoi",
+    "latitude": 21.0321895,
+    "longitude": 105.850937,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721788305",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng New Day",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0346545,
+    "longitude": 105.853359,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721788307",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn Ngon - Phan Bội Châu",
+    "address": "Phố Phan Bội Châu",
+    "city": "Hanoi",
+    "latitude": 21.0262611,
+    "longitude": 105.8434161,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721836715",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Xoi Van Anh",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.033942,
+    "longitude": 105.8546062,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721836727",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Nola",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0340721,
+    "longitude": 105.8535859,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721836730",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Sushi Hokkaido Sachi",
+    "address": "Phố Trần Hưng Đạo",
+    "city": "Hanoi",
+    "latitude": 21.0202197,
+    "longitude": 105.8543053,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721906714",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Khazaana Indian",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0286735,
+    "longitude": 105.857296,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721906718",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tandoor Indian Cuisine",
+    "address": "Phố Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0335791,
+    "longitude": 105.8537345,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "721906721",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The King Cafe",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0348473,
+    "longitude": 105.8515895,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723642233",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ladybird",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0357539,
+    "longitude": 105.8515631,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723642240",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Gecko",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0348198,
+    "longitude": 105.8525664,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723642244",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tamarind Cafe",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0341589,
+    "longitude": 105.8533099,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723642373",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Âu Lạc Brazil II",
+    "address": "Phố Cao Bá Quát",
+    "city": "Hanoi",
+    "latitude": 21.0298564,
+    "longitude": 105.8409205,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723671517",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Mediterraneo",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0288946,
+    "longitude": 105.8498777,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723671523",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Classico",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.025414,
+    "longitude": 105.8451399,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723671525",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng La Badiane",
+    "address": "Nam Ngư",
+    "city": "Hanoi",
+    "latitude": 21.0265884,
+    "longitude": 105.8432573,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723684563",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoa Sữa",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0212237,
+    "longitude": 105.8474967,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723684568",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Half Man Half Noodle",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0350466,
+    "longitude": 105.8530045,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "723795403",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê AnAn",
+    "address": "Phùng Chí Kiên",
+    "city": "Hanoi",
+    "latitude": 21.0446359,
+    "longitude": 105.8027367,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "733355066",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Pho 10",
+    "address": "Phố Lý Quốc Sư",
+    "city": "Hanoi",
+    "latitude": 21.0304724,
+    "longitude": 105.8488474,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "773601261",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Puku",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0294934,
+    "longitude": 105.8435381,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "773601263",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Rising Dragon",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0324116,
+    "longitude": 105.8539573,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155034",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Elegance 2",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0346906,
+    "longitude": 105.8535697,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155036",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Sunshine Palace",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0350341,
+    "longitude": 105.8533618,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155037",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Joseph's",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0282816,
+    "longitude": 105.8483502,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155042",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Boutique",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0379401,
+    "longitude": 105.8518102,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155047",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Blue Star",
+    "address": "Bát Đàn",
+    "city": "Hanoi",
+    "latitude": 21.0336734,
+    "longitude": 105.8474742,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155050",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Cozy 2",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0327548,
+    "longitude": 105.8537342,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "779155052",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Hồ Thanh Nhàn",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.005952,
+    "longitude": 105.8591623,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "915321863",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Sheraton Hanoi",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0597444,
+    "longitude": 105.8320123,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "922396410",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Thai Village",
+    "address": "Phố Lê Thái Tổ",
+    "city": "Hanoi",
+    "latitude": 21.0320076,
+    "longitude": 105.8512129,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "963611886",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Thaison I",
+    "address": "Phố Hàng Vôi",
+    "city": "Hanoi",
+    "latitude": 21.0305739,
+    "longitude": 105.8564189,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "963611948",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hà Nội Emerald",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0339948,
+    "longitude": 105.8535544,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250535",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Sunshine 2",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0343564,
+    "longitude": 105.8533288,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250543",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Especen",
+    "address": "Phố Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0333592,
+    "longitude": 105.8537508,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250546",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Bamboo",
+    "address": "Phố Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0331185,
+    "longitude": 105.8537687,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250553",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Wings",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0340122,
+    "longitude": 105.8532958,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250573",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Friendly",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0347247,
+    "longitude": 105.8533643,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250577",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hoà Bình Palace",
+    "address": "Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0330675,
+    "longitude": 105.8539845,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250583",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Allura",
+    "address": "Hàng Bạc",
+    "city": "Hanoi",
+    "latitude": 21.0338753,
+    "longitude": 105.8536358,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250584",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Wings II",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0341376,
+    "longitude": 105.8535652,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "969250591",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trang Anh",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0329897,
+    "longitude": 105.8528307,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "970139638",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Salute Hotel",
+    "address": "Phố Hàng Dầu",
+    "city": "Hanoi",
+    "latitude": 21.0319667,
+    "longitude": 105.8540409,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "970139640",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phú Long Hotel",
+    "address": "Phố Cầu Gỗ",
+    "city": "Hanoi",
+    "latitude": 21.0323049,
+    "longitude": 105.8534066,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "970139680",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi A1",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0320927,
+    "longitude": 105.8536784,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "970139684",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Indochina",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0315137,
+    "longitude": 105.8547329,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973960998",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Asia Palace",
+    "address": "Phố Hàng Tre",
+    "city": "Hanoi",
+    "latitude": 21.0317015,
+    "longitude": 105.8556478,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961006",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Gia Bảo Grand",
+    "address": "Phố Lò Sũ",
+    "city": "Hanoi",
+    "latitude": 21.0314953,
+    "longitude": 105.8549091,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961026",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Elegance",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0314996,
+    "longitude": 105.854844,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961077",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Happy",
+    "address": "Lò Sũ",
+    "city": "Hanoi",
+    "latitude": 21.0314439,
+    "longitude": 105.8552823,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961090",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ba Ba",
+    "address": "Hoàng Quốc Việt",
+    "city": "Hanoi",
+    "latitude": 21.0460387,
+    "longitude": 105.8009777,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961102",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Boss",
+    "address": "Lò Sũ",
+    "city": "Hanoi",
+    "latitude": 21.0314436,
+    "longitude": 105.8552453,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "973961107",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Toshi Fusion",
+    "address": "Trần Hưng Đạo",
+    "city": "Hanoi",
+    "latitude": 21.0200182,
+    "longitude": 105.8562112,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "975757197",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Astoria",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0292242,
+    "longitude": 105.8454081,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "976474319",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trang An",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0321562,
+    "longitude": 105.85026,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "977647354",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Duy Lê Malraux",
+    "address": "Phố Hàng Bông",
+    "city": "Hanoi",
+    "latitude": 21.0313388,
+    "longitude": 105.8489482,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "977647355",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Nam Hải",
+    "address": "Đường Thành",
+    "city": "Hanoi",
+    "latitude": 21.0312401,
+    "longitude": 105.8472175,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "977668026",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "PAN",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0286011,
+    "longitude": 105.8437682,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "977668073",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Son Thanh",
+    "address": "Đường Thành",
+    "city": "Hanoi",
+    "latitude": 21.0307814,
+    "longitude": 105.8472039,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "977668089",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Orick Coffee",
+    "address": "Phố Lý Thường Kiệt",
+    "city": "Hanoi",
+    "latitude": 21.0242859,
+    "longitude": 105.8476001,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037575",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Stars",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0337024,
+    "longitude": 105.8542552,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037587",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Van Viet Cafe",
+    "address": "Lý Thường Kiệt",
+    "city": "Hanoi",
+    "latitude": 21.0231794,
+    "longitude": 105.8516744,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037588",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Bảo Anh",
+    "address": "Phố Phủ Doãn",
+    "city": "Hanoi",
+    "latitude": 21.0294692,
+    "longitude": 105.8479138,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037609",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Yakiniku Shiki",
+    "address": "Phố Hàng Tre",
+    "city": "Hanoi",
+    "latitude": 21.0336059,
+    "longitude": 105.8548258,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037617",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Rose Hotel",
+    "address": "Đường Thành",
+    "city": "Hanoi",
+    "latitude": 21.0311286,
+    "longitude": 105.8472821,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037656",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nam Hải",
+    "address": "Phố Phủ Doãn",
+    "city": "Hanoi",
+    "latitude": 21.029546,
+    "longitude": 105.8479124,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037690",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Backpackers Palace",
+    "address": "Bát Đàn",
+    "city": "Hanoi",
+    "latitude": 21.0336742,
+    "longitude": 105.8475063,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "993037727",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Cosa Nostra",
+    "address": "Phố Tông Đản",
+    "city": "Hanoi",
+    "latitude": 21.0255087,
+    "longitude": 105.8579872,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "995391083",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Rainbow Homestay",
+    "address": "Phố Tông Đản",
+    "city": "Hanoi",
+    "latitude": 21.0268165,
+    "longitude": 105.8575022,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "995391099",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Spark",
+    "address": "Phố Hàng Thùng",
+    "city": "Hanoi",
+    "latitude": 21.0323652,
+    "longitude": 105.8547395,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "997997446",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Cozy",
+    "address": "Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0324325,
+    "longitude": 105.8537078,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "997997591",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Red bean",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0342414,
+    "longitude": 105.8533178,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "997997620",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Asia Palace",
+    "address": "Phố Nguyễn Hữu Huân",
+    "city": "Hanoi",
+    "latitude": 21.0324639,
+    "longitude": 105.8544065,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "997997878",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Orchid",
+    "address": "Hàng Bè",
+    "city": "Hanoi",
+    "latitude": 21.0327409,
+    "longitude": 105.8539635,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "997997893",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Elegance",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0319655,
+    "longitude": 105.848102,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "998227347",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Green Mango",
+    "address": "Hàng Quạt",
+    "city": "Hanoi",
+    "latitude": 21.0329639,
+    "longitude": 105.8498165,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "998227583",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Charming",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0319242,
+    "longitude": 105.8479383,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "998227765",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Eclipse",
+    "address": "Hàng Quạt",
+    "city": "Hanoi",
+    "latitude": 21.0328812,
+    "longitude": 105.8495832,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "998227908",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê HAN",
+    "address": "Phố Hàng Bạc",
+    "city": "Hanoi",
+    "latitude": 21.0338728,
+    "longitude": 105.8543107,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "998227946",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Huy",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0264433,
+    "longitude": 105.8368669,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1000087283",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Chả Cá Văn Miếu",
+    "address": "Phố Văn Miếu",
+    "city": "Hanoi",
+    "latitude": 21.0296628,
+    "longitude": 105.8369362,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1000087449",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Vanmieu Hotel",
+    "address": "Phố Quốc Tử Giám",
+    "city": "Hanoi",
+    "latitude": 21.0266394,
+    "longitude": 105.8370864,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1000087537",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Deluxe",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0346071,
+    "longitude": 105.8472826,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1051500347",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Newlife",
+    "address": "Phố Đặng Văn Ngữ",
+    "city": "Hanoi",
+    "latitude": 21.01139,
+    "longitude": 105.831552,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1279138536",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê 4 Seasons",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.039025,
+    "longitude": 105.79953,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1280194195",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê MVTTS",
+    "address": "Nhà Thờ",
+    "city": "Hanoi",
+    "latitude": 21.0284992,
+    "longitude": 105.8484194,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1308439468",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Heart",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0315071,
+    "longitude": 105.8505621,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1378877102",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Sunrise",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0314747,
+    "longitude": 105.850246,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1378877103",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Morning Star",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0317073,
+    "longitude": 105.8507545,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1388459780",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Win Hotel",
+    "address": "Hàng Hành",
+    "city": "Hanoi",
+    "latitude": 21.0314317,
+    "longitude": 105.8502016,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1388459783",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Royal Hotel",
+    "address": "Phố Hàng Cháo",
+    "city": "Hanoi",
+    "latitude": 21.0295866,
+    "longitude": 105.8349908,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1388478348",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Especen Hotel",
+    "address": "Thọ Xương",
+    "city": "Hanoi",
+    "latitude": 21.029055,
+    "longitude": 105.8485059,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1491593858",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Trang",
+    "address": "Phố Văn Miếu",
+    "city": "Hanoi",
+    "latitude": 21.027956,
+    "longitude": 105.8363073,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1497544853",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Silk Path",
+    "address": "Phố Hàng Bông",
+    "city": "Hanoi",
+    "latitude": 21.0288266,
+    "longitude": 105.844549,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1589474694",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê AnAn",
+    "address": "Phố Lý Quốc Sư",
+    "city": "Hanoi",
+    "latitude": 21.0301997,
+    "longitude": 105.848958,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1629328703",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Rising Dragon Villa",
+    "address": "Phố Bát Sứ",
+    "city": "Hanoi",
+    "latitude": 21.0345522,
+    "longitude": 105.8474998,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1637382217",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Chả Cá Thủy Hồng",
+    "address": "12 Hàng Gà, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "city": "Hanoi",
+    "latitude": 21.0361852,
+    "longitude": 105.8469741,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1671744985",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden LakeView",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0315942,
+    "longitude": 105.8507125,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1968198294",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Hanoi Blue Sky",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0378367,
+    "longitude": 105.8472526,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2055346105",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Highway 4",
+    "address": "Ngõ 575 Kim Mã",
+    "city": "Hanoi",
+    "latitude": 21.029439,
+    "longitude": 105.8092811,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2175084765",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Calypso Grand",
+    "address": "Phố Cửa Đông",
+    "city": "Hanoi",
+    "latitude": 21.0344421,
+    "longitude": 105.8462418,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2184629072",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn La Dolce Vita",
+    "address": "Phố Hàng Bồ",
+    "city": "Hanoi",
+    "latitude": 21.0337977,
+    "longitude": 105.8491788,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2197076897",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Danly",
+    "address": "Phố Đào Tấn",
+    "city": "Hanoi",
+    "latitude": 21.0326893,
+    "longitude": 105.8088142,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2244975458",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Mai",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0332046,
+    "longitude": 105.846031,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2255900926",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Green Diamond",
+    "address": "Hàng Bạc",
+    "city": "Hanoi",
+    "latitude": 21.0340919,
+    "longitude": 105.8515126,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217982",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Gecko",
+    "address": "Phố Hàng Bồ",
+    "city": "Hanoi",
+    "latitude": 21.0338049,
+    "longitude": 105.8481266,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217984",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Linh",
+    "address": "Hàng Buồm",
+    "city": "Hanoi",
+    "latitude": 21.0356987,
+    "longitude": 105.8513898,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217985",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Media Central",
+    "address": "Phố Hàng Bạc",
+    "city": "Hanoi",
+    "latitude": 21.0341357,
+    "longitude": 105.8513362,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217986",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Asian Ruby",
+    "address": "Lương Ngọc Quyến",
+    "city": "Hanoi",
+    "latitude": 21.0346357,
+    "longitude": 105.852058,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217988",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Moment",
+    "address": "Phố Hàng Cân",
+    "city": "Hanoi",
+    "latitude": 21.0346758,
+    "longitude": 105.8497899,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217989",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Blue Butterfly",
+    "address": "Mã Mây",
+    "city": "Hanoi",
+    "latitude": 21.0347487,
+    "longitude": 105.8535038,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217990",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Essence",
+    "address": "Ngô Hai Tuong",
+    "city": "Hanoi",
+    "latitude": 21.0345271,
+    "longitude": 105.852037,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2256217991",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Indochina Queen II",
+    "address": "Thuốc Bắc",
+    "city": "Hanoi",
+    "latitude": 21.0346794,
+    "longitude": 105.8482222,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067317",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Oscar Hotel",
+    "address": "Hàng Thiếc",
+    "city": "Hanoi",
+    "latitude": 21.0333615,
+    "longitude": 105.8479638,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067319",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Chả Cá Cà Cuống",
+    "address": "Phố Chả Cá",
+    "city": "Hanoi",
+    "latitude": 21.0356006,
+    "longitude": 105.8492956,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067320",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quoc Hoa Hanoi Hotel",
+    "address": "Bát Đàn",
+    "city": "Hanoi",
+    "latitude": 21.0338392,
+    "longitude": 105.8476882,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067322",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Sun Palace",
+    "address": "Hàng Quạt",
+    "city": "Hanoi",
+    "latitude": 21.0326664,
+    "longitude": 105.8496242,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067323",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Victory Hotel",
+    "address": "Hàng Quạt",
+    "city": "Hanoi",
+    "latitude": 21.0329421,
+    "longitude": 105.8502358,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067324",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Rainbow Hotel",
+    "address": "Phố Hàng Cân",
+    "city": "Hanoi",
+    "latitude": 21.0348688,
+    "longitude": 105.8495282,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067325",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn A25",
+    "address": "Hàng Thiếc",
+    "city": "Hanoi",
+    "latitude": 21.0331192,
+    "longitude": 105.8477167,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2259067326",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Aha",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0343276,
+    "longitude": 105.8471067,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2272708929",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Kiến",
+    "address": "Hoa Lư",
+    "city": "Hanoi",
+    "latitude": 21.0092618,
+    "longitude": 105.8476382,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276420302",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Đông Thanh",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.034422,
+    "longitude": 105.8463831,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2308781226",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Aroi",
+    "address": "Phố Hàng Gà",
+    "city": "Hanoi",
+    "latitude": 21.0344932,
+    "longitude": 105.8471336,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2308781230",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Ngog Mai Hotel",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0344071,
+    "longitude": 105.8464358,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2308781236",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn First Eden",
+    "address": "Phố Hàng Bún",
+    "city": "Hanoi",
+    "latitude": 21.0417959,
+    "longitude": 105.8451291,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2310501025",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Green Park",
+    "address": "Phố Trần Nhân Tông",
+    "city": "Hanoi",
+    "latitude": 21.0171605,
+    "longitude": 105.848638,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2366843101",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Mai",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0190238,
+    "longitude": 105.8482211,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2366849406",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cơm Cường",
+    "address": "Nguyễn Bỉnh Khiêm",
+    "city": "Hanoi",
+    "latitude": 21.0174867,
+    "longitude": 105.8484165,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2366849408",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng New Sake 1",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0307862,
+    "longitude": 105.8194213,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399180441",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "PAKU PAKU(波食波食）",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0307817,
+    "longitude": 105.8193586,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399180442",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Pizza Hut",
+    "address": "Kim Mã",
+    "city": "Hanoi",
+    "latitude": 21.0303431,
+    "longitude": 105.8159146,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399180443",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Koto",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0296823,
+    "longitude": 105.8102219,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399188052",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Kurama(蔵馬）",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.029746,
+    "longitude": 105.810586,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399188053",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Totoya(ととや）",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.029967,
+    "longitude": 105.812293,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399188054",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Izakaya Yancha",
+    "address": "Phố Kim Mã",
+    "city": "Hanoi",
+    "latitude": 21.0294166,
+    "longitude": 105.8090898,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399194698",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Kitaguni",
+    "address": "Phố Kim Mã",
+    "city": "Hanoi",
+    "latitude": 21.0292029,
+    "longitude": 105.8074289,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399239575",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Ofukuro",
+    "address": "Phố Kim Mã",
+    "city": "Hanoi",
+    "latitude": 21.0285111,
+    "longitude": 105.806208,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2399239576",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Holiday Silver",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0295372,
+    "longitude": 105.8488609,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2415953203",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi 3B",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0342102,
+    "longitude": 105.8535067,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2446633202",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Friendly Backpacker",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0346404,
+    "longitude": 105.8544732,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2446633698",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Golden Cyclo",
+    "address": "Ngõ Trạm, Hang Bong Street",
+    "city": "Hanoi",
+    "latitude": 21.030567,
+    "longitude": 105.845517,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2476338243",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Art Trendy",
+    "address": "Hàng Bút",
+    "city": "Hanoi",
+    "latitude": 21.0349537,
+    "longitude": 105.8480111,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2478242282",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tu Linh Palace Hotel",
+    "address": "Hàng Gà",
+    "city": "Hanoi",
+    "latitude": 21.0364254,
+    "longitude": 105.8470343,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2478249568",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Giang",
+    "address": "Đường Yên Phụ",
+    "city": "Hanoi",
+    "latitude": 21.041456,
+    "longitude": 105.848997,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2523425211",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Cầu Giấy",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0325542,
+    "longitude": 105.7992324,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2545040256",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Santa Barbara Hotel",
+    "address": "Phố Quán Thánh",
+    "city": "Hanoi",
+    "latitude": 21.0411871,
+    "longitude": 105.8444866,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2575726464",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Chuối",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0131504,
+    "longitude": 105.8617279,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2577863960",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hồ Hoàn Kiếm",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0305634,
+    "longitude": 105.8495539,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2579706614",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở Cường",
+    "address": "Phố Hàng Muối",
+    "city": "Hanoi",
+    "latitude": 21.0339341,
+    "longitude": 105.8548223,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2587491495",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Moon View",
+    "address": "Phố Cửa Bắc",
+    "city": "Hanoi",
+    "latitude": 21.042821,
+    "longitude": 105.8428755,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2587514012",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Marriotte Ibiz City Hotel",
+    "address": "Lương Ngọc Quyến",
+    "city": "Hanoi",
+    "latitude": 21.0347635,
+    "longitude": 105.8518089,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2859940472",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Khách Madam Moon 2",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0315703,
+    "longitude": 105.8506713,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2921270061",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Khách Hanoi Guesthouse",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0344162,
+    "longitude": 105.8535098,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2921270062",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "Hoàng Cầu",
+    "city": "Hanoi",
+    "latitude": 21.0188481,
+    "longitude": 105.8249754,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3036397234",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hanoi Golden Moon",
+    "address": "Phố Nguyễn Hữu Huân",
+    "city": "Hanoi",
+    "latitude": 21.0327085,
+    "longitude": 105.8545846,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3182140621",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "San Ho",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0249031,
+    "longitude": 105.8452599,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3189922817",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Medallion",
+    "address": "",
+    "city": "Hanoi",
+    "latitude": 21.0360324,
+    "longitude": 105.8532614,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3189922818",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Lavender Central Hotel",
+    "address": "Phố Hàng Bạc",
+    "city": "Hanoi",
+    "latitude": 21.0337956,
+    "longitude": 105.8530368,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3222752022",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  }
+]

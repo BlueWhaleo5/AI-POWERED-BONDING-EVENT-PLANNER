@@ -1,0 +1,6376 @@
+[
+  {
+    "name": "Cà Phê Acoustic",
+    "address": "Ngô Thời Nhiệm",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7811643,
+    "longitude": 106.6898451,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "714567078",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Sỏi Đá",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7809198,
+    "longitude": 106.689929,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "714567113",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Du Miên",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7923386,
+    "longitude": 106.6760528,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "715623189",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Mê Khúc",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7987704,
+    "longitude": 106.6865074,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "718436409",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng BBQ Chicken",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.768208,
+    "longitude": 106.6841501,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "729602712",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Au Tresor",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.772698,
+    "longitude": 106.7048299,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "729602781",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Noir",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8035752,
+    "longitude": 106.6878913,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "746932572",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Thuỷ Trúc",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8104285,
+    "longitude": 106.7084493,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "760841362",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Tân Hải Long 3",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7719103,
+    "longitude": 106.703742,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "837179279",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Vườn Xuân",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7926596,
+    "longitude": 106.6797398,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "863420423",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bờ Sông",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.789502,
+    "longitude": 106.711158,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "924797880",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Riverside Saigon",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7728736,
+    "longitude": 106.7062835,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "939234243",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hai Lúa Sài Gòn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7807008,
+    "longitude": 106.7067111,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "939234266",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Riverside Saigon",
+    "address": "Tôn Đức Thắng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7738686,
+    "longitude": 106.7063202,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "943230070",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Vườn Kiểng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7757808,
+    "longitude": 106.7071741,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "943230073",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Khách Hải Quân",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7808865,
+    "longitude": 106.7068279,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "946794454",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Spotlight",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7645525,
+    "longitude": 106.7036887,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "946794472",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Màu Hoa Anh Đào",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7814169,
+    "longitude": 106.7061129,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "946794499",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Moonlight",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7804454,
+    "longitude": 106.7075254,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "946794517",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee House",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7809412,
+    "longitude": 106.7064002,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "946794525",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Trùng 3T",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7805044,
+    "longitude": 106.7072351,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "947763567",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Buffet Vasta",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7820596,
+    "longitude": 106.7057171,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "947763603",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Wrap&Roll",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7732882,
+    "longitude": 106.7040253,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "960246638",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7921354,
+    "longitude": 106.7128519,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "986744046",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn Gia Đình",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8029924,
+    "longitude": 106.6995844,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1001114453",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Đồ Chay",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8062565,
+    "longitude": 106.6949559,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1001114529",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn 64",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7673604,
+    "longitude": 106.6937183,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063799175",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Sao Nam",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7687973,
+    "longitude": 106.6942749,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063804286",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hà Vy",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7665393,
+    "longitude": 106.6912556,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063804290",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Cô Lợi",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7620278,
+    "longitude": 106.6929627,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063811183",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Dragon Palace",
+    "address": "Đường Phạm Ngũ Lão",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7689864,
+    "longitude": 106.6941859,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063816041",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Liên Hà",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7679206,
+    "longitude": 106.6948493,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1063817100",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Rạng Đông",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7725398,
+    "longitude": 106.6912687,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1124626713",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Crazy Buffalo",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.767375,
+    "longitude": 106.6941425,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1138694903",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Pizza Fixme",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7680337,
+    "longitude": 106.6938158,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1138696083",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Amenity",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7682761,
+    "longitude": 106.6936656,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1138696084",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Đồ Ăn Việt Nam Aroma",
+    "address": "Đường Phạm Ngũ Lão",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7684684,
+    "longitude": 106.6938884,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1198177163",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Hog's Breath",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7718499,
+    "longitude": 106.7048379,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1256312346",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Bánh Canh Hoàng Ty",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7917311,
+    "longitude": 106.6915979,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1274090545",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Napoli",
+    "address": "Nguyễn Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7732622,
+    "longitude": 106.6938064,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1275863719",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn 7777",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8184173,
+    "longitude": 106.7047992,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1275863725",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cafe Thứ 7",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7853912,
+    "longitude": 106.6966905,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1275863735",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Mifuki Boutique",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7718577,
+    "longitude": 106.6951014,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1340954934",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Saigon Sports 3",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7685951,
+    "longitude": 106.694409,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1354004591",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Thuan Thien Hotel",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7717128,
+    "longitude": 106.6956525,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1378905236",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Terrace",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7737673,
+    "longitude": 106.7011077,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1407133660",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Au Parc",
+    "address": "Hàn Thuyên",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7787503,
+    "longitude": 106.6981182,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1407135685",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê The Refinery",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7782301,
+    "longitude": 106.7037621,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1499626823",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn 4 Roses",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7673047,
+    "longitude": 106.6790131,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1561811973",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Vietnamese Kitchen",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7666137,
+    "longitude": 106.6922676,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1606198933",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Lẩu Cua",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8184378,
+    "longitude": 106.6990062,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1635104029",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Jaspas",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.778168,
+    "longitude": 106.7037041,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1711502024",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Vườn Sài Gòn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7724651,
+    "longitude": 106.67099,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1739970443",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee House",
+    "address": "Lê Duẩn",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7850269,
+    "longitude": 106.7026662,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1769692429",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Đá",
+    "address": "Alexandre de Rhodes",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7805631,
+    "longitude": 106.6975344,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770193865",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê 4A",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.781379,
+    "longitude": 106.697592,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770193890",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Shri Lounge",
+    "address": "Nguyễn Thị Minh Khai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7826304,
+    "longitude": 106.6972822,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770193906",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Hội Quán Thanh Niên",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7819478,
+    "longitude": 106.6979915,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770193907",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Ciao",
+    "address": "Nguyễn Huệ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7751001,
+    "longitude": 106.7029693,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770305118",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ấn Độ Curry Rice",
+    "address": "Đông Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7762829,
+    "longitude": 106.7042247,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770305170",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Halal Sai Gon",
+    "address": "Đông Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7760297,
+    "longitude": 106.7047293,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770305180",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Cung Đình Rex",
+    "address": "Đường Pasteur",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7754972,
+    "longitude": 106.7007063,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770305230",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Tiệc Cưới 108 Nguyễn Du",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7754764,
+    "longitude": 106.6956779,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770597595",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê 30-4",
+    "address": "Huyền Trân Công Chúa",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7761438,
+    "longitude": 106.6946963,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770597603",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Alibaba",
+    "address": "Hung Vuong",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7743953,
+    "longitude": 106.7040996,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770597616",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "Cong truong Lam Son",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7769684,
+    "longitude": 106.70344,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1770597627",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Smart",
+    "address": "Đinh Tiên Hoàng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7876581,
+    "longitude": 106.6999764,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1773221986",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hải Cảng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7662887,
+    "longitude": 106.7077614,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1776232862",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Honeymoon",
+    "address": "Đường Hoàng Diệu",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7602951,
+    "longitude": 106.6991702,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1777244221",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Saigon Mini 5",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7665297,
+    "longitude": 106.6918613,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1833691664",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cửa Hàng Xôi Chè Bùi Thị Xuân",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7675882,
+    "longitude": 106.6863944,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1933274708",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Topping Beef",
+    "address": "Nguyễn Thị Minh Khai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7797991,
+    "longitude": 106.6949139,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969358646",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "Nguyễn Thị Minh Khai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7805315,
+    "longitude": 106.6956539,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969358661",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Calibre",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7743763,
+    "longitude": 106.7037363,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969392540",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "Nguyễn Văn Chiêm",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7817145,
+    "longitude": 106.6982688,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969392566",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Cà Phê Papa",
+    "address": "Công trường Quốc Tế",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7833122,
+    "longitude": 106.6956127,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579631",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Gió Bấc",
+    "address": "Công trường Quốc tế",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.783145,
+    "longitude": 106.6955418,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579682",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "Đường Phạm Ngũ Lão",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7686142,
+    "longitude": 106.6934398,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579862",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bornga",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7788067,
+    "longitude": 106.7020073,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579887",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7680657,
+    "longitude": 106.695136,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579905",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf;235 Đồng Khởi",
+    "address": "Đường Ðồng Khởi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7786273,
+    "longitude": 106.6999908,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969579993",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Cuộc Sống Dễ Dàng",
+    "address": "Phạm Ngọc Thạch",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7826261,
+    "longitude": 106.6965122,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969580038",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Phở 2000",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7718157,
+    "longitude": 106.697747,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969599008",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.772661,
+    "longitude": 106.6954006,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1969599014",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7841289,
+    "longitude": 106.7033179,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1970245474",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Lion Beer",
+    "address": "Công trường Lam Sơn",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.776619,
+    "longitude": 106.7039069,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346073",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Central Nguyễn Huệ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7738692,
+    "longitude": 106.7034139,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346125",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7736729,
+    "longitude": 106.7007717,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346178",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Soho",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7725032,
+    "longitude": 106.7019571,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346221",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ngon",
+    "address": "Pasteur",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7773464,
+    "longitude": 106.6996325,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346231",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Rơm BBQ",
+    "address": "Lưu Văn Lang",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7736789,
+    "longitude": 106.6992615,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346259",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở 24",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7718553,
+    "longitude": 106.6975823,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346309",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Metropole",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7740734,
+    "longitude": 106.7055809,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985346325",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Nướng Barbecue Garden",
+    "address": "Nam Kỳ Khởi Nghĩa",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7748184,
+    "longitude": 106.6992492,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1985832654",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Windsor Plaza Sài Gòn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.758007,
+    "longitude": 106.6732829,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1997154830",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cafe Trung Nguyên",
+    "address": "Đường Trần Hưng Ðạo",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7563655,
+    "longitude": 106.685485,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "1998235327",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tân Cảng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8005534,
+    "longitude": 106.7246028,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2028465968",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Quỳnh",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.77977,
+    "longitude": 106.661781,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2034618547",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Grand Hotel",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.773628,
+    "longitude": 106.705911,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2036596285",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7809781,
+    "longitude": 106.6980644,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2036596623",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở Bắc Hải",
+    "address": "Nguyễn Thị Minh Khai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7838752,
+    "longitude": 106.6992161,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2037626761",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Pháp Hoa",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.767809,
+    "longitude": 106.688677,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2038032872",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Nam Hy",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7557373,
+    "longitude": 106.6760578,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2040047441",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Bún Bò Huế Gia Hội",
+    "address": "Trần Cao Vân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.78415,
+    "longitude": 106.6975046,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2041380423",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hồ Tây",
+    "address": "Trần Cao Vân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.784324,
+    "longitude": 106.697355,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2041384535",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hoàng Hải Long",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7715128,
+    "longitude": 106.6942511,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2068659847",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cafe Thềm Xưa",
+    "address": "Đường Nguyễn Cảnh Chân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.759976,
+    "longitude": 106.685927,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2078561313",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Cơm Gà Xối Mỡ",
+    "address": "Trần Văn Đang",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.786308,
+    "longitude": 106.671644,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2079456812",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoằng Long",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7768249,
+    "longitude": 106.703813,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2084249434",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Đại Huy Hoàng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7672409,
+    "longitude": 106.6909759,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2103831053",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trà sữa Tea Cup",
+    "address": "Phan Xích Long",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7980613,
+    "longitude": 106.6885019,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2119278909",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Bud's",
+    "address": "Phan Xích Long",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7980034,
+    "longitude": 106.688636,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2119279066",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Neighborhood Meal",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7805082,
+    "longitude": 106.7057315,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2126937272",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "5KU Station",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7794464,
+    "longitude": 106.7042294,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2126941304",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoa Sứ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7975447,
+    "longitude": 106.7141842,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2133669534",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Trang Đỏ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.797848,
+    "longitude": 106.714665,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2133670084",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bông Súng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.797692,
+    "longitude": 106.715692,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2133700237",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Kitchen",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7979426,
+    "longitude": 106.7158367,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2133701509",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng El Gaucho",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7780321,
+    "longitude": 106.7036328,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2138695625",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Nhật Annz",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7781923,
+    "longitude": 106.7039909,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2138695626",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Beirut",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7780733,
+    "longitude": 106.7039174,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2139900977",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cửa Hàng Pizza 4P's",
+    "address": "Lê Thánh Tôn",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7818475,
+    "longitude": 106.705108,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2139904216",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Starbucks",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7765217,
+    "longitude": 106.7049252,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2141010788",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Pizza Hut",
+    "address": "Phan Xích Long",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7972201,
+    "longitude": 106.6907929,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2155768488",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Sumo BBQ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.797523,
+    "longitude": 106.689728,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2155772674",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn Vương Gia Tửu",
+    "address": "Hoa Phượng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7978659,
+    "longitude": 106.6874239,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2158685400",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Quảng Đông San Fu Lou",
+    "address": "Phan Xích Long",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7985189,
+    "longitude": 106.6874636,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2158685402",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Thanh Quỳnh",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7986593,
+    "longitude": 106.6879678,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2158751787",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Bobby Brewers",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7887204,
+    "longitude": 106.676627,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176765022",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Central Parc Bánh Mì",
+    "address": "Pasteur",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7787487,
+    "longitude": 106.6985432,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976131",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Starbucks",
+    "address": "Hàn Thuyên",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7788646,
+    "longitude": 106.6982455,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976132",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Blanchy Street",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7780081,
+    "longitude": 106.7038501,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976133",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoa Túc",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7783472,
+    "longitude": 106.7038891,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976134",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Le Bouchon De Saïgon",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7803707,
+    "longitude": 106.7035032,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976136",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "Thai Van Lung",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7799219,
+    "longitude": 106.7039841,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976137",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Khói Thơm",
+    "address": "Ngô Thời Nhiệm",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7806216,
+    "longitude": 106.6901081,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2176976138",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Terrace",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7971795,
+    "longitude": 106.6735475,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2179447381",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Grand Silverland",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7736782,
+    "longitude": 106.6970086,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2267949127",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hà My",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7738995,
+    "longitude": 106.6969013,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2267949128",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê New Day",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7739206,
+    "longitude": 106.6970944,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2267949130",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn A&EM",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7740997,
+    "longitude": 106.6969013,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2268280866",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Kelly",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7741841,
+    "longitude": 106.6970301,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2268280927",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn King",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7799281,
+    "longitude": 106.7039394,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2268280973",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê TEE",
+    "address": "Nguyễn Trọng Tuyển",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7969963,
+    "longitude": 106.6705977,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2270284735",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ciao Bella",
+    "address": "Đông Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7762605,
+    "longitude": 106.7049669,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276291867",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Northern",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7774795,
+    "longitude": 106.7051917,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276291868",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn White Lotus",
+    "address": "Thi Sách",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7776953,
+    "longitude": 106.7055012,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276291869",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Aquari",
+    "address": "Thi Sách",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7773747,
+    "longitude": 106.705354,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276291870",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Miền Đồng Thảo",
+    "address": "Nguyễn Trọng Tuyển",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7972044,
+    "longitude": 106.6752752,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2276551166",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn Pháp Ti Ti",
+    "address": "Vu Huy Tan",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7956297,
+    "longitude": 106.6949528,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2278045527",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Zanzbar",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7759751,
+    "longitude": 106.7046722,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005129",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Skewers",
+    "address": "Thái Văn Lung",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7790115,
+    "longitude": 106.7047525,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005140",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn New Star",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7788392,
+    "longitude": 106.7048113,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005141",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Royal Lotus",
+    "address": "Thi Sách",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7789255,
+    "longitude": 106.7041427,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005143",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hoa Sen",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7775096,
+    "longitude": 106.7057021,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005144",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Ngọc Minh",
+    "address": "Đông Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7771111,
+    "longitude": 106.7054161,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005145",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê La Dolce Vita",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7770275,
+    "longitude": 106.7022407,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005147",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn King Star",
+    "address": "Cao Bá Quát",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7780677,
+    "longitude": 106.7041264,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005148",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Cherry",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7790247,
+    "longitude": 106.7050932,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005150",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Som Tum Thai",
+    "address": "Lê Thánh Tôn",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7792532,
+    "longitude": 106.7038786,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005151",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn May",
+    "address": "Thi Sách",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7778185,
+    "longitude": 106.7007546,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005152",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Namo",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.777874,
+    "longitude": 106.7037686,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005155",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Le Bourgeois",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7768577,
+    "longitude": 106.7024065,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005157",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7797937,
+    "longitude": 106.7041252,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005158",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Sun Flower",
+    "address": "Thái Văn Lung",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7790752,
+    "longitude": 106.7046764,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005159",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Medal",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7791543,
+    "longitude": 106.7049719,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005160",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Silverland Jolie",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7774137,
+    "longitude": 106.7058193,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005164",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "Phan Chu Trunh",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7717336,
+    "longitude": 106.6975733,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005165",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Oscar",
+    "address": "Nguyễn Huệ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7747783,
+    "longitude": 106.7033841,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2286005166",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Bún Chay - 13k",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.744303,
+    "longitude": 106.690393,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2295902655",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cafe Mai Hương",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7702328,
+    "longitude": 106.6527066,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2314601475",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Mì Quảng Bà Bốn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7912767,
+    "longitude": 106.64564,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2314601573",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Cà Phê 6K",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7805883,
+    "longitude": 106.6436517,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2314601639",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê 77",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7920273,
+    "longitude": 106.6444373,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2321481379",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hương Đồng 4",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7942099,
+    "longitude": 106.6963509,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2340227004",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Tokyo Deli",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7795329,
+    "longitude": 106.6865534,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2392391732",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Princess And The Pea",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7749587,
+    "longitude": 106.7005062,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2392496454",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Mocking Bird",
+    "address": "Tôn Thất Ðạm",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7694751,
+    "longitude": 106.7044829,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2392496458",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hoàng Gia",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7719734,
+    "longitude": 106.6929079,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2393618974",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Lẩu Dê Kỳ Đồng",
+    "address": "Nguyễn Văn Giai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7917958,
+    "longitude": 106.6972343,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2403090042",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Cat",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.802605,
+    "longitude": 106.7144217,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2433980564",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Little Saigon Boutique",
+    "address": "Lê Lợi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7746121,
+    "longitude": 106.7002663,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2476392981",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Lemongrass",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7754055,
+    "longitude": 106.7033338,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2480865074",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Ốc Tý",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7868712,
+    "longitude": 106.7071606,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2489015987",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Tutti Frutti Frozen Yogurt",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7719303,
+    "longitude": 106.6976976,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2539425567",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Căn Tin Thông Tin Tin Hiêu Đường Săt Sài Gòn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7827822,
+    "longitude": 106.6768976,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2609870800",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7826381,
+    "longitude": 106.6769835,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2609878882",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Pháp Hidden",
+    "address": "Hẻm 84 Bùi Viện",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7674081,
+    "longitude": 106.6930818,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2613016553",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Đức Minh",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7518784,
+    "longitude": 106.6740794,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2614395016",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7558754,
+    "longitude": 106.6839049,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2614395020",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Bún Bò Huế Nhân Trí 1",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7622509,
+    "longitude": 106.6762166,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2614395023",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Rita Võ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7603644,
+    "longitude": 106.6833383,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2614395027",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê BB Corner",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7728073,
+    "longitude": 106.6952588,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2616958804",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Starbucks",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7756464,
+    "longitude": 106.7005642,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2616958820",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7753501,
+    "longitude": 106.7040924,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2616958842",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Starbucks",
+    "address": "Nguyễn Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7767726,
+    "longitude": 106.6983083,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2616975924",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Saigon Outcast",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8169603,
+    "longitude": 106.7299514,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2623042687",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "That's Cafe",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8152885,
+    "longitude": 106.7274623,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2623047138",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Saigon River",
+    "address": "Mạc Thị Bưởi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7753807,
+    "longitude": 106.7047107,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2646624973",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Elegant",
+    "address": "Bùi Thị Xuân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7697367,
+    "longitude": 106.6882034,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2663845444",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Paradise",
+    "address": "Đường Huỳnh Mẫn Đạt",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7557401,
+    "longitude": 106.6762805,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2673013229",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Anh Phán",
+    "address": "Đường Nguyễn Thái Bình",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7690065,
+    "longitude": 106.6992927,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2674331004",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bon",
+    "address": "Đường Nguyễn Công Trứ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.768989,
+    "longitude": 106.699256,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2674331160",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Lãng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.776069,
+    "longitude": 106.66608,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2674599905",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở Bắc Hải",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.773102,
+    "longitude": 106.668835,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2674750764",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Dragon Steak",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.773364,
+    "longitude": 106.702516,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2676547956",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Hello Boba",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.769426,
+    "longitude": 106.697944,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2676923010",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Pizza Hut",
+    "address": "Trương Định",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.776985,
+    "longitude": 106.690347,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2676928762",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoàng Ty",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.776477,
+    "longitude": 106.689956,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2676930840",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "Han Thuyen",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.778667,
+    "longitude": 106.6980739,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2686083951",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Milano Radio",
+    "address": "Hoa Sứ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7994534,
+    "longitude": 106.6888155,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2760310171",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "Phạm Ngọc Thạch",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.783733,
+    "longitude": 106.694489,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2926911005",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bích Liên",
+    "address": "Hẻm 351 Lê Văn Sỹ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.786249,
+    "longitude": 106.676706,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2926929401",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Ramana",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.787734,
+    "longitude": 106.6777247,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2926929601",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê The Fig",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.797106,
+    "longitude": 106.676753,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2926933201",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Passio",
+    "address": "Nguyễn Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.779941,
+    "longitude": 106.701006,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2927183601",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Phúc Long",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7724413,
+    "longitude": 106.6988757,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2927327001",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Asian Ruby",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.771704,
+    "longitude": 106.695552,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2927363201",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Ốc Tao Đàn",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.77734,
+    "longitude": 106.692708,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2927381003",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Press",
+    "address": "Alexandre de Rhodes",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.779376,
+    "longitude": 106.6960124,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2930719501",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Roseland Point",
+    "address": "Hồ Tùng Mậu",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.771829,
+    "longitude": 106.703755,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2931144501",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Âu Lạc",
+    "address": "Hồ Tùng Mậu",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.772093,
+    "longitude": 106.7036766,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2931146001",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Eleven",
+    "address": "Đường Lê Anh Xuân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7716401,
+    "longitude": 106.6951331,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2935020335",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Thuỷ Mộc",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.777546,
+    "longitude": 106.682577,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2945202933",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.784071,
+    "longitude": 106.699901,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2948811933",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Mylife",
+    "address": "Nguyễn Trãi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.767481,
+    "longitude": 106.688215,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2952520034",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Soybean",
+    "address": "Lê Lai",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.767428,
+    "longitude": 106.68829,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2955403633",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Đông Hồ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7745919,
+    "longitude": 106.672839,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2956812786",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Kỳ Hoà 2",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7744186,
+    "longitude": 106.6716617,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2956854846",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Soya Pudding",
+    "address": "Bùi Thị Xuân",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.767854,
+    "longitude": 106.686372,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2957025634",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Regina",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.778345,
+    "longitude": 106.699128,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2965478333",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Goldfish",
+    "address": "Mạc Thị Bưởi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7746812,
+    "longitude": 106.7042541,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2978049992",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Lotus Cafeteria",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.815827,
+    "longitude": 106.663854,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "2991927333",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Tan Hoang Long Hotel",
+    "address": "Mạc Thị Bưởi",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.774799,
+    "longitude": 106.7041338,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3183954535",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Starbucks",
+    "address": "Phan Xích Long",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7974626,
+    "longitude": 106.6900114,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3193184663",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng ThaiExpress",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7983638,
+    "longitude": 106.6878608,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3197121873",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Kichi - Kichi",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7978158,
+    "longitude": 106.689146,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3197126245",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Bò Né 2 Chị Em",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7976159,
+    "longitude": 106.6895901,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3197128387",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Chum",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7970127,
+    "longitude": 106.6905511,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3197129275",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Bánh Cuốn Tây Hồ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7998015,
+    "longitude": 106.6849475,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3198066291",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cơm Gà Tam Kỳ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7977045,
+    "longitude": 106.689422,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3198391758",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Phin",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7990903,
+    "longitude": 106.6885169,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3201016434",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Lộc Vừng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7968052,
+    "longitude": 106.686666,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3201035457",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Lẩu Dê 304",
+    "address": "Lê Văn Sỹ",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7966788,
+    "longitude": 106.6649293,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3202583001",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Chay Lá Bồ Đề",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7994051,
+    "longitude": 106.6861389,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3203252200",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Green",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.792027,
+    "longitude": 106.678266,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3208604561",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Vàng Anh",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7979061,
+    "longitude": 106.6897753,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3212141008",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Bonjour Resto",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8042838,
+    "longitude": 106.6895662,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3213603433",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ăn DimSum",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7896434,
+    "longitude": 106.7041204,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3213739749",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Cơm Dân Chủ",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7781609,
+    "longitude": 106.6812448,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3227623263",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn New Epoch",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7769893,
+    "longitude": 106.6834978,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3227801938",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Hana Buffet",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7835575,
+    "longitude": 106.6909915,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3227808476",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Mylife",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7769687,
+    "longitude": 106.6980029,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3227820391",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hấp Thuỷ Nhiệt",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8023909,
+    "longitude": 106.6832919,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3230868724",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Sành Điệu",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7772892,
+    "longitude": 106.6830134,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3230881687",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở Hùng",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7857396,
+    "longitude": 106.6949916,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235634694",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hồng Vy",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7868488,
+    "longitude": 106.6930765,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235645533",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Liên Phương",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7876735,
+    "longitude": 106.6920492,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235649458",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn A25",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7874048,
+    "longitude": 106.6923764,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235651896",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Highlands Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7878843,
+    "longitude": 106.6917863,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235653239",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cơm Tấm Cali",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7882189,
+    "longitude": 106.6916737,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235657592",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Món Huế",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7890805,
+    "longitude": 106.6905927,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235660156",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Pizza Hut",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7893229,
+    "longitude": 106.6899973,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235660157",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Trung Nguyên Coffee",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7897734,
+    "longitude": 106.6893777,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3235666536",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Sông Hương",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7961513,
+    "longitude": 106.6913175,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3237434306",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Trần",
+    "address": "Bến Vân Đồn",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7647704,
+    "longitude": 106.7015087,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3240763702",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê No.1",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7918912,
+    "longitude": 106.6606953,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246108180",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Phố",
+    "address": "Hoàng Sa",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7913315,
+    "longitude": 106.6633709,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246108181",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Coffee Bamboo",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7899609,
+    "longitude": 106.6651494,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246108182",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê 33",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7858593,
+    "longitude": 106.6749946,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246108184",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Portofino",
+    "address": "Đông Du",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.776223,
+    "longitude": 106.7048961,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246513532",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Xu",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7769624,
+    "longitude": 106.7044959,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3246513533",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee House",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7992462,
+    "longitude": 106.682678,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3247376711",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn PT",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7991889,
+    "longitude": 106.6843965,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3247376712",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng El Gaucho",
+    "address": "Nguyễn Siêu",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7777314,
+    "longitude": 106.7045057,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3248010584",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Phở 24",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7745474,
+    "longitude": 106.7046273,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3250177299",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Hoa Tulip 1",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7764352,
+    "longitude": 106.6846545,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3250473774",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Lại Trần",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8033255,
+    "longitude": 106.7159306,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3250483385",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn PP BackPackers",
+    "address": "Phạm Ngũ Lão",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7673302,
+    "longitude": 106.6908055,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3256598177",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Golden Elephant",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7769534,
+    "longitude": 106.704788,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3257659065",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê Yes",
+    "address": "Đặng Dung",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.792289,
+    "longitude": 106.688214,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3257719599",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Sunny",
+    "address": "Đặng Dung",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.792368,
+    "longitude": 106.6882328,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3257722044",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Yellow House Saigon",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7648733,
+    "longitude": 106.6955744,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3261127378",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Cà Phê TeaCup",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.8109794,
+    "longitude": 106.6760719,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3298156383",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Circle K",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7694431,
+    "longitude": 106.7000459,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3319583926",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Aston",
+    "address": "Đường Bùi Viện",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7672561,
+    "longitude": 106.6938225,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3324706843",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng StormP Saigon",
+    "address": "Nguyễn Siêu",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7776676,
+    "longitude": 106.7044489,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3350023231",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "The Coffee Bean & Tea Leaf",
+    "address": "Tôn Đức Thắng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7842255,
+    "longitude": 106.7036949,
+    "venue_types": [
+      "cafe"
+    ],
+    "suitable_activities": [
+      "workshop",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3365758422",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn An An",
+    "address": "Đường Bùi Viện",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7677791,
+    "longitude": 106.6945052,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3372131193",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Saigon Sports",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7678134,
+    "longitude": 106.6945911,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3372132837",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Yến Trang 2",
+    "address": "Bui Vien",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7682818,
+    "longitude": 106.6939965,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3372136320",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Hạnh Phúc",
+    "address": "Đường Bùi Viện",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7678727,
+    "longitude": 106.694807,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3372144541",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Ẩm Thực Việt Nam",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.766989,
+    "longitude": 106.693433,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3406085807",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Quán Ngự Bình",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7924466,
+    "longitude": 106.6820018,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3463000309",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Beautiful",
+    "address": "Bui Vien",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7681899,
+    "longitude": 106.6940516,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3473953367",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Kiên",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7681,
+    "longitude": 106.694112,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3473953368",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Pundjab",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7680371,
+    "longitude": 106.6941696,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3473955573",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Cam",
+    "address": "",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7683559,
+    "longitude": 106.6939604,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3473955574",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Khách Sạn Lan Anh",
+    "address": "Đề Thám",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7681847,
+    "longitude": 106.6937352,
+    "venue_types": [
+      "hotel",
+      "homestay"
+    ],
+    "suitable_activities": [
+      "offsite",
+      "teambuilding"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3474017277",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  },
+  {
+    "name": "Nhà Hàng Koto",
+    "address": "Hai Bà Trưng",
+    "city": "Ho Chi Minh City",
+    "latitude": 10.7830786,
+    "longitude": 106.6969715,
+    "venue_types": [
+      "restaurant"
+    ],
+    "suitable_activities": [
+      "gala_dinner",
+      "team_gathering"
+    ],
+    "amenities": [],
+    "image_urls": [],
+    "data_sources": {
+      "osm_id": "3474053321",
+      "osm_type": "node"
+    },
+    "data_quality_score": 0.3
+  }
+]
