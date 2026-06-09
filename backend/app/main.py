@@ -21,11 +21,11 @@ async def lifespan(app: FastAPI):
             await conn.run_sync(Base.metadata.create_all)
     await ensure_collection()
     await ensure_bucket()
-    print("✅ BondAI backend started")
+    print("BondAI backend started")
     yield
     # Shutdown
     await engine.dispose()
-    print("👋 BondAI backend stopped")
+    print("BondAI backend stopped")
 
 
 app = FastAPI(

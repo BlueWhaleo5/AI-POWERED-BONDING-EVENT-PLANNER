@@ -2,6 +2,7 @@
 Venue Search Service using Qdrant + Gemini Embedding (Free)
 """
 import uuid
+import unicodedata
 import google.generativeai as genai
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import (
@@ -18,9 +19,49 @@ from app.db.qdrant import get_qdrant_client, ensure_shard_key
 settings = get_settings()
 genai.configure(api_key=settings.GOOGLE_API_KEY)
 
+# Map Vietnamese city names (with or without diacritics) → canonical DB value
+_CITY_ALIASES: dict[str, str] = {
+    # Vũng Tàu
+    "vũng tàu": "Vung Tau",
+    "vung tau": "Vung Tau",
+    "ba ria vung tau": "Vung Tau",
+    "bà rịa vũng tàu": "Vung Tau",
+    # Hà Nội
+    "hà nội": "Hanoi",
+    "ha noi": "Hanoi",
+    "hanoi": "Hanoi",
+    # Hồ Chí Minh
+    "hồ chí minh": "Ho Chi Minh City",
+    "ho chi minh": "Ho Chi Minh City",
+    "hcm": "Ho Chi Minh City",
+    "sài gòn": "Ho Chi Minh City",
+    "sai gon": "Ho Chi Minh City",
+    "ho chi minh city": "Ho Chi Minh City",
+    "hcmc": "Ho Chi Minh City",
+    # Đà Nẵng
+    "đà nẵng": "Da Nang",
+    "da nang": "Da Nang",
+    # Nha Trang
+    "nha trang": "Nha Trang",
+    # Phan Thiết
+    "phan thiết": "Phan Thiet",
+    "phan thiet": "Phan Thiet",
+}
+
+
+def _normalize_city(city: str) -> str:
+    """Return the canonical DB city name, accepting diacritics or aliases."""
+    key = city.strip().lower()
+    if key in _CITY_ALIASES:
+        return _CITY_ALIASES[key]
+    # Strip diacritics and try again
+    stripped = unicodedata.normalize("NFD", key)
+    stripped = "".join(c for c in stripped if unicodedata.category(c) != "Mn")
+    return _CITY_ALIASES.get(stripped, city.strip())  # fallback: use as-is
+
 
 async def embed_text(text: str) -> list[float]:
-    """Generate embedding using Gemini text-embedding-004 (FREE)."""
+    """Generate embedding using Gemini gemini-embedding-001 (FREE)."""
     result = genai.embed_content(
         model=settings.EMBEDDING_MODEL,
         content=text,
@@ -82,8 +123,11 @@ async def search_venues(
     """Semantic search: embed query → Qdrant ANN → filter → enrich from Postgres."""
     client = get_qdrant_client()
 
+    # Normalize city name to match DB values (accept Vietnamese diacritics/aliases)
+    city = _normalize_city(request.city)
+
     # Build and embed search query
-    query_text = request.query + f" tại {request.city}"
+    query_text = request.query + f" tại {city}"
     if request.capacity:
         query_text += f" cho {request.capacity} người"
     if request.max_price_per_person:
@@ -95,7 +139,7 @@ async def search_venues(
     # below (so the ANN search only ever touches that province's shard); we
     # keep the payload condition too as a safety net against any future point
     # that ends up mis-sharded.
-    must_conditions = [FieldCondition(key="city", match=MatchValue(value=request.city))]
+    must_conditions = [FieldCondition(key="city", match=MatchValue(value=city))]
     if request.max_price_per_person:
         must_conditions.append(
             FieldCondition(key="price_per_person", range=Range(lte=request.max_price_per_person))
@@ -109,7 +153,7 @@ async def search_venues(
 
     # Make sure the shard for this province exists (no-op if it already does),
     # then route the ANN search straight to it.
-    await ensure_shard_key(request.city)
+    await ensure_shard_key(city)
 
     results = await client.search(
         collection_name=settings.QDRANT_COLLECTION_NAME,
@@ -117,7 +161,7 @@ async def search_venues(
         limit=request.limit * 3,  # Over-fetch for capacity filtering
         query_filter=search_filter,
         with_payload=True,
-        shard_key_selector=request.city,
+        shard_key_selector=city,
     )
 
     # Filter by capacity

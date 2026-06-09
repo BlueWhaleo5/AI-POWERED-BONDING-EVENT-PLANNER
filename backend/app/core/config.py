@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     # LLM (Free)
     GOOGLE_API_KEY: str
-    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GEMINI_MODEL: str = "gemini-2.0-flash"
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.1-8b-instant"
 
@@ -42,8 +42,25 @@ class Settings(BaseSettings):
     # per run; 0 disables enrichment outright regardless of the API key.
     GOOGLE_PLACES_MAX_ENRICH_PER_RUN: int = 50
 
-    # Embedding (Gemini free)
-    EMBEDDING_MODEL: str = "models/text-embedding-004"
+    # Goong Maps API — optional enrichment for OSM venues (Vietnamese-first)
+    # Free tier: 10,000 requests/month, no credit card required.
+    # Fills: formatted_address (VN), avg_rating, review_count for matched places.
+    # Register at: https://account.goong.io/
+    # Leave blank to skip Goong enrichment (scraper still works without it).
+    GOONG_API_KEY: str = ""
+
+    # Mapillary API — free street-level images by GPS coordinates (Meta/Mapillary)
+    # Free developer access — no credit card required.
+    # Register at: https://www.mapillary.com/dashboard/developers
+    #   → Register Application → copy the "Client Token" (starts with MLY|...)
+    # Leave blank to skip Mapillary enrichment.
+    MAPILLARY_ACCESS_TOKEN: str = ""
+
+    ENABLE_AI_ENRICHMENT: bool = True
+
+
+
+    EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 
     # Redis (local Docker or Upstash in prod)
     REDIS_URL: str = "redis://localhost:6379/0"

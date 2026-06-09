@@ -55,13 +55,14 @@ if (-not (Test-Path $venvDir)) {
 Write-Host "Installing/updating backend requirements..." -ForegroundColor Blue
 if (-not (Test-Path ".\venv\Scripts\pip.exe")) {
     & ".\venv\Scripts\python.exe" -m ensurepip --upgrade
+    & ".\venv\Scripts\python.exe" -m pip install -r requirements.txt
+    & ".\venv\Scripts\python.exe" -m playwright install chromium
 }
-& ".\venv\Scripts\python.exe" -m pip install -r requirements.txt
-& ".\venv\Scripts\python.exe" -m playwright install chromium
+
 
 # 4. Optional Seeding
 Write-Host ""
-Write-Host "Do you want to seed initial venue data from OpenStreetMap? (Y/N)" -ForegroundColor Yellow
+Write-Host "Do you want to seed initial venue data from OpenStreetMap? (Y/N) - Choose Y if you haven't seeded yet (first time only, might take a while)" -ForegroundColor Yellow
 $seedChoice = Read-Host
 if ($seedChoice -eq 'Y' -or $seedChoice -eq 'y') {
     Write-Host "Running seed script (requires Supabase & Qdrant to be configured)..." -ForegroundColor Blue

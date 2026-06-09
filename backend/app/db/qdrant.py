@@ -10,8 +10,8 @@ from functools import lru_cache
 
 settings = get_settings()
 
-# Dimension for Gemini text-embedding-004
-EMBEDDING_DIM = 768
+# Dimension for Gemini gemini-embedding-001
+EMBEDDING_DIM = 3072
 
 
 @lru_cache()
@@ -45,18 +45,29 @@ async def ensure_collection():
             shard_number=settings.QDRANT_SHARD_NUMBER,
             sharding_method=ShardingMethod.CUSTOM,
         )
-        print(f"✅ Created Qdrant collection: {settings.QDRANT_COLLECTION_NAME}")
+        print(f"Created Qdrant collection: {settings.QDRANT_COLLECTION_NAME}")
     else:
-        print(f"✅ Qdrant collection already exists: {settings.QDRANT_COLLECTION_NAME}")
+        print(f"Qdrant collection already exists: {settings.QDRANT_COLLECTION_NAME}")
 
-    # Geo payload index on latitude/longitude — enables real GeoRadius /
-    # GeoBoundingBox filters (e.g. "within 5km of this point"), on top of the
-    # plain `city` string filtering already in place.
-    await client.create_payload_index(
-        collection_name=settings.QDRANT_COLLECTION_NAME,
-        field_name="geo",
-        field_schema=PayloadSchemaType.GEO,
-    )
+    # Payload indexes required for filtered searches
+    # `city`  — keyword index used in every search query's must-filter.
+    #            Qdrant requires an explicit index when filtering on a payload
+    #            field alongside custom shard-key routing.
+    # `geo`   — geo index enables GeoRadius / GeoBoundingBox filters.
+    # `venue_types` — keyword index for type-based filtering.
+    for field, schema in [
+        ("city", PayloadSchemaType.KEYWORD),
+        ("geo", PayloadSchemaType.GEO),
+        ("venue_types", PayloadSchemaType.KEYWORD),
+    ]:
+        try:
+            await client.create_payload_index(
+                collection_name=settings.QDRANT_COLLECTION_NAME,
+                field_name=field,
+                field_schema=schema,
+            )
+        except Exception:
+            pass  # Index already exists — safe to ignore
 
 
 # Shard keys are created lazily, on first sight of a city, and cached here so
