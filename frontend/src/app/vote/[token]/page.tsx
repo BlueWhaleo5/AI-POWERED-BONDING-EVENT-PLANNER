@@ -1,0 +1,218 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { useParams } from "next/navigation"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Loader2, Calendar, MapPin, Check, Sparkles } from "lucide-react"
+import { API_BASE_URL } from "@/lib/api"
+
+export default function PublicVotePage() {
+  const { token } = useParams()
+  const [sessionData, setSessionData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  const [formData, setFormData] = useState({
+    voter_name: "",
+    venue_id: "",
+    rating: 5,
+    voted_date: "",
+    is_attending: true,
+    dietary_restrictions: "",
+    shirt_size: "M",
+    gender: "",
+    plus_ones: 0
+  })
+  
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState(false)
+
+  useEffect(() => {
+    if (!token) return
+    const fetchProposal = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/proposals/public/${token}`)
+        if (!res.ok) throw new Error("Link không hợp lệ hoặc đã hết hạn")
+        const data = await res.json()
+        setSessionData(data)
+      } catch (err: any) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProposal()
+  }, [token])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formData.voter_name) {
+      alert("Vui lòng nhập tên của bạn")
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE_URL}/proposals/vote/${sessionData.session_id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          venue_id: formData.venue_id || null
+        })
+      })
+      if (!res.ok) throw new Error("Không thể gửi bình chọn")
+      setSuccess(true)
+    } catch (err) {
+      alert("Có lỗi xảy ra khi gửi thông tin.")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
+  if (error) return <div className="text-center py-20 text-red-500 font-bold">{error}</div>
+  if (success) return (
+    <div className="max-w-md mx-auto mt-20 p-8 bg-white dark:bg-slate-900 shadow-lg rounded-2xl text-center">
+      <div className="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+        <Check className="h-8 w-8" />
+      </div>
+      <h2 className="text-2xl font-bold mb-2">Đã ghi nhận thành công!</h2>
+      <p className="text-gray-500">Cảm ơn bạn đã tham gia bình chọn và xác nhận thông tin chuyến đi.</p>
+    </div>
+  )
+
+  const proposal = sessionData?.proposal
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4">
+      <div className="max-w-3xl mx-auto space-y-6">
+        <div className="text-center space-y-2 mb-8">
+          <div className="flex justify-center mb-2">
+            <Sparkles className="h-8 w-8 text-primary" />
+          </div>
+          <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Bình chọn Địa điểm & Lịch trình"}</h1>
+          <p className="text-gray-500">Vui lòng đọc kỹ các đề xuất và điền thông tin bên dưới để công ty tổ chức chuyến đi chu đáo nhất.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* VENUE SELECTION */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">1. Chọn Địa điểm bạn yêu thích</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {proposal?.recommended_venues?.map((v: any, idx: number) => (
+                  <div 
+                    key={idx} 
+                    onClick={() => setFormData({...formData, venue_id: v.venue_id})}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                      formData.venue_id === v.venue_id ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                    }`}
+                  >
+                    <h3 className="font-bold text-lg mb-1">{v.venue_name}</h3>
+                    <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
+                    <div className="flex items-center text-xs text-primary font-medium">
+                      <MapPin className="h-3 w-3 mr-1" />
+                      Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* DATE SELECTION */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">2. Chọn Ngày đi (Khảo sát)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                {["15/10/2026 - 16/10/2026", "22/10/2026 - 23/10/2026"].map(date => (
+                  <div 
+                    key={date} 
+                    onClick={() => setFormData({...formData, voted_date: date})}
+                    className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${
+                      formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                    }`}
+                  >
+                    <Calendar className="h-6 w-6 mx-auto mb-2 text-gray-400" />
+                    <span className="font-medium">{date}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* RSVP FORM */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">3. Thông tin cá nhân (RSVP)</CardTitle>
+              <CardDescription>Giúp Ban Tổ Chức (HR) chuẩn bị chu đáo hơn cho bạn</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Họ và Tên</Label>
+                <Input required value={formData.voter_name} onChange={e => setFormData({...formData, voter_name: e.target.value})} placeholder="Nguyễn Văn A" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Xác nhận tham gia</Label>
+                  <select 
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                    value={formData.is_attending ? "yes" : "no"} 
+                    onChange={e => setFormData({...formData, is_attending: e.target.value === "yes"})}
+                  >
+                    <option value="yes">Có, tôi sẽ đi</option>
+                    <option value="no">Không, tôi bận</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Giới tính (Để sắp xếp phòng)</Label>
+                  <select 
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                    value={formData.gender} 
+                    onChange={e => setFormData({...formData, gender: e.target.value})}
+                  >
+                    <option value="">-- Chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Size áo thun</Label>
+                  <select 
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                    value={formData.shirt_size} 
+                    onChange={e => setFormData({...formData, shirt_size: e.target.value})}
+                  >
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Yêu cầu ăn uống (Không bắt buộc)</Label>
+                <Input value={formData.dietary_restrictions} onChange={e => setFormData({...formData, dietary_restrictions: e.target.value})} placeholder="Ví dụ: Ăn chay, dị ứng tôm..." />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" className="w-full h-12 text-lg" disabled={submitting}>
+                {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Check className="h-5 w-5 mr-2" />}
+                Gửi Xác Nhận & Bình Chọn
+              </Button>
+            </CardFooter>
+          </Card>
+        </form>
+      </div>
+    </div>
+  )
+}
