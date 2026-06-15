@@ -24,15 +24,6 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Frontend
-node_modules/
-.next/
-out/
-build/
-dist/
-.vercel
-*.tsbuildinfo
-
 # Project specific
 .claude/
 *.log
