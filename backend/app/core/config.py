@@ -25,8 +25,10 @@ class Settings(BaseSettings):
     # LLM (Free)
     GOOGLE_API_KEY: str
     GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_API_KEY: str = ""
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.1-8b-instant"
+    USE_MOCK_LLM: bool = False
 
     # Google Places API — optional enrichment for OSM-sourced venues
     # (rating, review_count, price tier, formatted address, photos).

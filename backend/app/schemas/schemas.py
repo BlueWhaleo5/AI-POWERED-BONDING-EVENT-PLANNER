@@ -140,11 +140,20 @@ class VoteSessionResponse(BaseModel):
     expires_at: Optional[datetime]
 
 
+class ProposalUpdate(BaseModel):
+    content: dict
+
 class VoteSubmit(BaseModel):
     voter_name: str = Field(min_length=1, max_length=100)
-    venue_id: uuid.UUID
-    rating: int = Field(ge=1, le=5)
+    venue_id: Optional[uuid.UUID] = None
+    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    voted_date: Optional[str] = None
     feedback: Optional[str] = None
+    is_attending: bool = True
+    gender: Optional[str] = None
+    dietary_restrictions: Optional[str] = None
+    shirt_size: Optional[str] = None
+    plus_ones: int = 0
 
 
 # ─────────────────────────────── Generic ────

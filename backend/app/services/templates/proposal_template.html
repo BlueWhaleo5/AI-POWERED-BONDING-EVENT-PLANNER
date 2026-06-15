@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Proposal</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @frame footer {
+                -pdf-frame-content: footerContent;
+                bottom: 1cm;
+                margin-left: 2cm;
+                margin-right: 2cm;
+                height: 1cm;
+            }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            font-size: 24pt;
+            margin-bottom: 5px;
+        }
+        h2 {
+            color: #2980b9;
+            border-bottom: 2px solid #2980b9;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #34495e;
+            margin-top: 20px;
+        }
+        p {
+            margin: 10px 0;
+            text-align: justify;
+        }
+        .summary {
+            font-style: italic;
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #ecf0f1;
+            font-weight: bold;
+        }
+        .venue {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin-bottom: 20px;
+        }
+        .venue-title {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .timeline-day {
+            margin-top: 20px;
+        }
+        .timeline-item {
+            margin-bottom: 10px;
+        }
+        .time {
+            font-weight: bold;
+            color: #e74c3c;
+            width: 100px;
+            display: inline-block;
+        }
+        .cost-row {
+            font-weight: bold;
+        }
+        ul {
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+        }
+        .checklist-section {
+            margin-bottom: 15px;
+        }
+        .footer {
+            text-align: right;
+            font-size: 9pt;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div id="footerContent" class="footer">
+        Trang <pdf:pagenumber> / <pdf:pagecount>
+    </div>
+
+    <h1>{{ proposal.title }}</h1>
+    <p class="summary">{{ proposal.executive_summary }}</p>
+
+    <h2>1. ĐỊA ĐIỂM ĐỀ XUẤT</h2>
+    {% for venue in proposal.recommended_venues %}
+    <div class="venue">
+        <div class="venue-title">{{ loop.index }}. {{ venue.venue_name }}</div>
+        <p><strong>Lý do đề xuất:</strong> {{ venue.why_recommended }}</p>
+        <p><strong>Chi phí dự kiến:</strong> {{ "{:,.0f}".format(venue.estimated_cost) }} VNĐ</p>
+        <p><strong>Điểm nổi bật:</strong></p>
+        <ul>
+            {% for highlight in venue.highlights %}
+            <li>{{ highlight }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+
+    <h2>2. LỊCH TRÌNH CHI TIẾT</h2>
+    {% for day in proposal.schedule %}
+    <div class="timeline-day">
+        <h3>Ngày {{ day.day }}</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th width="15%">Thời gian</th>
+                    <th width="35%">Hoạt động</th>
+                    <th width="20%">Địa điểm</th>
+                    <th width="15%">Thời lượng</th>
+                    <th width="15%">Chi phí dự kiến</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in day.timeline %}
+                <tr>
+                    <td><strong>{{ item.time }}</strong></td>
+                    <td>{{ item.activity }}</td>
+                    <td>{{ item.venue_name or "-" }}</td>
+                    <td>{{ item.duration_minutes }} phút</td>
+                    <td>{{ "{:,.0f}".format(item.estimated_cost) }} VNĐ</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+
+    <h2>3. HOẠT ĐỘNG GỢI Ý</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tên hoạt động</th>
+                <th>Mô tả</th>
+                <th>Thời lượng</th>
+                <th>Phù hợp cho</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in proposal.activity_suggestions %}
+            <tr>
+                <td><strong>{{ activity.name }}</strong></td>
+                <td>{{ activity.description }}</td>
+                <td>{{ activity.duration_minutes }} phút</td>
+                <td>{{ activity.suitable_for }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <pdf:nextpage />
+
+    <h2>4. DỰ TOÁN NGÂN SÁCH</h2>
+    <table>
+        <tbody>
+            <tr>
+                <td>Chi phí thuê địa điểm</td>
+                <td align="right">{{ "{:,.0f}".format(proposal.budget_breakdown.venue_rental) }} VNĐ</td>
+            </tr>
+            <tr>
+                <td>Ăn uống (Catering)</td>
+                <td align="right">{{ "{:,.0f}".format(proposal.budget_breakdown.catering) }} VNĐ</td>
+            </tr>
+            <tr>
+                <td>Hoạt động (Activities)</td>
+                <td align="right">{{ "{:,.0f}".format(proposal.budget_breakdown.activities) }} VNĐ</td>
+            </tr>
+            <tr>
+                <td>Di chuyển (Transportation)</td>
+                <td align="right">{{ "{:,.0f}".format(proposal.budget_breakdown.transportation) }} VNĐ</td>
+            </tr>
+            <tr>
+                <td>Dự phòng (Contingency)</td>
+                <td align="right">{{ "{:,.0f}".format(proposal.budget_breakdown.contingency) }} VNĐ</td>
+            </tr>
+            <tr class="cost-row" style="background-color: #ecf0f1;">
+                <td>TỔNG CỘNG</td>
+                <td align="right" style="color: #e74c3c;">{{ "{:,.0f}".format(proposal.budget_breakdown.total) }} VNĐ</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>5. CHECKLIST CHUẨN BỊ</h2>
+    {% for section in proposal.checklist %}
+    <div class="checklist-section">
+        <h3>{{ section.timeframe }}</h3>
+        <ul>
+            {% for task in section.tasks %}
+            <li>☐ {{ task }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+
+    <h2>6. LƯU Ý & BƯỚC TIẾP THEO</h2>
+    <h3>Lưu ý quan trọng</h3>
+    <ul>
+        {% for tip in proposal.tips %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+    </ul>
+    
+    <h3>Bước tiếp theo</h3>
+    <ul>
+        {% for step in proposal.next_steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+    </ul>
+
+</body>
+</html>

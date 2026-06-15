@@ -240,10 +240,21 @@ class VoteResponse(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vote_sessions.id", ondelete="CASCADE"))
-    venue_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("venues.id"))
+    venue_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("venues.id"), nullable=True)
     voter_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    rating: Mapped[int] = mapped_column(Integer, nullable=False)  # 1-5
+    
+    # Voting fields
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1-5 for the venue
+    voted_date: Mapped[str | None] = mapped_column(String(100), nullable=True) # e.g. "2025-09-15"
     feedback: Mapped[str | None] = mapped_column(Text)
+    
+    # RSVP fields
+    is_attending: Mapped[bool] = mapped_column(default=True)
+    gender: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    dietary_restrictions: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    shirt_size: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    plus_ones: Mapped[int] = mapped_column(Integer, default=0)
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     session: Mapped["VoteSession"] = relationship("VoteSession", back_populates="responses")

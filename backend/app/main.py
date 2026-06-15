@@ -40,8 +40,8 @@ app = FastAPI(
 # CORS — allow Next.js frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://bondai.vercel.app"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "https://bondai.vercel.app"] if settings.APP_ENV != "development" else ["*"],
+    allow_credentials=True if settings.APP_ENV != "development" else False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -50,6 +50,19 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(venues.router, prefix="/api/v1")
 app.include_router(proposals.router, prefix="/api/v1")
+
+
+@app.middleware("http")
+async def exception_logging_middleware(request, call_next):
+    import traceback
+    try:
+        return await call_next(request)
+    except Exception as e:
+        with open("error.log", "a", encoding="utf-8") as f:
+            f.write(f"=== Error on {request.url} ===\n")
+            traceback.print_exc(file=f)
+            f.write("\n")
+        raise e
 
 
 @app.get("/health")

@@ -12,7 +12,7 @@ from app.db.session import get_db
 from app.models.models import Venue, User
 from app.schemas.schemas import VenueSearchRequest, VenueResponse, VenueSearchResult
 from app.services.venue.search import search_venues
-from app.services.scraper.venue_scraper import run_osm_seed
+from app.services.scraper.venue_scraper import run_foody_seed
 from app.core.security import get_current_user
 
 router = APIRouter(prefix="/venues", tags=["Venues"])
@@ -41,8 +41,8 @@ async def get_venue(
     return venue
 
 
-@router.post("/seed/osm", status_code=202)
-async def seed_from_osm(
+@router.post("/seed/foody", status_code=202)
+async def seed_from_foody(
     background_tasks: BackgroundTasks,
     city: str = "Ho Chi Minh City",
     limit: int = 100,
@@ -50,12 +50,11 @@ async def seed_from_osm(
     current_user: User = Depends(get_current_user),
 ):
     """
-    Trigger a background OSM data seed job.
-    Pulls venues from OpenStreetMap (FREE) and indexes in Qdrant.
+    Trigger a background Foody data seed job.
     Admin only.
     """
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    background_tasks.add_task(run_osm_seed, db, city, limit)
-    return {"message": f"OSM seed started for {city}, limit={limit}. Running in background."}
+    background_tasks.add_task(run_foody_seed, db, city, limit)
+    return {"message": f"Foody seed started for {city}, limit={limit}. Running in background."}
