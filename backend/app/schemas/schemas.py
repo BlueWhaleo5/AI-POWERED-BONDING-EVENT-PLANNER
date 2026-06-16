@@ -87,7 +87,7 @@ class VenueSearchResult(BaseModel):
 
 class InputMatrix(BaseModel):
     budget_total: float = Field(description="Tổng ngân sách (VNĐ)")
-    team_size: int = Field(ge=5, le=5000, description="Số lượng người tham gia")
+    team_size: int = Field(ge=1, le=10000, description="Số lượng người tham gia")
     event_date: Optional[str] = None  # ISO date string
     duration_days: int = Field(default=1, ge=1, le=7)
     city: str = "Ho Chi Minh City"
@@ -144,7 +144,7 @@ class ProposalUpdate(BaseModel):
     content: dict
 
 class VoteSubmit(BaseModel):
-    voter_name: str = Field(min_length=1, max_length=100)
+    voter_name: str = Field(min_length=1, max_length=101)
     venue_id: Optional[uuid.UUID] = None
     rating: Optional[int] = Field(default=None, ge=1, le=5)
     voted_date: Optional[str] = None

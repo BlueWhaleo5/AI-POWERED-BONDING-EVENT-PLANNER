@@ -11,6 +11,7 @@ import { Sparkles, Loader2 } from "lucide-react"
 export default function NewPlanPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [budgetType, setBudgetType] = useState<"total" | "per_person">("total")
   const [formData, setFormData] = useState({
     budget: "",
     pax: "",
@@ -19,17 +20,58 @@ export default function NewPlanPage() {
     requirements: ""
   })
 
+  function parseBudget(budgetStr: string, budgetType: string, pax: number): number {
+    // Extract numbers and dots
+    let numStr = budgetStr.replace(/[^0-9.]/g, '');
+    let val = parseFloat(numStr) || 0;
+    
+    // Handle abbreviations
+    const lowerStr = budgetStr.toLowerCase();
+    if (lowerStr.includes('k')) {
+      val *= 1000;
+    } else if (lowerStr.includes('m') || lowerStr.includes('tr')) {
+      val *= 1000000;
+    }
+    
+    // Heuristic: if value is too small to be real VND (e.g., 500 instead of 500000), multiply by 1000
+    if (val > 0 && val < 100000) {
+      val *= 1000;
+    }
+
+    // Multiply by pax if budget is per person
+    if (budgetType === "per_person") {
+      val = val * Math.max(1, pax);
+    }
+    
+    return val;
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     
     try {
-      // Import api dynamically or at top. We'll import at top.
       const { generateProposal } = await import("@/lib/api")
       
+      const teamSize = parseInt(formData.pax) || 1;
+      const budgetTotal = parseBudget(formData.budget, budgetType, teamSize);
+
+      if (teamSize > 10000) {
+        alert("Số lượng người tham gia không được vượt quá 10.000 người. Vui lòng kiểm tra lại.");
+        setLoading(false);
+        return;
+      }
+
+      const budgetPerPerson = budgetTotal / teamSize;
+      if (budgetPerPerson < 500000) {
+        alert("Ngân sách mỗi người tối thiểu phải từ 500.000 VNĐ. Vui lòng kiểm tra lại.");
+        setLoading(false);
+        return;
+      }
+
       const inputMatrix = {
-        budget_total: parseFloat(formData.budget) || 0,
-        team_size: parseInt(formData.pax) || 0,
+        budget_total: budgetTotal,
+        team_size: teamSize,
         duration_days: parseInt(formData.duration) || 1,
         city: formData.location || "Ho Chi Minh City",
         objectives: ["Gắn kết đội ngũ"], // Default objective
@@ -37,16 +79,15 @@ export default function NewPlanPage() {
       }
 
       const data = await generateProposal(inputMatrix)
-      // data should contain { id: "..." }
       if (data && data.id) {
         router.push(`/plan/draft?id=${data.id}`)
       } else {
         alert("Failed to generate plan.")
         setLoading(false)
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
-      alert("Error generating plan.")
+      alert(err.message || "Error generating plan.")
       setLoading(false)
     }
   }
@@ -70,12 +111,37 @@ export default function NewPlanPage() {
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
+            
             <div className="space-y-2">
-              <Label htmlFor="budget">Ngân sách tổng (VNĐ) hoặc Ngân sách/người</Label>
+              <Label>Loại ngân sách</Label>
+              <div className="flex gap-2">
+                <Button 
+                  type="button" 
+                  variant={budgetType === "total" ? "default" : "outline"} 
+                  onClick={() => setBudgetType("total")}
+                  className="flex-1"
+                >
+                  Tổng ngân sách
+                </Button>
+                <Button 
+                  type="button" 
+                  variant={budgetType === "per_person" ? "default" : "outline"} 
+                  onClick={() => setBudgetType("per_person")}
+                  className="flex-1"
+                >
+                  Ngân sách / người
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="budget">
+                {budgetType === "total" ? "Tổng ngân sách (VNĐ)" : "Ngân sách mỗi người (VNĐ)"}
+              </Label>
               <Input 
                 id="budget" 
                 name="budget" 
-                placeholder="VD: 50.000.000 hoặc 500k/người" 
+                placeholder={budgetType === "total" ? "VD: 50.000.000 hoặc 50tr" : "VD: 500.000 hoặc 500k"} 
                 required 
                 value={formData.budget}
                 onChange={handleChange}
@@ -90,6 +156,8 @@ export default function NewPlanPage() {
                   name="pax" 
                   type="number" 
                   placeholder="VD: 20" 
+                  min="1"
+                  max="10000"
                   required 
                   value={formData.pax}
                   onChange={handleChange}

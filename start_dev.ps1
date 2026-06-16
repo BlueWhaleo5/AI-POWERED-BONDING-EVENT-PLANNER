@@ -17,7 +17,7 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "If you already started MinIO & Redis manually, press any key to continue..." -ForegroundColor Gray
     $null = [Console]::ReadKey($true)
 } else {
-    Write-Host "✅ Docker services started successfully." -ForegroundColor Green
+    Write-Host "Docker services started successfully." -ForegroundColor Green
 }
 Write-Host ""
 
@@ -30,7 +30,7 @@ $envExampleFile = Join-Path $backendDir ".env.example"
 if (-not (Test-Path $envFile)) {
     Write-Host "File backend/.env does not exist. Copying from .env.example..." -ForegroundColor Blue
     Copy-Item $envExampleFile $envFile
-    Write-Host "⚠️ CREATED FILE: backend/.env" -ForegroundColor Yellow
+    Write-Host "CREATED FILE: backend/.env" -ForegroundColor Yellow
     Write-Host "PLEASE OPEN [backend/.env] AND FILL IN YOUR API KEYS:" -ForegroundColor Yellow
     Write-Host " - DATABASE_URL, SUPABASE_ANON_KEY (Supabase PostgreSQL)" -ForegroundColor Cyan
     Write-Host " - QDRANT_URL, QDRANT_API_KEY (Qdrant Cloud)" -ForegroundColor Cyan
@@ -38,7 +38,7 @@ if (-not (Test-Path $envFile)) {
     Write-Host "After configuring and saving the file, press any key to continue setup..." -ForegroundColor White
     $null = [Console]::ReadKey($true)
 } else {
-    Write-Host "✅ backend/.env is present." -ForegroundColor Green
+    Write-Host "backend/.env is present." -ForegroundColor Green
 }
 Write-Host ""
 

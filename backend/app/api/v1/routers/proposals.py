@@ -7,7 +7,7 @@ GET  /proposals/public/{token} — public view (no auth)
 """
 import uuid
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -144,7 +144,7 @@ async def create_vote_session(
     session = VoteSession(
         proposal_id=proposal_id,
         public_token=token,
-        expires_at=datetime.utcnow() + timedelta(hours=payload.expires_hours),
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=payload.expires_hours),
     )
     db.add(session)
     await db.commit()
@@ -207,7 +207,7 @@ async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
     session = result.scalar_one_or_none()
     if not session:
         raise HTTPException(status_code=404, detail="Invalid or expired link")
-    if session.expires_at and session.expires_at < datetime.utcnow():
+    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=410, detail="Voting link has expired")
 
     proposal_result = await db.execute(select(Proposal).where(Proposal.id == session.proposal_id))

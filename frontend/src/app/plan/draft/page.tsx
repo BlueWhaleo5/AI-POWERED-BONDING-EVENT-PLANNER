@@ -225,6 +225,52 @@ function DraftPlanContent() {
     setProposal({ ...proposal, schedule: newSchedule, budget_breakdown: newBudget })
   }
 
+  const addTimelineDay = () => {
+    const nextDayNum = proposal.schedule.length + 1;
+    const newSchedule = [
+      ...proposal.schedule,
+      {
+        day: nextDayNum,
+        timeline: []
+      }
+    ]
+    setProposal({ ...proposal, schedule: newSchedule })
+  }
+
+  const removeTimelineDay = (dayIndex: number) => {
+    const newSchedule = proposal.schedule.filter((_: any, idx: number) => idx !== dayIndex)
+    // Re-number days
+    const renumbered = newSchedule.map((day: any, idx: number) => ({ ...day, day: idx + 1 }))
+    const newBudget = recalculateBudget(renumbered)
+    setProposal({ ...proposal, schedule: renumbered, budget_breakdown: newBudget })
+  }
+
+  const handleChecklistChange = (sectionIdx: number, taskIdx: number, value: string) => {
+    const newChecklist = proposal.checklist.map((section: any, sIdx: number) => {
+      if (sIdx !== sectionIdx) return section;
+      const newTasks = [...section.tasks];
+      newTasks[taskIdx] = value;
+      return { ...section, tasks: newTasks };
+    });
+    setProposal({ ...proposal, checklist: newChecklist });
+  }
+
+  const addChecklistTask = (sectionIdx: number) => {
+    const newChecklist = proposal.checklist.map((section: any, sIdx: number) => {
+      if (sIdx !== sectionIdx) return section;
+      return { ...section, tasks: [...section.tasks, "Công việc mới"] };
+    });
+    setProposal({ ...proposal, checklist: newChecklist });
+  }
+
+  const removeChecklistTask = (sectionIdx: number, taskIdx: number) => {
+    const newChecklist = proposal.checklist.map((section: any, sIdx: number) => {
+      if (sIdx !== sectionIdx) return section;
+      return { ...section, tasks: section.tasks.filter((_: any, idx: number) => idx !== taskIdx) };
+    });
+    setProposal({ ...proposal, checklist: newChecklist });
+  }
+
   const handleBudgetChange = (field: string, value: number) => {
     const newBudget = { ...proposal.budget_breakdown, [field]: Number(value) || 0 }
     // Recalculate total safely
@@ -369,7 +415,12 @@ function DraftPlanContent() {
             <TabsContent value="timeline" className="mt-0 outline-none">
               {proposal.schedule.map((day: any, dIdx: number) => (
                 <div key={dIdx} className="mb-8">
-                  <h3 className="font-semibold text-lg mb-4 text-primary">Ngày {day.day}</h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-lg text-primary">Ngày {day.day}</h3>
+                    {isEditing && (
+                      <Button variant="destructive" size="sm" onClick={() => removeTimelineDay(dIdx)}>Xóa Ngày</Button>
+                    )}
+                  </div>
                   <div className="rounded-md border">
                     <Table>
                       <TableHeader className="bg-slate-50 dark:bg-slate-900">
@@ -387,7 +438,22 @@ function DraftPlanContent() {
                           <TableRow key={iIdx}>
                             <TableCell>{isEditing ? <Input value={item.time} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'time', e.target.value)} /> : item.time}</TableCell>
                             <TableCell>{isEditing ? <Input value={item.activity} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'activity', e.target.value)} /> : item.activity}</TableCell>
-                            <TableCell>{isEditing ? <Input value={item.venue_name || ""} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'venue_name', e.target.value)} /> : (item.venue_name || "-")}</TableCell>
+                            <TableCell>
+                              {isEditing ? (
+                                <Input value={item.venue_name || ""} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'venue_name', e.target.value)} />
+                              ) : (
+                                (() => {
+                                  const matchingVenue = proposal.recommended_venues.find((v: any) => v.venue_name === item.venue_name);
+                                  return matchingVenue ? (
+                                    <Link href={`/venue/${matchingVenue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
+                                      {item.venue_name}
+                                    </Link>
+                                  ) : (
+                                    item.venue_name || "-"
+                                  );
+                                })()
+                              )}
+                            </TableCell>
                             <TableCell>{isEditing ? <Input type="number" value={item.duration_minutes} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'duration_minutes', Number(e.target.value))} /> : `${item.duration_minutes} phút`}</TableCell>
                             <TableCell>{isEditing ? <Input type="number" value={item.estimated_cost} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'estimated_cost', Number(e.target.value))} /> : item.estimated_cost?.toLocaleString()}</TableCell>
                             {isEditing && (
@@ -407,6 +473,11 @@ function DraftPlanContent() {
                   )}
                 </div>
               ))}
+              {isEditing && (
+                <div className="mt-4 border-t pt-4">
+                  <Button onClick={addTimelineDay}>+ Thêm Ngày Mới</Button>
+                </div>
+              )}
             </TabsContent>
 
             {/* BUDGET */}
@@ -449,11 +520,23 @@ function DraftPlanContent() {
                           <ul className="space-y-2 py-2">
                             {section.tasks.map((task: string, tIdx: number) => (
                               <li key={tIdx} className="flex items-center gap-2">
-                                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
-                                <Input value={task} className="border-transparent hover:border-input focus:border-input bg-transparent h-8" onChange={() => {}} />
+                                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" disabled={isEditing} />
+                                {isEditing ? (
+                                  <>
+                                    <Input value={task} className="border-transparent hover:border-input focus:border-input bg-transparent h-8" onChange={(e) => handleChecklistChange(idx, tIdx, e.target.value)} />
+                                    <Button variant="destructive" size="sm" onClick={() => removeChecklistTask(idx, tIdx)}>Xóa</Button>
+                                  </>
+                                ) : (
+                                  <span className="flex-1 px-3 py-1.5 text-sm">{task}</span>
+                                )}
                               </li>
                             ))}
                           </ul>
+                          {isEditing && (
+                            <div className="mt-2">
+                              <Button variant="outline" size="sm" onClick={() => addChecklistTask(idx)}>+ Thêm công việc</Button>
+                            </div>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -465,6 +548,17 @@ function DraftPlanContent() {
             {/* VOTES & RSVP */}
             <TabsContent value="votes" className="mt-0 outline-none">
               <div className="mb-6 space-y-4">
+                {isEditing && (
+                  <div className="p-4 bg-white border rounded-lg mb-4 shadow-sm">
+                     <h3 className="font-bold text-sm mb-2 text-primary">Thiết lập Bảng Size Áo (Dành cho HR)</h3>
+                     <p className="text-xs text-gray-500 mb-2">Nhập đường dẫn URL tới hình ảnh bảng size áo của công ty bạn để nhân viên tham khảo khi bình chọn.</p>
+                     <Input 
+                        placeholder="Ví dụ: https://example.com/size-chart.jpg"
+                        value={proposal.tshirt_chart || ""}
+                        onChange={(e) => setProposal({...proposal, tshirt_chart: e.target.value})}
+                     />
+                  </div>
+                )}
                 {shareUrl && (
                   <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                     <p className="text-sm text-green-800 font-medium mb-2">Link Bình Chọn Dành Cho Nhân Viên:</p>
@@ -548,7 +642,13 @@ function DraftPlanContent() {
                   </TableHeader>
                   <TableBody>
                     {votesData.votes?.length > 0 ? votesData.votes.map((v: any, idx: number) => {
-                      const venueName = proposal.recommended_venues.find((rv: any) => rv.venue_id === v.venue_id)?.venue_name || "Chưa chọn";
+                      let venueName = proposal.recommended_venues.find((rv: any) => rv.venue_id === v.venue_id)?.venue_name;
+                      if (!venueName && v.feedback && v.feedback.includes("[Đã chọn địa điểm tuỳ chỉnh:")) {
+                        const match = v.feedback.match(/\[Đã chọn địa điểm tuỳ chỉnh:\s(.*?)\]/);
+                        if (match) venueName = match[1];
+                      }
+                      venueName = venueName || "Chưa chọn";
+                      
                       return (
                         <TableRow key={idx}>
                           <TableCell className="font-medium">{v.voter_name}</TableCell>

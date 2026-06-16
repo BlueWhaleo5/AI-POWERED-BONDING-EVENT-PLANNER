@@ -34,7 +34,7 @@ Tạo proposal teambuilding/sự kiện với thông tin sau:
 
 Trả về JSON theo schema sau:
 {{
-  "title": "Tên sự kiện gợi ý",
+  "title": "Chương trình Đi chơi [Địa điểm]",
   "executive_summary": "Tóm tắt 2-3 câu về proposal",
   "recommended_venues": [
     {{
@@ -234,11 +234,11 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
             })
             
         return {
-            "title": f"Chương trình Teambuilding {input_matrix.city} {days} Ngày",
+            "title": f"Chương trình Đi chơi {input_matrix.city}",
             "executive_summary": f"Kế hoạch gắn kết đội ngũ tại {input_matrix.city} được thiết kế tối ưu cho {input_matrix.team_size} người trong {days} ngày với ngân sách {budget_total:,.0f} VNĐ.",
             "recommended_venues": [
                 {
-                    "venue_id": str(venues[0]["id"]) if venues else "uuid-mock",
+                    "venue_id": str(venues[0]["id"]) if venues else "00000000-0000-0000-0000-000000000000",
                     "venue_name": venues[0]["name"] if venues else "Mock Venue",
                     "why_recommended": "MOCK: Không gian rộng rãi, thích hợp tổ chức teambuilding và gala dinner.",
                     "estimated_cost": venue_rental,
@@ -332,15 +332,48 @@ async def generate_smart_allocation(attendees: list[str]) -> dict:
     from app.core.config import get_settings
     if get_settings().USE_MOCK_LLM:
         await asyncio.sleep(1)
-        # Mock simple allocation
+        
+        # Phân loại Nam / Nữ
+        nam = [a for a in attendees if "Nam" in a]
+        nu = [a for a in attendees if "Nữ" in a]
+        
+        rooms = []
+        room_idx = 101
+        
+        # Xếp phòng Nam (2 người/phòng)
+        for i in range(0, len(nam), 2):
+            rooms.append({
+                "room_name": f"Phòng {room_idx}",
+                "type": "Phòng 2 giường (Nam)",
+                "occupants": nam[i:i+2],
+                "capacity": 2
+            })
+            room_idx += 1
+            
+        # Xếp phòng Nữ (2 người/phòng)
+        for i in range(0, len(nu), 2):
+            rooms.append({
+                "room_name": f"Phòng {room_idx}",
+                "type": "Phòng 2 giường (Nữ)",
+                "occupants": nu[i:i+2],
+                "capacity": 2
+            })
+            room_idx += 1
+
+        buses = []
+        # Xếp xe (16 chỗ/xe)
+        for i in range(0, len(attendees), 16):
+            buses.append({
+                "bus_name": f"Xe {len(buses) + 1}",
+                "type": "Xe 16 chỗ",
+                "occupants": attendees[i:i+16],
+                "capacity": 16
+            })
+
         return {
-            "rooms": [
-                {"room_name": "Phòng 2 giường (Nam)", "occupants": [a for a in attendees if "Nam" in a][:2], "capacity": 2},
-                {"room_name": "Phòng 2 giường (Nữ)", "occupants": [a for a in attendees if "Nữ" in a][:2], "capacity": 2}
-            ],
-            "buses": [
-                {"bus_name": "Xe 16 chỗ", "passengers": attendees[:16], "capacity": 16}
-            ],
+            "rooms": rooms,
+            "buses": buses,
+            "summary": f"Đã xếp {len(rooms)} phòng và {len(buses)} xe bus.",
             "_meta": {"llm_used": "MOCK", "reasoning": "Sử dụng dữ liệu MOCK để test."}
         }
 

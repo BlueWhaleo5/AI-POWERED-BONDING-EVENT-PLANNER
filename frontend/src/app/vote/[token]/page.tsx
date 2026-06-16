@@ -56,18 +56,55 @@ export default function PublicVotePage() {
 
     setSubmitting(true)
     try {
+      const isUUID = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
+      let final_venue_id = null;
+      let final_feedback = "";
+
+      if (formData.venue_id) {
+        if (isUUID(formData.venue_id)) {
+          final_venue_id = formData.venue_id;
+        } else {
+          // If the AI hallucinated a string like "uuid-1" or user manually added "new-venue-xxx",
+          // Postgres will crash if we send it to a UUID column. We save the name in feedback instead.
+          const selectedVenue = sessionData?.proposal?.recommended_venues?.find((v: any) => v.venue_id === formData.venue_id);
+          if (selectedVenue) {
+            final_feedback = `[Đã chọn địa điểm tuỳ chỉnh: ${selectedVenue.venue_name}]`;
+          }
+        }
+      }
+
+      const payload = {
+        ...formData,
+        venue_id: final_venue_id,
+        voted_date: formData.voted_date || null,
+        gender: formData.gender || null,
+        dietary_restrictions: formData.dietary_restrictions || null,
+        shirt_size: formData.shirt_size || null,
+        feedback: final_feedback || null
+      }
+      
       const res = await fetch(`${API_BASE_URL}/proposals/vote/${sessionData.session_id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          venue_id: formData.venue_id || null
-        })
+        body: JSON.stringify(payload)
       })
-      if (!res.ok) throw new Error("Không thể gửi bình chọn")
+      if (!res.ok) {
+        let errorMsg = "Không thể gửi bình chọn";
+        try {
+          const errData = await res.json();
+          if (errData.detail) {
+            if (Array.isArray(errData.detail)) {
+              errorMsg = errData.detail.map((e: any) => `${e.loc.join('.')}: ${e.msg}`).join(', ');
+            } else {
+              errorMsg = errData.detail;
+            }
+          }
+        } catch(e) {}
+        throw new Error(errorMsg)
+      }
       setSuccess(true)
-    } catch (err) {
-      alert("Có lỗi xảy ra khi gửi thông tin.")
+    } catch (err: any) {
+      alert(`Có lỗi xảy ra: ${err.message}`)
     } finally {
       setSubmitting(false)
     }
@@ -197,6 +234,13 @@ export default function PublicVotePage() {
                     <option value="XL">XL</option>
                     <option value="XXL">XXL</option>
                   </select>
+                  {proposal?.tshirt_chart && (
+                    <div className="mt-2">
+                      <a href={proposal.tshirt_chart} target="_blank" rel="noreferrer" className="text-sm text-blue-600 hover:underline inline-flex items-center">
+                        <Sparkles className="w-3 h-3 mr-1" /> Xem Bảng Size Áo
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="space-y-2">
