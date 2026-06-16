@@ -49,7 +49,7 @@ Trả về JSON theo schema sau:
     {{
       "day": 1,
       "timeline": [
-        {{"time": "08:00", "activity": "...", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0}}
+        {"time": "08:00", "activity": "...", "description": "Mô tả chi tiết hoạt động (2-3 câu, bao gồm mẹo và gợi ý cụ thể)", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["Mẹo 1", "Mẹo 2"]}
       ]
     }}
   ],

@@ -64,10 +64,21 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(SAEnum(UserRole), default=UserRole.hr)
+    # Extended profile
+    phone: Mapped[str | None] = mapped_column(String(20))
+    city: Mapped[str | None] = mapped_column(String(100))
+    avatar_url: Mapped[str | None] = mapped_column(Text)
+    id_card_number: Mapped[str | None] = mapped_column(String(20))
+    id_card_front_url: Mapped[str | None] = mapped_column(Text)
+    id_card_back_url: Mapped[str | None] = mapped_column(Text)
+    # UI Preferences: {"theme": "dark", "language": "vi", "font_size": "medium"}
+    settings: Mapped[dict] = mapped_column(JSONB, default=dict)
+    export_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="users")
     proposals: Mapped[list["Proposal"]] = relationship("Proposal", back_populates="creator")
+    favorites: Mapped[list["UserFavorite"]] = relationship("UserFavorite", back_populates="user", cascade="all, delete-orphan")
 
 
 # ─────────────────────────────────────────────── Venues ────
@@ -172,9 +183,9 @@ class Proposal(Base):
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="proposals")
     creator: Mapped["User"] = relationship("User", back_populates="proposals")
-    proposal_venues: Mapped[list["ProposalVenue"]] = relationship("ProposalVenue", back_populates="proposal")
-    workspace: Mapped["Workspace | None"] = relationship("Workspace", back_populates="proposal", uselist=False)
-    vote_sessions: Mapped[list["VoteSession"]] = relationship("VoteSession", back_populates="proposal")
+    proposal_venues: Mapped[list["ProposalVenue"]] = relationship("ProposalVenue", back_populates="proposal", cascade="all, delete-orphan", passive_deletes=True)
+    workspace: Mapped["Workspace | None"] = relationship("Workspace", back_populates="proposal", uselist=False, cascade="all, delete-orphan", passive_deletes=True)
+    vote_sessions: Mapped[list["VoteSession"]] = relationship("VoteSession", back_populates="proposal", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class ProposalVenue(Base):
@@ -205,7 +216,7 @@ class Workspace(Base):
     )
 
     proposal: Mapped["Proposal"] = relationship("Proposal", back_populates="workspace")
-    comments: Mapped[list["Comment"]] = relationship("Comment", back_populates="workspace")
+    comments: Mapped[list["Comment"]] = relationship("Comment", back_populates="workspace", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Comment(Base):
@@ -232,7 +243,7 @@ class VoteSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     proposal: Mapped["Proposal"] = relationship("Proposal", back_populates="vote_sessions")
-    responses: Mapped[list["VoteResponse"]] = relationship("VoteResponse", back_populates="session")
+    responses: Mapped[list["VoteResponse"]] = relationship("VoteResponse", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class VoteResponse(Base):
@@ -258,3 +269,16 @@ class VoteResponse(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     session: Mapped["VoteSession"] = relationship("VoteSession", back_populates="responses")
+
+
+# ─────────────────────────────────────── User Favorites ────
+
+class UserFavorite(Base):
+    __tablename__ = "user_favorites"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    venue_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("venues.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    user: Mapped["User"] = relationship("User", back_populates="favorites")
+

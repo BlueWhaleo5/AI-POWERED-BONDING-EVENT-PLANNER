@@ -1,0 +1,178 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useAuth } from "@/lib/auth-context"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  Compass, Home, FolderOpen, MapPin, Utensils, Dumbbell,
+  Music, Briefcase, ChevronDown, LogOut, User, Settings,
+  Heart, PlusCircle
+} from "lucide-react"
+
+const EXPLORE_CATEGORIES = [
+  { label: "Nghỉ dưỡng", href: "/explore?type=resort", icon: Home },
+  { label: "Ăn uống", href: "/explore?type=restaurant", icon: Utensils },
+  { label: "Vui chơi", href: "/explore?type=activity", icon: Dumbbell },
+  { label: "Giải trí", href: "/explore?type=entertainment", icon: Music },
+  { label: "Dịch vụ", href: "/explore?type=service", icon: Briefcase },
+]
+
+const NO_NAV_PATHS = ["/login", "/register"]
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const { user, isLoading, signOut } = useAuth()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  const isPublicVote = pathname?.startsWith("/vote/")
+  const hideNav = NO_NAV_PATHS.includes(pathname || "") || isPublicVote
+
+  if (hideNav) {
+    return <>{children}</>
+  }
+
+  const initials = user?.full_name
+    ? user.full_name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()
+    : user?.email?.slice(0, 2).toUpperCase() || "?"
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      {/* ─── Main Navbar ─────────────────────────────────────── */}
+      <header className="sticky top-0 z-50 w-full border-b bg-white/90 dark:bg-slate-900/90 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+        <div className="container mx-auto px-4 h-20 flex items-center gap-5">
+
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2.5 mr-6 flex-shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm shadow-primary/30">
+              <Compass className="h-5 w-5 text-white" />
+            </div>
+            <span className="text-xl font-extrabold tracking-tight">BondAI</span>
+          </Link>
+
+          {/* Category Nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-base font-medium transition-colors hover:bg-slate-100 hover:text-slate-900 h-11 px-4 gap-1.5 outline-none focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-slate-800 dark:hover:text-slate-100">
+                <MapPin className="h-4 w-4" />
+                Địa điểm
+                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-48">
+                {EXPLORE_CATEGORIES.map(cat => (
+                  <DropdownMenuItem key={cat.href} asChild>
+                    <Link href={cat.href} className="flex items-center gap-2">
+                      <cat.icon className="h-4 w-4" />
+                      {cat.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/explore" className="flex items-center gap-2">
+                    <Heart className="h-4 w-4 text-red-500" />
+                    Yêu thích của tôi
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {user && (
+              <Button asChild variant="ghost" className="gap-1.5 text-base h-11 px-4">
+                <Link href="/dashboard">
+                  <FolderOpen className="h-4 w-4" />
+                  Dự án của tôi
+                </Link>
+              </Button>
+            )}
+          </nav>
+
+          {/* Spacer */}
+          <div className="flex-1" />
+
+          {/* CTA */}
+          {user && (
+            <Button asChild className="gap-1.5 hidden sm:flex">
+              <Link href="/plan/new">
+                <PlusCircle className="h-4 w-4" />
+                Tạo kế hoạch
+              </Link>
+            </Button>
+          )}
+
+          {/* Auth Section */}
+          {isLoading ? null : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 p-1.5 transition-colors outline-none cursor-pointer focus-visible:ring-1 focus-visible:ring-ring">
+                <Avatar className="h-9 w-9">
+                  <AvatarImage src={user.avatar_url || ""} />
+                  <AvatarFallback className="bg-primary text-white text-sm font-bold">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-base font-medium hidden md:block max-w-[140px] truncate">
+                  {user.full_name || user.email}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <div className="px-3 py-2 border-b mb-1">
+                  <p className="text-sm font-semibold truncate">{user.full_name || "Người dùng"}</p>
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  <span className="inline-block mt-1 text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5 font-medium">
+                    Gói Free
+                  </span>
+                </div>
+                <DropdownMenuItem asChild>
+                  <Link href="/profile" className="flex items-center gap-2">
+                    <User className="h-4 w-4" /> Hồ sơ cá nhân
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/profile?tab=settings" className="flex items-center gap-2">
+                    <Settings className="h-4 w-4" /> Cài đặt
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={signOut} className="text-red-600 flex items-center gap-2 cursor-pointer">
+                  <LogOut className="h-4 w-4" /> Đăng xuất
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button asChild variant="ghost">
+                <Link href="/login">Đăng nhập</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Đăng ký</Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* ─── Page Content ────────────────────────────────────── */}
+      <main className="flex-1">{children}</main>
+
+      {/* ─── Footer ──────────────────────────────────────────── */}
+      <footer className="border-t bg-white dark:bg-slate-900 py-6 mt-auto">
+        <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+          <span>© 2026 BondAI. Mọi quyền được bảo lưu.</span>
+          <div className="flex gap-4">
+            <Link href="#" className="hover:text-gray-600">Chính sách</Link>
+            <Link href="#" className="hover:text-gray-600">Hỗ trợ</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}

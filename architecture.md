@@ -8,24 +8,24 @@
 
 ```mermaid
 graph TB
-    subgraph CLIENT["🖥️ CLIENT LAYER"]
+    subgraph CLIENT["CLIENT LAYER"]
         BROWSER["Browser / Mobile Web"]
     end
 
-    subgraph FRONTEND["🎨 FRONTEND — Next.js 15 (App Router)"]
+    subgraph FRONTEND["FRONTEND — Next.js 15 (App Router)"]
         UI_PAGES["Pages & Components\n(React Server Components)"]
         THREE["3D Viewer\n(Three.js / Babylon.js)"]
         AUTH_FE["Auth Client\n(NextAuth.js)"]
         STATE["State Management\n(Zustand + React Query)"]
     end
 
-    subgraph GATEWAY["🔀 API GATEWAY — Kong / Nginx"]
+    subgraph GATEWAY["API GATEWAY — Kong / Nginx"]
         RATE_LIMIT["Rate Limiting"]
         JWT_VERIFY["JWT Verification"]
         LOAD_BALANCE["Load Balancing"]
     end
 
-    subgraph BACKEND["⚙️ BACKEND — FastAPI (Python 3.12)"]
+    subgraph BACKEND["BACKEND — FastAPI (Python 3.12)"]
         REST_API["REST API Layer\n(FastAPI Routers)"]
         WS["WebSocket Server\n(Realtime Collab)"]
         AUTH_SVC["Auth Service\n(JWT + OAuth2)"]
@@ -35,26 +35,26 @@ graph TB
         SCRAPER_SVC["Scraper Service\n(Venue Data Ingestion)"]
     end
 
-    subgraph TASK_QUEUE["📋 ASYNC TASK QUEUE"]
+    subgraph TASK_QUEUE["ASYNC TASK QUEUE"]
         CELERY["Celery Workers"]
         REDIS_BROKER["Redis Broker"]
         BEAT["Celery Beat\n(Scheduled Jobs)"]
     end
 
-    subgraph AI_ENGINE["🤖 AI ENGINE"]
+    subgraph AI_ENGINE["AI ENGINE"]
         ORCHESTRATOR["LangChain Orchestrator\n(GPT-4o / GPT-4o-mini)"]
         RERANKER["Cohere Rerank v3.5"]
         EMBEDDER["OpenAI text-embedding-3-large"]
     end
 
-    subgraph DATABASES["🗄️ DATABASE LAYER"]
+    subgraph DATABASES["DATABASE LAYER"]
         PG[("PostgreSQL 16\n(Primary DB)")]
         QDRANT[("Qdrant\n(Vector Search)")]
         REDIS_CACHE[("Redis\n(Cache + Sessions)")]
         S3["Cloudflare R2\n(Object Storage: 3D Assets, Images)"]
     end
 
-    subgraph INFRA["☁️ INFRASTRUCTURE"]
+    subgraph INFRA["INFRASTRUCTURE"]
         DOCKER["Docker Compose / K8s"]
         MONITOR["Grafana + Prometheus"]
         LOG["Loki + Promtail"]
@@ -87,7 +87,7 @@ graph TB
 | Realtime | Socket.IO Client | Collab workspace |
 
 > [!TIP]
-> **Đề xuất tối ưu:** Thay Babylon.js bằng `@react-three/fiber + drei` — nhẹ hơn, dễ tích hợp React hơn, ecosystem plugin phong phú hơn.
+> **Đề xuất tối ưu:** Thay Babylon.js bằng `@react-three/fiber + drei`, nhẹ hơn, dễ tích hợp React hơn, ecosystem plugin phong phú hơn.
 
 ### Frontend Flow
 
@@ -150,7 +150,7 @@ graph TD
 | Validation | Pydantic v2 | Schema cực kỳ nhanh |
 
 > [!TIP]
-> **Đề xuất tối ưu:** Thêm **Temporal.io** cho workflow orchestration phức tạp (thay thế phần Celery chains) — đảm bảo durability, retry tốt hơn cho luồng tạo proposal dài.
+> **Đề xuất tối ưu:** Thêm **Temporal.io** cho workflow orchestration phức tạp (thay thế phần Celery chains), đảm bảo durability, retry tốt hơn cho luồng tạo proposal dài.
 
 ### Backend Service Flow
 
@@ -399,18 +399,18 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    subgraph CAPTURE["📷 Data Capture"]
+    subgraph CAPTURE["Data Capture"]
         PHONE["Venue Partner\nRecord video (iPhone/Android)"]
         UPLOAD["Upload to R2\n(raw video)"]
     end
 
-    subgraph PROCESS["⚙️ Processing (GPU Server)"]
+    subgraph PROCESS["Processing (GPU Server)"]
         COLMAP["COLMAP\nSfM - Camera poses"]
         TRAIN["3DGS Training\n(gaussian-splatting)\n~30min on RTX 4090"]
         EXPORT["Export .ply / .splat file"]
     end
 
-    subgraph SERVE["🌐 Serving"]
+    subgraph SERVE["Serving"]
         R2["Cloudflare R2\n(3DGS assets CDN)"]
         VIEWER["Three.js Viewer\n(@pmndrs/drei splat)"]
     end
@@ -424,7 +424,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> **Đề xuất tối ưu:** Dùng **Luma AI API** thay vì self-host 3DGS training — giảm chi phí GPU, cho phép scale out nhanh hơn trong giai đoạn MVP.
+> **Đề xuất tối ưu:** Dùng **Luma AI API** thay vì self-host 3DGS training, giảm chi phí GPU, cho phép scale out nhanh hơn trong giai đoạn MVP.
 
 ---
 
@@ -432,17 +432,17 @@ flowchart LR
 
 ```mermaid
 graph TB
-    subgraph LOCAL["💻 Local Dev"]
+    subgraph LOCAL["Local Dev"]
         DC["docker-compose.yml\n(FastAPI + Next.js + PG + Qdrant + Redis)"]
     end
 
-    subgraph CI["🔧 CI/CD — GitHub Actions"]
+    subgraph CI["CI/CD — GitHub Actions"]
         LINT["Ruff + ESLint"]
         TEST["pytest + Vitest"]
         BUILD["Docker Build + Push"]
     end
 
-    subgraph PROD["🚀 Production"]
+    subgraph PROD["Production"]
         VPS["Railway / Render\n(App Servers)"]
         SUPABASE["Supabase\n(Managed PostgreSQL)"]
         QDRANT_CLOUD["Qdrant Cloud\n(Managed Vector DB)"]
@@ -450,7 +450,7 @@ graph TB
         R2_CDN["Cloudflare R2\n(3D Assets + Images)"]
     end
 
-    subgraph MONITOR["📊 Monitoring"]
+    subgraph MONITOR["Monitoring"]
         GRAFANA["Grafana Cloud\n(Metrics + Alerts)"]
         SENTRY["Sentry\n(Error Tracking)"]
         POSTHOG["PostHog\n(Product Analytics)"]

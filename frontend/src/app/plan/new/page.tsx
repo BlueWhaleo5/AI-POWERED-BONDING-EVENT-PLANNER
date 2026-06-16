@@ -1,16 +1,21 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sparkles, Loader2 } from "lucide-react"
+import { getMyFavorites } from "@/lib/api"
+import { Sparkles, Loader2, Crown, Heart } from "lucide-react"
+import Link from "next/link"
+import { useAuth } from "@/lib/auth-context"
 
 export default function NewPlanPage() {
   const router = useRouter()
+  const { user, isLoading } = useAuth()
   const [loading, setLoading] = useState(false)
+  const [freeLimitHit, setFreeLimitHit] = useState(false)
   const [budgetType, setBudgetType] = useState<"total" | "per_person">("total")
   const [formData, setFormData] = useState({
     budget: "",
@@ -19,6 +24,22 @@ export default function NewPlanPage() {
     location: "",
     requirements: ""
   })
+  const [favorites, setFavorites] = useState<any[]>([])
+
+  useEffect(() => {
+    if (user) {
+      getMyFavorites().then(setFavorites).catch(() => {})
+    }
+  }, [user])
+
+  const appendFavoriteToRequirements = (venueName: string) => {
+    setFormData(prev => ({
+      ...prev,
+      requirements: prev.requirements 
+        ? `${prev.requirements}. Ưu tiên địa điểm: ${venueName}`
+        : `Ưu tiên địa điểm: ${venueName}`
+    }))
+  }
 
   function parseBudget(budgetStr: string, budgetType: string, pax: number): number {
     // Extract numbers and dots
@@ -48,7 +69,9 @@ export default function NewPlanPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!user) { router.push("/login"); return }
     setLoading(true)
+    setFreeLimitHit(false)
     
     try {
       const { generateProposal } = await import("@/lib/api")
@@ -87,7 +110,11 @@ export default function NewPlanPage() {
       }
     } catch (err: any) {
       console.error(err)
-      alert(err.message || "Error generating plan.")
+      if (err.message?.includes("FREE_PLAN_LIMIT")) {
+        setFreeLimitHit(true)
+      } else {
+        alert(err.message || "Error generating plan.")
+      }
       setLoading(false)
     }
   }
@@ -102,16 +129,30 @@ export default function NewPlanPage() {
         <CardHeader className="space-y-1">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="h-5 w-5 text-primary" />
-            <span className="font-semibold text-primary">AI Generator</span>
+            <span className="font-semibold text-primary">Công cụ tạo kế hoạch</span>
           </div>
           <CardTitle className="text-2xl font-bold">Tạo Kế Hoạch Mới</CardTitle>
           <CardDescription>
-            Nhập các thông tin cơ bản để AI của BondAI giúp bạn lên lịch trình và tìm địa điểm phù hợp nhất.
+            Nhập các thông tin cơ bản để BondAI giúp bạn lên lịch trình và tìm địa điểm phù hợp nhất.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
-            
+            {freeLimitHit && (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+                <Crown className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-amber-800">Đã đạt giới hạn tài khoản Free!</p>
+                  <p className="text-sm text-amber-700 mt-0.5">Bạn đã dùng hết 5 kế hoạch miễn phí. Nâng cấp lên gói Pro để tiếp tục.</p>
+                  <Button asChild size="sm" className="mt-2 bg-amber-500 hover:bg-amber-600 gap-1">
+                    <Link href="/profile?tab=subscription">
+                      <Crown className="h-3.5 w-3.5" /> Nâng cấp Pro ngay
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label>Loại ngân sách</Label>
               <div className="flex gap-2">
@@ -201,13 +242,33 @@ export default function NewPlanPage() {
                 onChange={handleChange}
               />
             </div>
+
+            {favorites.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <Label className="text-sm font-medium text-gray-500">Đề xuất từ Danh sách Yêu thích của bạn</Label>
+                <div className="flex gap-2 flex-wrap">
+                  {favorites.map((fav, i) => (
+                    <Button 
+                      key={i} 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => appendFavoriteToRequirements(fav.name)}
+                      className="text-xs bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:text-red-700"
+                    >
+                      <Heart className="h-3 w-3 mr-1 fill-current" /> {fav.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
           </CardContent>
           <CardFooter>
             <Button className="w-full h-12 text-lg font-medium" type="submit" disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  AI đang lên kế hoạch...
+                  Đang thiết kế đề xuất...
                 </>
               ) : (
                 "Tạo Kế Hoạch"

@@ -40,6 +40,8 @@ async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
         user_id=str(user.id),
         org_id=str(org.id),
         role=user.role.value,
+        full_name=user.full_name,
+        avatar_url=user.avatar_url,
     )
 
 
@@ -60,6 +62,8 @@ async def login(
         user_id=str(user.id),
         org_id=str(user.org_id),
         role=user.role.value,
+        full_name=user.full_name,
+        avatar_url=user.avatar_url,
     )
 
 

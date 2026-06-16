@@ -61,7 +61,7 @@ services:
       mc mb --ignore-existing local/bondai-spatial;
       mc anonymous set public local/bondai-venues;
       mc anonymous set public local/bondai-spatial;
-      echo '✅ MinIO buckets ready';
+      echo 'MinIO buckets ready';
       "
     restart: "no"
 

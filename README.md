@@ -1,6 +1,6 @@
 # BondAI
 
-> AI-powered Teambuilding & Event Planning Platform — Built with **zero cloud costs** in mind.
+> AI-powered Teambuilding & Event Planning Platform
 
 ## Stack
 

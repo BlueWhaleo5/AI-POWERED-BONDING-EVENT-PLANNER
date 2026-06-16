@@ -10,8 +10,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from app.db.session import get_db
+from sqlalchemy import select, func
+from app.db.session import get_db, AsyncSessionLocal
 from app.models.models import Proposal, User, VoteSession, VoteResponse
 from app.schemas.schemas import (
     ProposalCreate, ProposalResponse, ProposalStatusResponse,
@@ -27,45 +27,46 @@ from fastapi.responses import StreamingResponse
 router = APIRouter(prefix="/proposals", tags=["Proposals"])
 
 
-async def _run_proposal_generation(proposal_id: uuid.UUID, db: AsyncSession):
+async def _run_proposal_generation(proposal_id: uuid.UUID):
     """Background task: search venues → generate proposal → save result."""
     import time
     start = time.time()
 
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
-    proposal = result.scalar_one_or_none()
-    if not proposal:
-        return
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+        proposal = result.scalar_one_or_none()
+        if not proposal:
+            return
 
-    try:
-        proposal.status = "processing"
+        try:
+            proposal.status = "processing"
+            await db.commit()
+
+            im = proposal.input_matrix
+            # Step 1: find relevant venues semantically
+            search_req = VenueSearchRequest(
+                query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
+                city=im.get("city"),
+                capacity=im.get("team_size"),
+                limit=5,
+            )
+            venues = await search_venues(search_req, db)
+            venues_dicts = [v.venue.model_dump() for v in venues]
+
+            # Step 2: AI generate proposal
+            from app.schemas.schemas import InputMatrix
+            input_obj = InputMatrix(**im)
+            content = await generate_proposal(input_obj, venues_dicts)
+
+            proposal.content = content
+            proposal.status = "done"
+            proposal.generation_time_seconds = round(time.time() - start, 2)
+
+        except Exception as e:
+            proposal.status = "failed"
+            proposal.error_message = str(e)
+
         await db.commit()
-
-        im = proposal.input_matrix
-        # Step 1: find relevant venues semantically
-        search_req = VenueSearchRequest(
-            query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
-            city=im.get("city"),
-            capacity=im.get("team_size"),
-            limit=5,
-        )
-        venues = await search_venues(search_req, db)
-        venues_dicts = [v.venue.model_dump() for v in venues]
-
-        # Step 2: AI generate proposal
-        from app.schemas.schemas import InputMatrix
-        input_obj = InputMatrix(**im)
-        content = await generate_proposal(input_obj, venues_dicts)
-
-        proposal.content = content
-        proposal.status = "done"
-        proposal.generation_time_seconds = round(time.time() - start, 2)
-
-    except Exception as e:
-        proposal.status = "failed"
-        proposal.error_message = str(e)
-
-    await db.commit()
 
 
 @router.post("/generate", response_model=ProposalStatusResponse, status_code=202)
@@ -76,6 +77,21 @@ async def generate(
     current_user: User = Depends(get_current_user),
 ):
     """Kick off async proposal generation. Returns immediately with task ID."""
+    # Enforce free plan limit: max 5 proposals
+    from app.models.models import Organization
+    org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
+    org = org_res.scalar_one_or_none()
+    if org and org.plan.value == "free":
+        count_res = await db.execute(
+            select(func.count()).where(Proposal.created_by == current_user.id)
+        )
+        count = count_res.scalar_one()
+        if count >= 5:
+            raise HTTPException(
+                status_code=403,
+                detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 5 kế hoạch. Vui lòng nâng cấp lên gói Pro."
+            )
+
     proposal = Proposal(
         org_id=current_user.org_id,
         created_by=current_user.id,
@@ -86,8 +102,9 @@ async def generate(
     await db.commit()
     await db.refresh(proposal)
 
-    background_tasks.add_task(_run_proposal_generation, proposal.id, db)
+    background_tasks.add_task(_run_proposal_generation, proposal.id)
     return proposal
+
 
 
 @router.get("/{proposal_id}", response_model=ProposalResponse)
@@ -292,6 +309,21 @@ async def export_proposal(
     if not proposal.content or proposal.status != "done":
         raise HTTPException(status_code=400, detail="Proposal content not ready for export")
 
+    # Enforce export limits for free users
+    from app.models.models import Organization
+    org = await db.get(Organization, current_user.org_id)
+    if org and org.plan.value == "free":
+        if current_user.export_count >= 5:
+            raise HTTPException(
+                status_code=403, 
+                detail="FREE_PLAN_LIMIT: Bạn đã đạt giới hạn 5 lần xuất file (PDF/Excel) cho tài khoản Free. Vui lòng nâng cấp lên gói Pro."
+            )
+        
+        # Increment export count
+        current_user.export_count += 1
+        db.add(current_user)
+        await db.commit()
+
     if format.lower() == "pdf":
         file_stream = await export_to_pdf(proposal.content)
         return StreamingResponse(
@@ -309,3 +341,20 @@ async def export_proposal(
     else:
         raise HTTPException(status_code=400, detail="Unsupported format. Use 'pdf' or 'xlsx'")
 
+@router.delete("/{proposal_id}", status_code=200)
+async def delete_proposal(
+    proposal_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a proposal."""
+    result = await db.execute(
+        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+    )
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    
+    await db.delete(proposal)
+    await db.commit()
+    return {"message": "Proposal deleted successfully"}

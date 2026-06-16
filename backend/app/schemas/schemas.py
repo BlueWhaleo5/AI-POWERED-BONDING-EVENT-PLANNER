@@ -27,6 +27,36 @@ class TokenResponse(BaseModel):
     user_id: str
     org_id: str
     role: str
+    full_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+
+
+class UserProfileResponse(BaseModel):
+    id: uuid.UUID
+    email: str
+    full_name: Optional[str] = None
+    role: str
+    org_id: uuid.UUID
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    avatar_url: Optional[str] = None
+    id_card_number: Optional[str] = None
+    settings: dict = {}
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UserProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    avatar_url: Optional[str] = None
+    id_card_number: Optional[str] = None
+    id_card_front_url: Optional[str] = None
+    id_card_back_url: Optional[str] = None
+    settings: Optional[dict] = None
 
 
 # ─────────────────────────────── Venues ────
@@ -120,6 +150,17 @@ class ProposalResponse(BaseModel):
     input_matrix: dict
     content: Optional[dict] = None
     share_token: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ProposalListItem(BaseModel):
+    id: uuid.UUID
+    status: str
+    input_matrix: dict
     created_at: datetime
     updated_at: datetime
 
