@@ -7,10 +7,9 @@ import { Compass, Loader2, Eye, EyeOff, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
-import { register } from "@/lib/api"
 
 export default function RegisterPage() {
-  const { signIn } = useAuth()
+  const { signUp } = useAuth()
   const router = useRouter()
   const [form, setForm] = useState({
     email: "", password: "", confirmPassword: "", fullName: "", orgName: ""
@@ -34,9 +33,7 @@ export default function RegisterPage() {
     }
     setLoading(true)
     try {
-      const data = await register(form.email, form.password, form.fullName, form.orgName || form.fullName + "'s Team")
-      data.email = form.email
-      signIn(data)
+      await signUp(form.email, form.password, form.fullName, form.orgName || form.fullName + "'s Team")
       router.push("/dashboard")
     } catch (err: any) {
       setError(err.message || "Đăng ký thất bại")

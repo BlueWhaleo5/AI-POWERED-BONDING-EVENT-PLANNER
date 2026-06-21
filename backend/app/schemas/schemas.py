@@ -212,3 +212,17 @@ class PaginatedResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+# ─────────────────────────────── Admin ────
+
+class DynamicSettingsUpdate(BaseModel):
+    """Partial update schema: chỉ cần gửi các field muốn thay đổi."""
+    gemini_model: Optional[str] = None
+    groq_model: Optional[str] = None
+    llm_temperature: Optional[float] = Field(default=None, ge=0.0, le=2.0)
+    max_venues_per_proposal: Optional[int] = Field(default=None, ge=1, le=20)
+    use_mock_llm: Optional[bool] = None
+    system_prompt: Optional[str] = None
+    enable_ai_enrichment: Optional[bool] = None
+    google_places_max_enrich_per_run: Optional[int] = Field(default=None, ge=0, le=500)

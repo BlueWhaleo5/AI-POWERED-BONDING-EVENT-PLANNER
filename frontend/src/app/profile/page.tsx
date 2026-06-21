@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 function ProfileContent() {
-  const { user, signIn } = useAuth()
+  const { user } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
   const defaultTab = searchParams.get("tab") || "profile"
@@ -49,16 +49,9 @@ function ProfileContent() {
     try {
       const updated = await updateMyProfile(form)
       setProfile(updated)
-      // Update auth context with new avatar/name
-      signIn({ 
-        access_token: localStorage.getItem("bondai_token") || "",
-        user_id: user!.id,
-        email: user!.email,
-        full_name: updated.full_name,
-        avatar_url: updated.avatar_url,
-        org_id: user!.org_id,
-        role: user!.role,
-      })
+      // Invalidate auth/me để React Query tự refresh thông tin user mới
+      const { queryClient } = await import("@/lib/query-client")
+      queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
       toast({ title: "Đã lưu hồ sơ", description: "Thông tin cá nhân đã được cập nhật." })
     } catch (e: any) {
       toast({ title: "Lỗi", description: e.message, variant: "destructive" })
@@ -66,6 +59,7 @@ function ProfileContent() {
       setSaving(false)
     }
   }
+
 
   const handleSaveSettings = async (newSettings: any) => {
     try {

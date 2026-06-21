@@ -5,17 +5,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
+from app.core.dynamic_settings import init_dynamic_settings
 from app.db.session import engine, Base
 from app.db.qdrant import ensure_collection
 from app.services.storage import ensure_bucket
-from app.api.v1.routers import auth, venues, proposals, users
+from app.api.v1.routers import auth, venues, proposals, users, admin
 
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: create tables (dev only) + ensure Qdrant collection
+    # Startup: load dynamic settings from JSON file
+    init_dynamic_settings()
+    # Create tables (dev only) + ensure Qdrant collection
     if settings.APP_ENV == "development":
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
@@ -38,10 +41,16 @@ app = FastAPI(
 )
 
 # CORS — allow Next.js frontend
+# allow_credentials=True bắt buộc để HTTP-Only cookies hoạt động cross-origin
+_ALLOWED_ORIGINS = (
+    ["http://localhost:3000", "http://127.0.0.1:3000"]
+    if settings.APP_ENV == "development"
+    else ["https://bondai.vercel.app"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "https://bondai.vercel.app"] if settings.APP_ENV != "development" else ["*"],
-    allow_credentials=True if settings.APP_ENV != "development" else False,
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -51,6 +60,7 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(venues.router, prefix="/api/v1")
 app.include_router(proposals.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")
 
 
 @app.middleware("http")

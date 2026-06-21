@@ -1,75 +1,124 @@
-"use client"
+"use client";
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react"
-import { storeAuth, clearAuth, getStoredToken, getStoredUser } from "@/lib/api"
-import { useRouter } from "next/navigation"
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  type ReactNode,
+} from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { fetchMe, login as apiLogin, logout as apiLogout, register as apiRegister } from "@/lib/api";
+
+// ─── Types ────────────────────────────────────────────────────────────────
 
 interface User {
-  id: string
-  email: string
-  full_name: string | null
-  role: string
-  org_id: string
-  avatar_url: string | null
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  org_id: string;
+  avatar_url: string | null;
 }
 
 interface AuthContextType {
-  user: User | null
-  token: string | null
-  isLoading: boolean
-  signIn: (tokenData: any) => void
-  signOut: () => void
+  user: User | null;
+  isLoading: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, fullName: string, orgName: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null)
+// ─── Context ──────────────────────────────────────────────────────────────
+
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [token, setToken] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const router = useRouter()
+  const router = useRouter();
+  const qc = useQueryClient();
 
-  useEffect(() => {
-    // Load from localStorage on mount
-    const storedToken = getStoredToken()
-    const storedUser = getStoredUser()
-    if (storedToken && storedUser) {
-      setToken(storedToken)
-      setUser(storedUser)
+  /**
+   * useQuery để validate session: gọi /auth/me dựa vào HTTP-Only cookie.
+   * - enabled: true (luôn chạy khi component mount)
+   * - retry: false (nếu cookie không hợp lệ → 401, không thử lại)
+   * - staleTime: 5 phút (không re-fetch liên tục)
+   */
+  const { data: user, isLoading } = useQuery<User | null>({
+    queryKey: ["auth", "me"],
+    queryFn: async () => {
+      try {
+        const me = await fetchMe();
+        return {
+          id: me.id,
+          email: me.email,
+          full_name: me.full_name ?? null,
+          role: typeof me.role === "object" ? me.role.value ?? me.role : me.role,
+          org_id: me.org_id,
+          avatar_url: me.avatar_url ?? null,
+        } satisfies User;
+      } catch {
+        // 401 hoặc không có cookie → user chưa đăng nhập
+        return null;
+      }
+    },
+    staleTime: 5 * 60 * 1000, // 5 phút
+    retry: false,
+  });
+
+  /**
+   * signIn: gọi API login → server set HTTP-Only cookie → invalidate query để
+   * React Query re-fetch /auth/me và cập nhật user state.
+   */
+  const signIn = useCallback(async (email: string, password: string) => {
+    await apiLogin(email, password);
+    // Invalidate cache để useQuery re-fetch /auth/me với cookie mới
+    await qc.invalidateQueries({ queryKey: ["auth", "me"] });
+  }, [qc]);
+
+  /**
+   * signUp: đăng ký → server set cookie → invalidate để load user.
+   */
+  const signUp = useCallback(
+    async (email: string, password: string, fullName: string, orgName: string) => {
+      await apiRegister(email, password, fullName, orgName);
+      await qc.invalidateQueries({ queryKey: ["auth", "me"] });
+    },
+    [qc]
+  );
+
+  /**
+   * signOut: gọi API logout (server xóa cookie) → clear toàn bộ React Query cache
+   * → redirect về login.
+   */
+  const signOut = useCallback(async () => {
+    try {
+      await apiLogout();
+    } catch {
+      // Ignore logout errors (cookie đã hết hạn, v.v.)
     }
-    setIsLoading(false)
-  }, [])
-
-  const signIn = useCallback((tokenData: any) => {
-    const userData: User = {
-      id: tokenData.user_id,
-      email: tokenData.email || "",
-      full_name: tokenData.full_name || null,
-      role: tokenData.role,
-      org_id: tokenData.org_id,
-      avatar_url: tokenData.avatar_url || null,
-    }
-    storeAuth(tokenData.access_token, userData)
-    setToken(tokenData.access_token)
-    setUser(userData)
-  }, [])
-
-  const signOut = useCallback(() => {
-    clearAuth()
-    setToken(null)
-    setUser(null)
-    router.push("/login")
-  }, [router])
+    qc.clear(); // Xóa toàn bộ cache khi logout
+    router.push("/login");
+  }, [qc, router]);
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user: user ?? null,
+        isLoading,
+        signIn,
+        signUp,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
-  )
+  );
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error("useAuth must be used inside AuthProvider")
-  return ctx
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
 }

@@ -7,7 +7,6 @@ import { Compass, Loader2, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
-import { login } from "@/lib/api"
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -23,9 +22,7 @@ export default function LoginPage() {
     setError("")
     setLoading(true)
     try {
-      const data = await login(email, password)
-      data.email = email
-      signIn(data)
+      await signIn(email, password)
       router.push("/dashboard")
     } catch (err: any) {
       setError(err.message || "Đăng nhập thất bại")

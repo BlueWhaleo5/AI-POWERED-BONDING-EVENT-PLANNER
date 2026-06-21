@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
-import { getMyProposals, getProposalCount } from "@/lib/api"
+import { getMyProposals, getProposalCount, deleteProposal } from "@/lib/api"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import {
   PlusCircle, Clock, CheckCircle2, AlertCircle,
@@ -61,30 +61,30 @@ function SkeletonCard() {
 }
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const router = useRouter()
-  const [proposals, setProposals] = useState<any[]>([])
-  const [countData, setCountData] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
+  const qc = useQueryClient()
 
-  useEffect(() => {
-    if (!isLoading && !user) { router.push("/login"); return }
-    if (user) {
-      Promise.all([getMyProposals(), getProposalCount()])
-        .then(([p, c]) => { setProposals(p); setCountData(c) })
-        .catch(() => {})
-        .finally(() => setLoading(false))
-    }
-  }, [user, isLoading, router])
+  // React Query tự quản lý loading/error/caching
+  const { data: proposals = [], isLoading: proposalsLoading } = useQuery({
+    queryKey: ["proposals"],
+    queryFn: getMyProposals,
+    enabled: !!user, // Chỉ fetch khi đã đăng nhập
+  })
+
+  const { data: countData } = useQuery({
+    queryKey: ["proposals", "count"],
+    queryFn: getProposalCount,
+    enabled: !!user,
+  })
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.preventDefault()
     if (!window.confirm("Bạn có chắc chắn muốn xóa kế hoạch này? Hành động này không thể hoàn tác.")) return
     try {
-      const { deleteProposal } = await import("@/lib/api")
       await deleteProposal(id)
-      const [p, c] = await Promise.all([getMyProposals(), getProposalCount()])
-      setProposals(p); setCountData(c)
+      // Invalidate cache → React Query tự fetch lại danh sách mới
+      qc.invalidateQueries({ queryKey: ["proposals"] })
     } catch { alert("Có lỗi xảy ra khi xóa kế hoạch.") }
   }
 
@@ -100,7 +100,7 @@ export default function DashboardPage() {
         <div className="container mx-auto py-8 px-4 max-w-5xl">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5">
             <div>
-              {!isLoading && user && (
+              {!authLoading && user && (
                 <p className="text-sm font-semibold text-primary mb-1">Xin chào, {firstName} 👋</p>
               )}
               <h1 className="text-2xl font-extrabold">Dự án của tôi</h1>
@@ -164,7 +164,7 @@ export default function DashboardPage() {
         )}
 
         {/* ─── Loading skeletons ─── */}
-        {(isLoading || loading) ? (
+        {(authLoading || proposalsLoading) ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
           </div>

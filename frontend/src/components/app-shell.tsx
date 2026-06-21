@@ -68,19 +68,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-48">
                 {EXPLORE_CATEGORIES.map(cat => (
-                  <DropdownMenuItem key={cat.href} asChild>
-                    <Link href={cat.href} className="flex items-center gap-2">
-                      <cat.icon className="h-4 w-4" />
-                      {cat.label}
-                    </Link>
+                  <DropdownMenuItem
+                    key={cat.href}
+                    className="flex items-center gap-2 cursor-pointer"
+                    onClick={() => router.push(cat.href)}
+                  >
+                    <cat.icon className="h-4 w-4" />
+                    {cat.label}
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/explore" className="flex items-center gap-2">
-                    <Heart className="h-4 w-4 text-red-500" />
-                    Yêu thích của tôi
-                  </Link>
+                <DropdownMenuItem
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => router.push("/explore")}
+                >
+                  <Heart className="h-4 w-4 text-red-500" />
+                  Yêu thích của tôi
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -131,18 +134,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     Gói Free
                   </span>
                 </div>
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" className="flex items-center gap-2">
-                    <User className="h-4 w-4" /> Hồ sơ cá nhân
-                  </Link>
+                <DropdownMenuItem
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => router.push("/profile")}
+                >
+                  <User className="h-4 w-4" /> Hồ sơ cá nhân
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/profile?tab=settings" className="flex items-center gap-2">
-                    <Settings className="h-4 w-4" /> Cài đặt
-                  </Link>
+                <DropdownMenuItem
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => router.push("/profile?tab=settings")}
+                >
+                  <Settings className="h-4 w-4" /> Cài đặt
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={signOut} className="text-red-600 flex items-center gap-2 cursor-pointer">
+                <DropdownMenuItem
+                  onClick={signOut}
+                  className="text-red-600 flex items-center gap-2 cursor-pointer"
+                >
                   <LogOut className="h-4 w-4" /> Đăng xuất
                 </DropdownMenuItem>
               </DropdownMenuContent>

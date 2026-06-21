@@ -9,14 +9,12 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
 from app.core.config import get_settings
+from app.core.dynamic_settings import get_dynamic_settings
 from app.schemas.schemas import InputMatrix
 
 settings = get_settings()
 
-SYSTEM_PROMPT = """Bạn là BondAI, một chuyên gia lập kế hoạch teambuilding và sự kiện doanh nghiệp tại Việt Nam.
-Nhiệm vụ của bạn là tạo ra một proposal hoàn chỉnh, chuyên nghiệp và thực tế dựa trên thông tin đầu vào.
-
-Luôn trả lời bằng JSON hợp lệ theo đúng schema được yêu cầu. Không trả lời gì ngoài JSON."""
+# SYSTEM_PROMPT đã được chuyển sang dynamic_settings.json — đọc runtime qua get_dynamic_settings()
 
 PROPOSAL_TEMPLATE = """
 Tạo proposal teambuilding/sự kiện với thông tin sau:
@@ -76,18 +74,20 @@ Trả về JSON theo schema sau:
 
 
 def _get_primary_llm():
+    ds = get_dynamic_settings().get()
     return ChatGoogleGenerativeAI(
-        model=settings.GEMINI_MODEL,
+        model=ds.gemini_model,
         google_api_key=settings.GOOGLE_API_KEY,
-        temperature=0.7,
+        temperature=ds.llm_temperature,
     )
 
 
 def _get_fallback_llm():
+    ds = get_dynamic_settings().get()
     return ChatGroq(
-        model=settings.GROQ_MODEL,
+        model=ds.groq_model,
         groq_api_key=settings.GROQ_API_KEY,
-        temperature=0.7,
+        temperature=ds.llm_temperature,
     )
 
 
@@ -187,9 +187,10 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
     """
     Generate a full proposal using Gemini Flash (free).
     Auto-falls back to Groq if Gemini rate limit is hit.
+    Uses dynamic settings for model, temperature, system prompt.
     """
-    from app.core.config import get_settings
-    if get_settings().USE_MOCK_LLM:
+    ds = get_dynamic_settings().get()
+    if ds.use_mock_llm:
         await asyncio.sleep(2)  # Simulate network latency
         
         budget_total = input_matrix.budget_total
@@ -269,11 +270,11 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     start = time.time()
 
-    # Format venues summary for the prompt
+    # Format venues summary for the prompt (dùng max_venues_per_proposal từ dynamic settings)
     venues_summary = "\n".join([
         f"- {v['name']} ({v['city']}): sức chứa {v['capacity_min']}–{v['capacity_max']} người, "
         f"{v['price_per_person'] or 'N/A'} VNĐ/người, rating {v['avg_rating'] or 'N/A'}/5"
-        for v in venues[:5]
+        for v in venues[:ds.max_venues_per_proposal]
     ]) or "Chưa tìm được địa điểm phù hợp, hãy gợi ý địa điểm phổ biến tại thành phố."
 
     user_prompt = PROPOSAL_TEMPLATE.format(
@@ -289,7 +290,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
     )
 
     messages = [
-        SystemMessage(content=SYSTEM_PROMPT),
+        SystemMessage(content=ds.system_prompt),
         HumanMessage(content=user_prompt),
     ]
 
@@ -329,8 +330,8 @@ async def generate_smart_allocation(attendees: list[str]) -> dict:
     """
     Use Gemini to intelligently group attendees into hotel rooms and buses.
     """
-    from app.core.config import get_settings
-    if get_settings().USE_MOCK_LLM:
+    ds = get_dynamic_settings().get()
+    if ds.use_mock_llm:
         await asyncio.sleep(1)
         
         # Phân loại Nam / Nữ

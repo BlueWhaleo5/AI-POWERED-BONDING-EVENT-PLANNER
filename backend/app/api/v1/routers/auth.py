@@ -1,18 +1,34 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status, Form
+from fastapi import APIRouter, Depends, HTTPException, Response, status, Form
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.db.session import get_db
 from app.models.models import User, Organization
 from app.schemas.schemas import UserRegister, UserLogin, TokenResponse
-from app.core.security import hash_password, verify_password, create_access_token
+from app.core.security import hash_password, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+_COOKIE_NAME = "bondai_token"
+_COOKIE_MAX_AGE = ACCESS_TOKEN_EXPIRE_MINUTES * 60  # seconds
+
+
+def _set_auth_cookie(response: Response, token: str) -> None:
+    """Ghi JWT vào HTTP-Only cookie."""
+    response.set_cookie(
+        key=_COOKIE_NAME,
+        value=token,
+        httponly=True,       # Không thể đọc bằng JavaScript — ngăn XSS
+        secure=False,        # Đổi thành True khi deploy HTTPS
+        samesite="lax",      # Ngăn CSRF trong khi vẫn hoạt động cross-site navigation
+        max_age=_COOKIE_MAX_AGE,
+        path="/",
+    )
+
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
-async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
+async def register(payload: UserRegister, response: Response, db: AsyncSession = Depends(get_db)):
     # Check duplicate email
     existing = await db.execute(select(User).where(User.email == payload.email))
     if existing.scalar_one_or_none():
@@ -35,6 +51,7 @@ async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
     await db.refresh(user)
 
     token = create_access_token({"sub": str(user.id), "org_id": str(org.id), "role": user.role.value})
+    _set_auth_cookie(response, token)
     return TokenResponse(
         access_token=token,
         user_id=str(user.id),
@@ -49,6 +66,7 @@ async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
 async def login(
     username: Annotated[str, Form()],
     password: Annotated[str, Form()],
+    response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(select(User).where(User.email == username))
@@ -57,6 +75,7 @@ async def login(
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     token = create_access_token({"sub": str(user.id), "org_id": str(user.org_id), "role": user.role.value})
+    _set_auth_cookie(response, token)
     return TokenResponse(
         access_token=token,
         user_id=str(user.id),
@@ -65,6 +84,12 @@ async def login(
         full_name=user.full_name,
         avatar_url=user.avatar_url,
     )
+
+
+@router.post("/logout", status_code=200, summary="Đăng xuất — xóa auth cookie")
+async def logout(response: Response):
+    response.delete_cookie(key=_COOKIE_NAME, path="/", samesite="lax")
+    return {"message": "Đăng xuất thành công"}
 
 
 @router.get("/me")
