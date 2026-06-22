@@ -25,6 +25,7 @@ function DraftPlanContent() {
   const router = useRouter()
   const proposalId = searchParams.get("id")
   const [proposal, setProposal] = useState<any>(null)
+  const [proposalInputMatrix, setProposalInputMatrix] = useState<any>(null) // lưu riêng để Venue Explorer dùng
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [votesData, setVotesData] = useState<any>({ votes: [], total_responses: 0 })
@@ -53,7 +54,13 @@ function DraftPlanContent() {
 
   // Venue Explorer Fetch
   useEffect(() => {
-    if (!proposal || !proposal.input_matrix?.city) return;
+    // Dùng proposalInputMatrix (lưu riêng) vì proposal state chứa content, không có input_matrix
+    if (!proposalInputMatrix?.city) return;
+
+    // Chỉ tìm kiếm khi user đã nhập gì đó HOẶC chọn category cụ thể
+    // Tránh gửi empty query khi tab vừa mở → Qdrant/Gemini embedding lỗi
+    const hasInput = explorerQuery.trim().length > 0 || explorerCategory !== "Tất cả";
+    if (!hasInput) return;
 
     const fetchExplorer = async () => {
       setExplorerLoading(true)
@@ -65,7 +72,7 @@ function DraftPlanContent() {
         else if (explorerCategory === "Giải trí") types = ["karaoke", "cinema", "club", "entertainment"];
         else if (explorerCategory === "Dịch vụ") types = ["spa", "massage", "rental", "service"];
 
-        const res = await searchVenues(explorerQuery, proposal.input_matrix.city, types);
+        const res = await searchVenues(explorerQuery, proposalInputMatrix.city, types);
         // searchVenues returns list of {venue, relevance_score}
         if (Array.isArray(res)) {
           setExplorerVenues(res);
@@ -73,7 +80,8 @@ function DraftPlanContent() {
           setExplorerVenues([]);
         }
       } catch (err) {
-        console.error("Failed to fetch explorer venues", err);
+        // Venue Explorer lỗi → hiển thị mảng rỗng, không crash trang
+        setExplorerVenues([]);
       } finally {
         setExplorerLoading(false)
       }
@@ -84,7 +92,7 @@ function DraftPlanContent() {
     }, 500)
 
     return () => clearTimeout(delayDebounceFn)
-  }, [explorerQuery, explorerCategory, proposal])
+  }, [explorerQuery, explorerCategory, proposalInputMatrix])
 
   useEffect(() => {
     if (!proposalId) {
@@ -99,7 +107,10 @@ function DraftPlanContent() {
       try {
         const data = await getProposal(proposalId)
         if (data.status === "done") {
+          // Lưu content vào proposal state để hiển thị/edit
           setProposal(data.content)
+          // Lưu input_matrix riêng để Venue Explorer dùng
+          setProposalInputMatrix(data.input_matrix)
           setLoading(false)
         } else if (data.status === "failed") {
           setError("Tạo kế hoạch thất bại. Vui lòng thử lại.")
@@ -379,7 +390,6 @@ function DraftPlanContent() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-5 w-5 text-primary" />
               <span className="font-semibold text-primary">Bản đề xuất</span>
             </div>
             {isEditing ? (
@@ -551,7 +561,7 @@ function DraftPlanContent() {
                   <div className="lg:col-span-1 hidden md:block">
                     <div className="sticky top-24 bg-slate-50 dark:bg-slate-900/50 border rounded-xl p-5 shadow-sm h-[calc(100vh-120px)] flex flex-col">
                       <h3 className="font-semibold text-[15px] mb-3 flex items-center gap-2 flex-shrink-0">
-                        <Search className="h-4 w-4 text-primary" /> Trình khám phá địa điểm
+                        <Search className="h-4 w-4 text-primary" /> Khám phá địa điểm
                       </h3>
 
                       <div className="flex-shrink-0 space-y-3 mb-4">
@@ -767,7 +777,7 @@ function DraftPlanContent() {
                     </div>
                     <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
                       {allocating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                      AI Xếp Phòng & Xếp Xe
+                      Xếp Phòng & Xe
                     </Button>
                   </div>
                 </div>
@@ -775,7 +785,7 @@ function DraftPlanContent() {
                 {allocationResult && (
                   <div className="mb-8 space-y-6">
                     <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                      <h3 className="font-bold text-lg text-primary flex items-center mb-2"><Sparkles className="w-5 h-5 mr-2" /> Kết Quả Xếp Chỗ Từ AI</h3>
+                      <h3 className="font-bold text-lg text-primary flex items-center mb-2"><Sparkles className="w-5 h-5 mr-2" /> Kết Quả Xếp Chỗ</h3>
                       <p className="text-sm text-gray-700">{allocationResult.summary}</p>
                     </div>
 
@@ -856,7 +866,7 @@ function DraftPlanContent() {
                         )
                       }) : (
                         <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8 text-gray-500">Chưa có ai phản hồi. Hãy tạo link chia sẻ!</TableCell>
+                          <TableCell colSpan={7} className="text-center py-8 text-gray-500">Chưa có ai phản hồi. Hãy tạo link chia sẻ</TableCell>
                         </TableRow>
                       )}
                     </TableBody>

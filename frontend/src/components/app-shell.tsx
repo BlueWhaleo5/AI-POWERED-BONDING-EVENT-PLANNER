@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
@@ -13,9 +14,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
-  Compass, Home, FolderOpen, MapPin, Utensils, Dumbbell,
+  Home, MapPin, Utensils, Dumbbell,
   Music, Briefcase, ChevronDown, LogOut, User, Settings,
-  Heart, PlusCircle
+  Heart, PlusCircle, FolderOpen
 } from "lucide-react"
 
 const EXPLORE_CATEGORIES = [
@@ -51,11 +52,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 h-20 flex items-center gap-5">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 mr-6 flex-shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm shadow-primary/30">
-              <Compass className="h-5 w-5 text-white" />
+          <Link href="/" className="flex items-center gap-2.5 mr-6 flex-shrink-0 group">
+            <div className="relative h-20 w-20 flex-shrink-0">
+              <Image
+                src="/logoBonding.webp"
+                alt="Bonding Logo"
+                fill
+                className="object-contain drop-shadow-sm group-hover:scale-110 transition-transform duration-200"
+              />
             </div>
-            <span className="text-xl font-extrabold tracking-tight">BondAI</span>
+            <span className="text-3xl font-extrabold tracking-tight text-[#1a6e2e] group-hover:text-[#22883a] transition-colors">Bonding</span>
           </Link>
 
           {/* Category Nav */}
@@ -174,7 +180,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* ─── Footer ──────────────────────────────────────────── */}
       <footer className="border-t bg-white dark:bg-slate-900 py-6 mt-auto">
         <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
-          <span>© 2026 BondAI. Mọi quyền được bảo lưu.</span>
+          <div className="flex items-center gap-2">
+            <div className="relative h-5 w-5 flex-shrink-0">
+              <Image src="/logoBonding.webp" alt="Bonding" fill className="object-contain" />
+            </div>
+            <span>© 2026 Bonding. Mọi quyền được bảo lưu.</span>
+          </div>
           <div className="flex gap-4">
             <Link href="#" className="hover:text-gray-600">Chính sách</Link>
             <Link href="#" className="hover:text-gray-600">Hỗ trợ</Link>

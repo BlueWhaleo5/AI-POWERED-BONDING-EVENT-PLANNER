@@ -28,14 +28,14 @@ export default function NewPlanPage() {
 
   useEffect(() => {
     if (user) {
-      getMyFavorites().then(setFavorites).catch(() => {})
+      getMyFavorites().then(setFavorites).catch(() => { })
     }
   }, [user])
 
   const appendFavoriteToRequirements = (venueName: string) => {
     setFormData(prev => ({
       ...prev,
-      requirements: prev.requirements 
+      requirements: prev.requirements
         ? `${prev.requirements}. Ưu tiên địa điểm: ${venueName}`
         : `Ưu tiên địa điểm: ${venueName}`
     }))
@@ -45,7 +45,7 @@ export default function NewPlanPage() {
     // Extract numbers and dots
     let numStr = budgetStr.replace(/[^0-9.]/g, '');
     let val = parseFloat(numStr) || 0;
-    
+
     // Handle abbreviations
     const lowerStr = budgetStr.toLowerCase();
     if (lowerStr.includes('k')) {
@@ -53,7 +53,7 @@ export default function NewPlanPage() {
     } else if (lowerStr.includes('m') || lowerStr.includes('tr')) {
       val *= 1000000;
     }
-    
+
     // Heuristic: if value is too small to be real VND (e.g., 500 instead of 500000), multiply by 1000
     if (val > 0 && val < 100000) {
       val *= 1000;
@@ -63,7 +63,7 @@ export default function NewPlanPage() {
     if (budgetType === "per_person") {
       val = val * Math.max(1, pax);
     }
-    
+
     return val;
   }
 
@@ -72,10 +72,10 @@ export default function NewPlanPage() {
     if (!user) { router.push("/login"); return }
     setLoading(true)
     setFreeLimitHit(false)
-    
+
     try {
       const { generateProposal } = await import("@/lib/api")
-      
+
       const teamSize = parseInt(formData.pax) || 1;
       const budgetTotal = parseBudget(formData.budget, budgetType, teamSize);
 
@@ -128,12 +128,11 @@ export default function NewPlanPage() {
       <Card className="shadow-lg border-t-4 border-t-primary">
         <CardHeader className="space-y-1">
           <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="h-5 w-5 text-primary" />
             <span className="font-semibold text-primary">Công cụ tạo kế hoạch</span>
           </div>
           <CardTitle className="text-2xl font-bold">Tạo Kế Hoạch Mới</CardTitle>
           <CardDescription>
-            Nhập các thông tin cơ bản để BondAI giúp bạn lên lịch trình và tìm địa điểm phù hợp nhất.
+            Nhập các thông tin cơ bản để Bonding giúp bạn lên lịch trình và tìm địa điểm phù hợp nhất
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -143,7 +142,7 @@ export default function NewPlanPage() {
                 <Crown className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-amber-800">Đã đạt giới hạn tài khoản Free!</p>
-                  <p className="text-sm text-amber-700 mt-0.5">Bạn đã dùng hết 5 kế hoạch miễn phí. Nâng cấp lên gói Pro để tiếp tục.</p>
+                  <p className="text-sm text-amber-700 mt-0.5">Bạn đã dùng hết 5 kế hoạch miễn phí. Nâng cấp lên gói Pro để tiếp tục</p>
                   <Button asChild size="sm" className="mt-2 bg-amber-500 hover:bg-amber-600 gap-1">
                     <Link href="/profile?tab=subscription">
                       <Crown className="h-3.5 w-3.5" /> Nâng cấp Pro ngay
@@ -156,17 +155,17 @@ export default function NewPlanPage() {
             <div className="space-y-2">
               <Label>Loại ngân sách</Label>
               <div className="flex gap-2">
-                <Button 
-                  type="button" 
-                  variant={budgetType === "total" ? "default" : "outline"} 
+                <Button
+                  type="button"
+                  variant={budgetType === "total" ? "default" : "outline"}
                   onClick={() => setBudgetType("total")}
                   className="flex-1"
                 >
                   Tổng ngân sách
                 </Button>
-                <Button 
-                  type="button" 
-                  variant={budgetType === "per_person" ? "default" : "outline"} 
+                <Button
+                  type="button"
+                  variant={budgetType === "per_person" ? "default" : "outline"}
                   onClick={() => setBudgetType("per_person")}
                   className="flex-1"
                 >
@@ -179,27 +178,27 @@ export default function NewPlanPage() {
               <Label htmlFor="budget">
                 {budgetType === "total" ? "Tổng ngân sách (VNĐ)" : "Ngân sách mỗi người (VNĐ)"}
               </Label>
-              <Input 
-                id="budget" 
-                name="budget" 
-                placeholder={budgetType === "total" ? "VD: 50.000.000 hoặc 50tr" : "VD: 500.000 hoặc 500k"} 
-                required 
+              <Input
+                id="budget"
+                name="budget"
+                placeholder={budgetType === "total" ? "VD: 50.000.000 hoặc 50tr" : "VD: 500.000 hoặc 500k"}
+                required
                 value={formData.budget}
                 onChange={handleChange}
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="pax">Số lượng người tham gia</Label>
-                <Input 
-                  id="pax" 
-                  name="pax" 
-                  type="number" 
-                  placeholder="VD: 20" 
+                <Input
+                  id="pax"
+                  name="pax"
+                  type="number"
+                  placeholder="VD: 20"
                   min="1"
                   max="10000"
-                  required 
+                  required
                   value={formData.pax}
                   onChange={handleChange}
                 />
@@ -207,13 +206,13 @@ export default function NewPlanPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="duration">Thời gian đi (Số ngày)</Label>
-                <Input 
-                  id="duration" 
-                  name="duration" 
-                  type="number" 
-                  placeholder="VD: 1, 2, 3..." 
+                <Input
+                  id="duration"
+                  name="duration"
+                  type="number"
+                  placeholder="VD: 1, 2, 3..."
                   min="1"
-                  required 
+                  required
                   value={formData.duration}
                   onChange={handleChange}
                 />
@@ -222,11 +221,11 @@ export default function NewPlanPage() {
 
             <div className="space-y-2">
               <Label htmlFor="location">Khu vực / Tỉnh thành</Label>
-              <Input 
-                id="location" 
-                name="location" 
-                placeholder="VD: Quận 1, TP.HCM hoặc Vũng Tàu" 
-                required 
+              <Input
+                id="location"
+                name="location"
+                placeholder="VD: Quận 1, TP.HCM hoặc Vũng Tàu"
+                required
                 value={formData.location}
                 onChange={handleChange}
               />
@@ -234,10 +233,10 @@ export default function NewPlanPage() {
 
             <div className="space-y-2">
               <Label htmlFor="requirements">Yêu cầu đặc biệt (Không bắt buộc)</Label>
-              <Input 
-                id="requirements" 
-                name="requirements" 
-                placeholder="VD: Có 2 người ăn chay, cần xuất hóa đơn VAT, có loa kéo..." 
+              <Input
+                id="requirements"
+                name="requirements"
+                placeholder="VD: Có 2 người ăn chay, cần xuất hóa đơn VAT, có loa kéo..."
                 value={formData.requirements}
                 onChange={handleChange}
               />
@@ -248,11 +247,11 @@ export default function NewPlanPage() {
                 <Label className="text-sm font-medium text-gray-500">Đề xuất từ Danh sách Yêu thích của bạn</Label>
                 <div className="flex gap-2 flex-wrap">
                   {favorites.map((fav, i) => (
-                    <Button 
-                      key={i} 
-                      type="button" 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      key={i}
+                      type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => appendFavoriteToRequirements(fav.name)}
                       className="text-xs bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:text-red-700"
                     >

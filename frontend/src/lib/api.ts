@@ -1,23 +1,26 @@
 /**
  * BondAI API Client
  *
- * Tất cả request đều đi qua Next.js proxy tại /api/backend/v1/...
- * Next.js server forward sang FastAPI (http://127.0.0.1:8000).
- * Trình duyệt không bao giờ thấy URL backend thật.
+ * Tất cả request đều đi qua Next.js Route Handler tại /api/backend/v1/...
+ * Route Handler forward sang FastAPI và quản lý HTTP-only cookie đúng cách.
  *
- * Auth: JWT được lưu trong HTTP-Only cookie (set bởi server).
- * Browser tự gửi cookie theo mỗi request — không cần quản lý thủ công.
+ * Auth: JWT lưu trong HTTP-only cookie do Next.js Route Handler quản lý.
+ *   - Không accessible qua JS/F12 (an toàn hơn localStorage).
+ *   - Route Handler inject cookie vào request → FastAPI, và set cookie từ response FastAPI.
  */
 
-// URL đi qua Next.js proxy (không lộ địa chỉ backend ra trình duyệt)
 export const API_BASE_URL = "/api/backend/v1";
 
 // ─── Core fetch wrapper ───────────────────────────────────────────────────
 
+/**
+ * apiFetch: dùng cho các API call yêu cầu auth.
+ * Redirect về /login nếu session hết hạn (401).
+ */
 async function apiFetch(url: string, options: RequestInit = {}) {
   const res = await fetch(url, {
     ...options,
-    // credentials: "include" bắt buộc để browser gửi HTTP-Only cookie
+    // credentials: "include" để browser gửi HTTP-only cookie đến same-origin Route Handler
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -26,8 +29,7 @@ async function apiFetch(url: string, options: RequestInit = {}) {
   });
 
   if (res.status === 401) {
-    // Cookie hết hạn — redirect về login
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
       window.location.href = "/login";
     }
     throw new Error("SESSION_EXPIRED");
@@ -56,8 +58,6 @@ async function apiFetch(url: string, options: RequestInit = {}) {
 // ─── Auth API ────────────────────────────────────────────────────────────
 
 export async function login(email: string, password: string) {
-  // Login dùng form-data (OAuth2PasswordRequestForm của FastAPI)
-  // Server sẽ set HTTP-Only cookie "bondai_token" trong response
   const form = new FormData();
   form.append("username", email);
   form.append("password", password);
@@ -65,14 +65,15 @@ export async function login(email: string, password: string) {
   const res = await fetch(`${API_BASE_URL}/auth/login`, {
     method: "POST",
     body: form,
-    credentials: "include", // Quan trọng: nhận cookie từ server
+    credentials: "include",
   });
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.detail || "Đăng nhập thất bại");
   }
-  return res.json(); // Trả về user info (không còn lưu token vào localStorage)
+  // Route Handler đã set HTTP-only cookie "bondai_token" trong response
+  return res.json();
 }
 
 export async function register(
@@ -85,12 +86,7 @@ export async function register(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({
-      email,
-      password,
-      full_name: fullName,
-      org_name: orgName,
-    }),
+    body: JSON.stringify({ email, password, full_name: fullName, org_name: orgName }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -100,15 +96,23 @@ export async function register(
 }
 
 export async function logout() {
-  // Server xóa cookie — sau đó client clear React state
+  // Route Handler sẽ xóa HTTP-only cookie
   await fetch(`${API_BASE_URL}/auth/logout`, {
     method: "POST",
     credentials: "include",
-  });
+  }).catch(() => {});
 }
 
+/**
+ * fetchMe: kiểm tra session hiện tại.
+ * KHÔNG redirect khi 401 — dùng để check "đã đăng nhập chưa" khi mount app.
+ * Throw lỗi để auth-context bắt và trả về null (chưa đăng nhập).
+ */
 export async function fetchMe() {
-  const res = await apiFetch(`${API_BASE_URL}/auth/me`);
+  const res = await fetch(`${API_BASE_URL}/auth/me`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("NOT_AUTHENTICATED");
   return res.json();
 }
 
@@ -177,15 +181,22 @@ export async function searchVenues(
   city: string,
   venueTypes?: string[]
 ) {
-  const res = await apiFetch(`${API_BASE_URL}/venues/search`, {
+  // Không gửi query rỗng — Qdrant embedding sẽ lỗi
+  const safeQuery = query.trim() || `địa điểm tại ${city}`;
+
+  // Dùng raw fetch thay vì apiFetch — Venue Explorer không nên redirect /login khi lỗi
+  const res = await fetch(`${API_BASE_URL}/venues/search`, {
     method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      query,
+      query: safeQuery,
       city,
       venue_types: venueTypes || [],
       limit: 20,
     }),
   });
+  if (!res.ok) return []; // Venue Explorer: soft fail — trả về mảng rỗng thay vì throw
   return res.json();
 }
 

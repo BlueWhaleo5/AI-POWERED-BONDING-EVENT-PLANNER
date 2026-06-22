@@ -71,7 +71,7 @@ export default function RegisterPage() {
         <div className="w-full max-w-sm py-8">
           <div className="flex items-center gap-2 mb-8 lg:hidden">
             <Compass className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">BondAI</span>
+            <span className="text-xl font-bold">Bonding</span>
           </div>
           <h2 className="text-2xl font-bold mb-1">Tạo tài khoản</h2>
           <p className="text-gray-500 text-sm mb-6">

@@ -38,7 +38,7 @@ export default function LoginPage() {
         <Compass className="h-16 w-16 mb-6 opacity-90" />
         <h1 className="text-4xl font-bold mb-4 text-center">Chào mừng trở lại!</h1>
         <p className="text-lg opacity-80 text-center max-w-sm">
-          Lên kế hoạch chuyến đi hoàn hảo cho gia đình, nhóm bạn hay công ty – chỉ trong 1 phút với BondAi.
+          Lên kế hoạch chuyến đi hoàn hảo cho gia đình, nhóm bạn hay công ty – chỉ trong 1 phút với Bonding.
         </p>
       </div>
 
@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="flex items-center gap-2 mb-8 lg:hidden">
             <Compass className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">BondAi</span>
+            <span className="text-xl font-bold">Bonding</span>
           </div>
           <h2 className="text-2xl font-bold mb-1">Đăng nhập</h2>
           <p className="text-gray-500 text-sm mb-6">

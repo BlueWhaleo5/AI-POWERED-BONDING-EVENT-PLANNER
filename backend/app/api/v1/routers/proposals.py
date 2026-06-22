@@ -106,7 +106,49 @@ async def generate(
     return proposal
 
 
+@router.get("/public/{token}")
+async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
+    """Public endpoint — no auth required. Used for employee voting."""
+    result = await db.execute(select(VoteSession).where(VoteSession.public_token == token))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Invalid or expired link")
+    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=410, detail="Voting link has expired")
 
+    proposal_result = await db.execute(select(Proposal).where(Proposal.id == session.proposal_id))
+    proposal = proposal_result.scalar_one()
+
+    return {"session_id": str(session.id), "proposal": proposal.content}
+
+
+@router.post("/vote/{session_id}", status_code=201)
+async def submit_vote(
+    session_id: uuid.UUID,
+    payload: VoteSubmit,
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit an employee vote on a venue and RSVP info. No auth required."""
+    new_response = VoteResponse(
+        session_id=session_id,
+        venue_id=payload.venue_id,
+        voter_name=payload.voter_name,
+        rating=payload.rating,
+        voted_date=payload.voted_date,
+        feedback=payload.feedback,
+        is_attending=payload.is_attending,
+        gender=payload.gender,
+        dietary_restrictions=payload.dietary_restrictions,
+        shirt_size=payload.shirt_size,
+        plus_ones=payload.plus_ones,
+    )
+    db.add(new_response)
+    await db.commit()
+    return {"message": "Vote and RSVP submitted, thank you!"}
+
+
+# NOTE: /{proposal_id} MUST come AFTER all static-path routes like /public/{token}
+# to avoid FastAPI matching "public" as a UUID proposal_id.
 @router.get("/{proposal_id}", response_model=ProposalResponse)
 async def get_proposal(
     proposal_id: uuid.UUID,
@@ -217,45 +259,7 @@ async def get_proposal_votes(
     }
 
 
-@router.get("/public/{token}")
-async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
-    """Public endpoint — no auth required. Used for employee voting."""
-    result = await db.execute(select(VoteSession).where(VoteSession.public_token == token))
-    session = result.scalar_one_or_none()
-    if not session:
-        raise HTTPException(status_code=404, detail="Invalid or expired link")
-    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
-        raise HTTPException(status_code=410, detail="Voting link has expired")
 
-    proposal_result = await db.execute(select(Proposal).where(Proposal.id == session.proposal_id))
-    proposal = proposal_result.scalar_one()
-
-    return {"session_id": str(session.id), "proposal": proposal.content}
-
-
-@router.post("/vote/{session_id}", status_code=201)
-async def submit_vote(
-    session_id: uuid.UUID,
-    payload: VoteSubmit,
-    db: AsyncSession = Depends(get_db),
-):
-    """Submit an employee vote on a venue and RSVP info. No auth required."""
-    new_response = VoteResponse(
-        session_id=session_id,
-        venue_id=payload.venue_id,
-        voter_name=payload.voter_name,
-        rating=payload.rating,
-        voted_date=payload.voted_date,
-        feedback=payload.feedback,
-        is_attending=payload.is_attending,
-        gender=payload.gender,
-        dietary_restrictions=payload.dietary_restrictions,
-        shirt_size=payload.shirt_size,
-        plus_ones=payload.plus_ones,
-    )
-    db.add(new_response)
-    await db.commit()
-    return {"message": "Vote and RSVP submitted, thank you!"}
 
 
 @router.post("/{proposal_id}/allocate")

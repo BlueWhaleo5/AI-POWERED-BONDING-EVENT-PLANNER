@@ -13,12 +13,21 @@ export default function VenueDashboardPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (id) {
-      getVenue(id as string)
-        .then(data => setVenue(data))
-        .catch(err => console.error(err))
-        .finally(() => setLoading(false))
+    if (!id) return;
+
+    // Check if ID is a valid UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(id as string)) {
+      console.warn("Invalid UUID format for venue:", id);
+      setVenue(null);
+      setLoading(false);
+      return;
     }
+
+    getVenue(id as string)
+      .then(data => setVenue(data))
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false))
   }, [id])
 
   if (loading) {
@@ -39,13 +48,13 @@ export default function VenueDashboardPage() {
     "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=600&q=80",
     "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80",
   ]
-  
+
   const amenities = venue.amenities?.length > 0 ? venue.amenities : [
     "Wifi miễn phí", "Hồ bơi ngoài trời", "Nhà hàng", "Phòng họp", "Bãi đậu xe", "Dịch vụ Spa"
   ]
 
   const contactPhone = venue.data_sources?.osm?.tags?.phone || "090 123 4567 (Demo)"
-  const website = venue.data_sources?.osm?.tags?.website || "https://bondai.com"
+  const website = venue.data_sources?.osm?.tags?.website || "https://bonding.com"
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
@@ -74,7 +83,7 @@ export default function VenueDashboardPage() {
       <div className="container mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-8">
-          
+
           <Card>
             <CardHeader>
               <CardTitle className="text-2xl flex items-center gap-2"><Info className="text-primary" /> Tổng quan</CardTitle>

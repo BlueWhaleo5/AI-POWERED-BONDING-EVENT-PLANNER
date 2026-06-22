@@ -36,7 +36,7 @@ Trả về JSON theo schema sau:
   "executive_summary": "Tóm tắt 2-3 câu về proposal",
   "recommended_venues": [
     {{
-      "venue_id": "uuid",
+      "venue_id": "id của địa điểm (nếu có trong danh sách gợi ý, nếu không hãy để trống hoặc null)",
       "venue_name": "Tên địa điểm",
       "why_recommended": "Lý do phù hợp với yêu cầu",
       "estimated_cost": 0,
@@ -47,7 +47,7 @@ Trả về JSON theo schema sau:
     {{
       "day": 1,
       "timeline": [
-        {"time": "08:00", "activity": "...", "description": "Mô tả chi tiết hoạt động (2-3 câu, bao gồm mẹo và gợi ý cụ thể)", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["Mẹo 1", "Mẹo 2"]}
+        {{"time": "08:00", "activity": "...", "description": "Mô tả chi tiết hoạt động (2-3 câu, bao gồm mẹo và gợi ý cụ thể)", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["Mẹo 1", "Mẹo 2"]}}
       ]
     }}
   ],
@@ -272,7 +272,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     # Format venues summary for the prompt (dùng max_venues_per_proposal từ dynamic settings)
     venues_summary = "\n".join([
-        f"- {v['name']} ({v['city']}): sức chứa {v['capacity_min']}–{v['capacity_max']} người, "
+        f"- ID: {v['id']} | {v['name']} ({v['city']}): sức chứa {v['capacity_min']}–{v['capacity_max']} người, "
         f"{v['price_per_person'] or 'N/A'} VNĐ/người, rating {v['avg_rating'] or 'N/A'}/5"
         for v in venues[:ds.max_venues_per_proposal]
     ]) or "Chưa tìm được địa điểm phù hợp, hãy gợi ý địa điểm phổ biến tại thành phố."

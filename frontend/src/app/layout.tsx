@@ -13,8 +13,12 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BondAI – Lên kế hoạch chuyến đi hoàn hảo",
-  description: "BondAI tạo kế hoạch chuyến đi, teambuilding, hoặc du lịch gia đình chi tiết",
+  title: "Bonding – Lên kế hoạch chuyến đi hoàn hảo",
+  description: "Bonding tạo kế hoạch chuyến đi, teambuilding, hoặc du lịch gia đình chi tiết với AI",
+  icons: {
+    icon: "/logoBonding.png",
+    apple: "/logoBonding.png",
+  },
 };
 
 export default function RootLayout({

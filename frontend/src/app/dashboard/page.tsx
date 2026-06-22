@@ -13,10 +13,10 @@ import {
 } from "lucide-react"
 
 const STATUS_MAP: Record<string, { label: string; icon: any; textColor: string; bg: string; bar: string }> = {
-  done:       { label: "Hoàn thành", icon: CheckCircle2, textColor: "text-green-700",  bg: "bg-green-50 text-green-700",  bar: "bg-green-500" },
-  processing: { label: "Đang xử lý", icon: Loader2,      textColor: "text-blue-700",   bg: "bg-blue-50 text-blue-700",    bar: "bg-blue-500" },
-  pending:    { label: "Chờ xử lý",  icon: Clock,        textColor: "text-amber-700",  bg: "bg-amber-50 text-amber-700",  bar: "bg-amber-400" },
-  failed:     { label: "Thất bại",   icon: AlertCircle,  textColor: "text-red-700",    bg: "bg-red-50 text-red-700",      bar: "bg-red-500" },
+  done: { label: "Hoàn thành", icon: CheckCircle2, textColor: "text-green-700", bg: "bg-green-50 text-green-700", bar: "bg-green-500" },
+  processing: { label: "Đang xử lý", icon: Loader2, textColor: "text-blue-700", bg: "bg-blue-50 text-blue-700", bar: "bg-blue-500" },
+  pending: { label: "Chờ xử lý", icon: Clock, textColor: "text-amber-700", bg: "bg-amber-50 text-amber-700", bar: "bg-amber-400" },
+  failed: { label: "Thất bại", icon: AlertCircle, textColor: "text-red-700", bg: "bg-red-50 text-red-700", bar: "bg-red-500" },
 }
 
 const CARD_GRADIENTS = [
@@ -169,7 +169,7 @@ export default function DashboardPage() {
             {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
           </div>
 
-        /* ─── Empty state ─── */
+          /* ─── Empty state ─── */
         ) : proposals.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="relative mb-7">
@@ -182,7 +182,7 @@ export default function DashboardPage() {
             </div>
             <h2 className="text-xl font-extrabold mb-2">Chưa có kế hoạch nào</h2>
             <p className="text-gray-500 max-w-sm mb-7 text-sm leading-relaxed">
-              Hãy tạo kế hoạch đầu tiên của bạn! BondAI sẽ giúp bạn lên đề xuất chi tiết trong vòng 1 phút.
+              Hãy tạo kế hoạch đầu tiên của bạn! Bonding sẽ giúp bạn lên đề xuất chi tiết trong vòng 1 phút.
             </p>
             <Button asChild size="lg" className="gap-2 rounded-xl px-8">
               <Link href="/plan/new">
@@ -191,7 +191,7 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-        /* ─── Plan cards ─── */
+          /* ─── Plan cards ─── */
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {proposals.map((p: any, index: number) => {

@@ -21,12 +21,6 @@ export default function LandingPage() {
           <div className="relative container px-4 md:px-6 mx-auto">
             <div className="flex flex-col items-center gap-8 text-center max-w-4xl mx-auto">
 
-              {/* Badge */}
-              <div className="animate-badge-pulse inline-flex items-center gap-2 bg-white/80 dark:bg-white/10 border border-green-200 dark:border-green-700 rounded-full px-4 py-1.5 text-sm font-semibold text-green-700 dark:text-green-300 backdrop-blur-sm shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />
-                Powered by AI · Hoàn toàn miễn phí
-              </div>
-
               {/* Heading */}
               <div className="space-y-4">
                 <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl leading-[1.25]">
@@ -37,7 +31,7 @@ export default function LandingPage() {
                   </span>
                 </h1>
                 <p className="mx-auto max-w-[600px] text-gray-500 md:text-xl dark:text-gray-400 leading-relaxed">
-                  Dù là company trip hay du lịch gia đình — BondAI tự động tạo lịch trình, ngân sách, checklist và tìm địa điểm phù hợp nhất cho bạn.
+                  Dù là company trip hay du lịch gia đình - Bonding tự động tạo lịch trình, ngân sách, checklist và tìm địa điểm phù hợp nhất cho bạn.
                 </p>
               </div>
 
@@ -72,7 +66,7 @@ export default function LandingPage() {
                     <div className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
                     <div className="h-2.5 w-2.5 rounded-full bg-green-400" />
                     <div className="flex-1 mx-4 h-5 rounded bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 flex items-center px-2.5">
-                      <span className="text-xs text-gray-400 truncate">bondai.app/plan/draft</span>
+                      <span className="text-xs text-gray-400 truncate">bonding.vn/draft</span>
                     </div>
                   </div>
                   {/* Content skeleton */}
@@ -145,11 +139,10 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6 mx-auto">
             <div className="text-center mb-14">
               <div className="inline-flex items-center gap-2 text-primary text-sm font-semibold mb-3">
-                <Zap className="h-4 w-4" />
                 Đơn giản & Nhanh chóng
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-3">Chỉ 3 bước để có kế hoạch hoàn chỉnh</h2>
-              <p className="text-gray-500 max-w-md mx-auto">Không cần kinh nghiệm lên kế hoạch — BondAI làm tất cả cho bạn</p>
+              <p className="text-gray-500 max-w-md mx-auto">Không cần kinh nghiệm lên kế hoạch - Bonding làm tất cả cho bạn</p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-10 max-w-4xl mx-auto relative">
@@ -205,11 +198,10 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6 mx-auto">
             <div className="text-center mb-14">
               <div className="inline-flex items-center gap-2 text-primary text-sm font-semibold mb-3">
-                <Star className="h-4 w-4" />
                 Tính năng
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-3">Tất cả những gì bạn cần</h2>
-              <p className="text-gray-500 max-w-lg mx-auto">Từ lên kế hoạch đến bình chọn, xếp phòng, xếp xe — BondAI lo hết</p>
+              <p className="text-gray-500 max-w-lg mx-auto">Từ lên kế hoạch đến bình chọn, xếp phòng, xếp xe - Bonding lo hết</p>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -217,7 +209,7 @@ export default function LandingPage() {
                 {
                   icon: MapPin,
                   title: "Địa điểm chuẩn xác",
-                  desc: "AI tìm kiếm địa điểm phù hợp nhất với quy mô và ngân sách của bạn.",
+                  desc: "Bonding tìm kiếm địa điểm phù hợp nhất với quy mô và ngân sách của bạn.",
                   gradient: "from-blue-500 to-cyan-500",
                   cardBg: "from-blue-50 to-cyan-50 dark:from-blue-950/40 dark:to-cyan-950/40",
                   border: "border-blue-100/60 dark:border-blue-800/30",
@@ -274,12 +266,11 @@ export default function LandingPage() {
 
           <div className="relative container px-4 mx-auto text-center text-white max-w-2xl">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 text-sm font-medium mb-6">
-              <Sparkles className="h-3.5 w-3.5" />
               Bắt đầu ngay hôm nay
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Sẵn sàng lên kế hoạch chưa?</h2>
             <p className="text-white/70 mb-8 text-lg max-w-sm mx-auto">
-              Đăng ký miễn phí — không cần thẻ tín dụng, không ràng buộc.
+              Đăng ký miễn phí - không cần thẻ tín dụng, không ràng buộc.
             </p>
             <Button asChild size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold px-10 h-12 text-base shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all">
               <Link href="/register">

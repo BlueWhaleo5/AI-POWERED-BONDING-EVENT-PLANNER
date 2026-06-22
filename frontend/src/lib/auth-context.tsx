@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           avatar_url: me.avatar_url ?? null,
         } satisfies User;
       } catch {
-        // 401 hoặc không có cookie → user chưa đăng nhập
+        // Cookie không tồn tại hoặc hết hạn → chưa đăng nhập
         return null;
       }
     },
@@ -94,11 +94,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    */
   const signOut = useCallback(async () => {
     try {
-      await apiLogout();
+      await apiLogout(); // Route Handler xóa HTTP-only cookie phía server
     } catch {
-      // Ignore logout errors (cookie đã hết hạn, v.v.)
+      // Ignore — cookie sẽ hết hạn tự nhiên
     }
-    qc.clear(); // Xóa toàn bộ cache khi logout
+    qc.clear();
     router.push("/login");
   }, [qc, router]);
 
