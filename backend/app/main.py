@@ -9,7 +9,8 @@ from app.core.dynamic_settings import init_dynamic_settings
 from app.db.session import engine, Base
 from app.db.qdrant import ensure_collection
 from app.services.storage import ensure_bucket
-from app.api.v1.routers import auth, venues, proposals, users, admin
+from app.api.v1.routers import auth, venues, proposals, users, admin, payments
+from app.ws.workspace import socket_app
 
 settings = get_settings()
 
@@ -61,6 +62,11 @@ app.include_router(venues.router, prefix="/api/v1")
 app.include_router(proposals.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
+app.include_router(payments.router, prefix="/api/v1")
+
+# Mount Socket.IO at /ws — handles WebSocket connections for collaborative editing
+# Socket.IO client connects to: ws://localhost:8000/ws/socket.io
+app.mount("/ws", socket_app)
 
 
 @app.middleware("http")

@@ -81,6 +81,12 @@ $frontendDir = Join-Path $PSScriptRoot "frontend"
 
 Start-Process powershell -WorkingDirectory $frontendDir -ArgumentList "-NoExit", "-Command", "`$OutputEncoding = [System.Text.Encoding]::UTF8; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Host '--- BONDAI FRONTEND CLIENT ---' -ForegroundColor Cyan; npm install; npm run dev"
 
+# 6. Start Celery Worker
+# NOTE: On Windows, Celery's default prefork pool fails with WinError 5 (Access denied).
+# We must use -P solo (single-threaded, no multiprocessing) which works reliably on Windows.
+Write-Host "[6/6] Starting Celery AI Worker (solo pool) in a new window..." -ForegroundColor Yellow
+Start-Process powershell -WorkingDirectory $backendDir -ArgumentList "-NoExit", "-Command", "`$OutputEncoding = [System.Text.Encoding]::UTF8; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Host '--- BONDAI CELERY WORKER (AI Queue, solo pool) ---' -ForegroundColor Magenta; .\\venv\\Scripts\\celery.exe -A app.workers.celery_app worker -Q celery,ai --loglevel=info -P solo"
+
 Write-Host ""
 Write-Host "====================================================" -ForegroundColor Green
 Write-Host "            BondAI Started Successfully! " -ForegroundColor Green

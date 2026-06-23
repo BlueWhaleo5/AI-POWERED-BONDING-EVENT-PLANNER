@@ -49,6 +49,16 @@ class Organization(Base):
     monthly_credits: Mapped[int] = mapped_column(Integer, default=3)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    # ── Stripe Subscription Fields ──────────────────────────────────────────
+    # Populated on first checkout, stays stable across re-subscriptions
+    stripe_customer_id: Mapped[str | None] = mapped_column(String(255), unique=True)
+    # "active" | "past_due" | "canceled" | "trialing" | None (free)
+    subscription_status: Mapped[str | None] = mapped_column(String(50))
+    # Stripe subscription ID, e.g. sub_xxx — needed to portal/cancel
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255))
+    # When the current billing period ends (UTC). Used to gate Pro features.
+    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     users: Mapped[list["User"]] = relationship("User", back_populates="organization")
     proposals: Mapped[list["Proposal"]] = relationship("Proposal", back_populates="organization")
 

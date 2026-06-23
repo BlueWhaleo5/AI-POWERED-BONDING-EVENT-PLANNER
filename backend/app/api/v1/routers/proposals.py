@@ -8,7 +8,7 @@ GET  /proposals/public/{token} — public view (no auth)
 import uuid
 import secrets
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.db.session import get_db, AsyncSessionLocal
@@ -27,56 +27,14 @@ from fastapi.responses import StreamingResponse
 router = APIRouter(prefix="/proposals", tags=["Proposals"])
 
 
-async def _run_proposal_generation(proposal_id: uuid.UUID):
-    """Background task: search venues → generate proposal → save result."""
-    import time
-    start = time.time()
-
-    async with AsyncSessionLocal() as db:
-        result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
-        proposal = result.scalar_one_or_none()
-        if not proposal:
-            return
-
-        try:
-            proposal.status = "processing"
-            await db.commit()
-
-            im = proposal.input_matrix
-            # Step 1: find relevant venues semantically
-            search_req = VenueSearchRequest(
-                query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
-                city=im.get("city"),
-                capacity=im.get("team_size"),
-                limit=5,
-            )
-            venues = await search_venues(search_req, db)
-            venues_dicts = [v.venue.model_dump() for v in venues]
-
-            # Step 2: AI generate proposal
-            from app.schemas.schemas import InputMatrix
-            input_obj = InputMatrix(**im)
-            content = await generate_proposal(input_obj, venues_dicts)
-
-            proposal.content = content
-            proposal.status = "done"
-            proposal.generation_time_seconds = round(time.time() - start, 2)
-
-        except Exception as e:
-            proposal.status = "failed"
-            proposal.error_message = str(e)
-
-        await db.commit()
-
 
 @router.post("/generate", response_model=ProposalStatusResponse, status_code=202)
 async def generate(
     payload: ProposalCreate,
-    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Kick off async proposal generation. Returns immediately with task ID."""
+    """Kick off async proposal generation via Celery. Returns 202 immediately."""
     # Enforce free plan limit: max 5 proposals
     from app.models.models import Organization
     org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
@@ -102,8 +60,54 @@ async def generate(
     await db.commit()
     await db.refresh(proposal)
 
-    background_tasks.add_task(_run_proposal_generation, proposal.id)
+    # Run AI generation as a background async task in the same event loop.
+    # This avoids needing a separate Celery worker process for development.
+    import asyncio
+    asyncio.create_task(_run_proposal_generation(str(proposal.id)))
+
     return proposal
+
+
+async def _run_proposal_generation(proposal_id: str) -> None:
+    """Background coroutine: search venues + generate AI proposal content."""
+    import uuid as _uuid
+    from app.services.venue.search import search_venues, VenueSearchRequest
+    from app.services.ai.orchestrator import generate_proposal as _gen
+    from app.schemas.schemas import InputMatrix
+    import time
+
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Proposal).where(Proposal.id == _uuid.UUID(proposal_id)))
+        proposal = result.scalar_one_or_none()
+        if not proposal:
+            return
+        try:
+            proposal.status = "processing"
+            await db.commit()
+
+            im = proposal.input_matrix
+            start = time.time()
+
+            search_req = VenueSearchRequest(
+                query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
+                city=im.get("city", "Ho Chi Minh City"),
+                capacity=im.get("team_size"),
+                limit=5,
+            )
+            venues = await search_venues(search_req, db)
+            venues_dicts = [v.venue.model_dump() for v in venues]
+
+            input_obj = InputMatrix(**im)
+            content = await _gen(input_obj, venues_dicts)
+
+            proposal.content = content
+            proposal.status = "done"
+            proposal.generation_time_seconds = round(time.time() - start, 2)
+            await db.commit()
+        except Exception as e:
+            proposal.status = "failed"
+            proposal.error_message = str(e)
+            await db.commit()
 
 
 @router.get("/public/{token}")

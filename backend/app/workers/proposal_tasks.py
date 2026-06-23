@@ -1,0 +1,81 @@
+"""
+Celery tasks for async AI Proposal Generation.
+
+Queue: ai (isolated from embedding tasks to avoid resource contention)
+Run worker: celery -A app.workers.celery_app worker -Q ai --loglevel=info
+"""
+import asyncio
+import time
+import uuid
+from sqlalchemy import select
+
+from app.workers.celery_app import celery_app
+from app.db.session import AsyncSessionLocal
+from app.models.models import Proposal
+
+
+@celery_app.task(
+    bind=True,
+    max_retries=2,
+    default_retry_delay=60,
+    name="generate_proposal_task",
+    queue="ai",
+)
+def generate_proposal_task(self, proposal_id: str) -> dict:
+    """
+    Celery task: fetch proposal input_matrix from DB → search venues → generate AI content.
+
+    Dispatched immediately after proposal row is created (status='pending').
+    Updates proposal.status to 'processing' → 'done' | 'failed'.
+    """
+    async def _run():
+        start = time.time()
+
+        async with AsyncSessionLocal() as db:
+            result = await db.execute(
+                select(Proposal).where(Proposal.id == uuid.UUID(proposal_id))
+            )
+            proposal = result.scalar_one_or_none()
+            if not proposal:
+                return {"error": f"Proposal {proposal_id} not found"}
+
+            try:
+                proposal.status = "processing"
+                await db.commit()
+
+                im = proposal.input_matrix
+
+                # Step 1: Semantic venue search
+                from app.services.venue.search import search_venues, VenueSearchRequest
+                search_req = VenueSearchRequest(
+                    query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
+                    city=im.get("city", "Ho Chi Minh City"),
+                    capacity=im.get("team_size"),
+                    limit=5,
+                )
+                venues = await search_venues(search_req, db)
+                venues_dicts = [v.venue.model_dump() for v in venues]
+
+                # Step 2: AI generate proposal
+                from app.schemas.schemas import InputMatrix
+                from app.services.ai.orchestrator import generate_proposal
+                input_obj = InputMatrix(**im)
+                content = await generate_proposal(input_obj, venues_dicts)
+
+                proposal.content = content
+                proposal.status = "done"
+                proposal.generation_time_seconds = round(time.time() - start, 2)
+
+            except Exception as e:
+                proposal.status = "failed"
+                proposal.error_message = str(e)
+                await db.commit()
+                raise
+
+            await db.commit()
+            return {"status": "done", "proposal_id": proposal_id}
+
+    try:
+        return asyncio.run(_run())
+    except Exception as exc:
+        raise self.retry(exc=exc)

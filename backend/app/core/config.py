@@ -30,6 +30,17 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "llama-3.1-8b-instant"
     USE_MOCK_LLM: bool = False
 
+    # Cohere Rerank v3 — free tier 1000 req/month
+    # https://dashboard.cohere.com → API Keys
+    # Leave blank to skip reranking (falls back to Qdrant ANN scores)
+    COHERE_API_KEY: str = ""
+
+    # Stripe Payment (https://dashboard.stripe.com)
+    STRIPE_SECRET_KEY: str = ""          # sk_test_... or sk_live_...
+    STRIPE_PUBLISHABLE_KEY: str = ""     # pk_test_... or pk_live_...
+    STRIPE_WEBHOOK_SECRET: str = ""      # whsec_... (from stripe listen CLI or Dashboard)
+    STRIPE_PRICE_PRO_ID: str = ""        # price_xxx — create in Stripe Dashboard → Products
+
     # Google Places API — optional enrichment for OSM-sourced venues
     # (rating, review_count, price tier, formatted address, photos).
     # OSM has near-zero coverage of these fields; Places fills the gap.

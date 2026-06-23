@@ -4,14 +4,16 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { getMyProfile, updateMyProfile } from "@/lib/api"
+import { API_BASE_URL } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Link from "next/link"
 import {
   User, Phone, MapPin, Mail, CreditCard, Settings, Crown,
-  Loader2, Save, Check, Sun, Moon, Monitor, Type
+  Loader2, Save, Check, Sun, Moon, Monitor, Type, ArrowRight, ExternalLink
 } from "lucide-react"
 
 function ProfileContent() {
@@ -187,53 +189,7 @@ function ProfileContent() {
 
         {/* SUBSCRIPTION TAB */}
         <TabsContent value="subscription">
-          <div className="space-y-4">
-            {/* Current Plan */}
-            <div className="bg-white border rounded-xl p-6 shadow-sm">
-              <h2 className="font-semibold text-lg border-b pb-3 mb-4">Gói hiện tại</h2>
-              <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <div>
-                  <div className="font-bold text-blue-800">Gói Free</div>
-                  <div className="text-sm text-blue-600">Tạo tối đa 5 kế hoạch · Lưu địa điểm yêu thích</div>
-                </div>
-                <span className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Đang dùng</span>
-              </div>
-            </div>
-
-            {/* Upgrade Options */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              {[
-                {
-                  name: "Gói Pro", price: "299.000₫", period: "/tháng",
-                  color: "from-indigo-500 to-purple-600",
-                  features: ["Không giới hạn kế hoạch", "Xuất PDF/Excel cao cấp", "Xếp phòng & xe ưu tiên", "Hỗ trợ 24/7"],
-                },
-                {
-                  name: "Gói Enterprise", price: "Liên hệ", period: "",
-                  color: "from-amber-500 to-orange-500",
-                  features: ["Tất cả tính năng Pro", "Quản lý nhiều nhóm", "API tích hợp", "Tùy biến thương hiệu"],
-                }
-              ].map(plan => (
-                <div key={plan.name} className={`relative bg-gradient-to-br ${plan.color} rounded-xl p-6 text-white shadow-md`}>
-                  <Crown className="h-6 w-6 mb-3 opacity-80" />
-                  <div className="text-xl font-bold mb-1">{plan.name}</div>
-                  <div className="text-3xl font-extrabold mb-4">
-                    {plan.price}<span className="text-base font-normal opacity-80">{plan.period}</span>
-                  </div>
-                  <ul className="space-y-2 mb-6">
-                    {plan.features.map(f => (
-                      <li key={f} className="flex items-center gap-2 text-sm opacity-90">
-                        <Check className="h-4 w-4 flex-shrink-0" /> {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button className="w-full bg-white text-gray-900 hover:bg-gray-100 font-semibold">
-                    {plan.price === "Liên hệ" ? "Liên hệ tư vấn" : "Nâng cấp ngay"}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <SubscriptionTab orgPlan={profile?.org_plan ?? "free"} />
         </TabsContent>
 
         {/* SETTINGS TAB */}
@@ -311,5 +267,130 @@ export default function ProfilePage() {
     <Suspense fallback={<div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <ProfileContent />
     </Suspense>
+  )
+}
+
+// ── SubscriptionTab ──────────────────────────────────────────────────────
+
+function SubscriptionTab({ orgPlan }: { orgPlan: string }) {
+  const [status, setStatus] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [actionLoading, setActionLoading] = useState(false)
+  const { toast } = useToast()
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/payments/status`, { credentials: "include" })
+      .then(r => r.json())
+      .then(d => setStatus(d))
+      .catch(() => setStatus({ plan: orgPlan, subscription_status: null }))
+      .finally(() => setLoading(false))
+  }, [orgPlan])
+
+  const handleCheckout = async () => {
+    setActionLoading(true)
+    try {
+      const res = await fetch(`${API_BASE_URL}/payments/checkout`, {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || "Lỗi")
+      window.location.href = data.checkout_url
+    } catch (e: any) {
+      toast({ title: "Lỗi", description: e.message, variant: "destructive" })
+      setActionLoading(false)
+    }
+  }
+
+  const handlePortal = async () => {
+    setActionLoading(true)
+    try {
+      const res = await fetch(`${API_BASE_URL}/payments/portal`, {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || "Lỗi")
+      window.location.href = data.portal_url
+    } catch (e: any) {
+      toast({ title: "Lỗi", description: e.message, variant: "destructive" })
+      setActionLoading(false)
+    }
+  }
+
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+
+  const isPro = status?.plan === "pro" && status?.subscription_status === "active"
+
+  return (
+    <div className="space-y-4">
+      {/* Current Plan Card */}
+      <div className="bg-white border rounded-xl p-6 shadow-sm">
+        <h2 className="font-semibold text-lg border-b pb-3 mb-4">Gói hiện tại</h2>
+
+        {isPro ? (
+          <div className="flex items-center justify-between p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <div>
+              <div className="font-bold text-emerald-800 flex items-center gap-2">
+                <Crown className="h-5 w-5" /> Gói Pro
+              </div>
+              <div className="text-sm text-emerald-600">
+                Không giới hạn kế hoạch · Workspace cộng tác
+                {status?.current_period_end && (
+                  <span> · Hết hạn {new Date(status.current_period_end).toLocaleDateString("vi-VN")}</span>
+                )}
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePortal}
+              disabled={actionLoading}
+              className="gap-1.5"
+            >
+              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
+              Quản lý
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg mb-4">
+              <div>
+                <div className="font-bold text-blue-800">Gói Free</div>
+                <div className="text-sm text-blue-600">Tạo tối đa 5 kế hoạch · Lưu địa điểm yêu thích</div>
+              </div>
+              <span className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Đang dùng</span>
+            </div>
+
+            <div className="p-4 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl text-white">
+              <Crown className="h-6 w-6 mb-2 opacity-80" />
+              <div className="font-bold text-xl mb-1">Nâng cấp lên Pro</div>
+              <div className="text-3xl font-extrabold mb-3">299.000₫<span className="text-base font-normal opacity-80">/tháng</span></div>
+              <ul className="space-y-1.5 mb-5">
+                {["Không giới hạn kế hoạch", "Workspace cộng tác realtime", "Xuất PDF/Excel không giới hạn"].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm opacity-90">
+                    <Check className="h-4 w-4 flex-shrink-0" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                id="btn-upgrade-pro"
+                onClick={handleCheckout}
+                disabled={actionLoading}
+                className="w-full bg-white text-emerald-800 hover:bg-emerald-50 font-semibold gap-2"
+              >
+                {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                {actionLoading ? "Đang chuyển hướng..." : "Nâng cấp ngay"}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Link to full pricing */}
+      <Link href="/pricing" className="flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-slate-700 py-2">
+        So sánh tất cả các gói <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
   )
 }

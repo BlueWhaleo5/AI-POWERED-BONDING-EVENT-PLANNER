@@ -1,8 +1,10 @@
 """
 Venue Search Service using Qdrant + Gemini Embedding (Free)
+Optionally reranks results with Cohere Rerank v3 for better precision.
 """
 import uuid
 import unicodedata
+import logging
 import google.generativeai as genai
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import (
@@ -15,6 +17,8 @@ from app.core.config import get_settings
 from app.models.models import Venue
 from app.schemas.schemas import VenueSearchRequest, VenueSearchResult, VenueResponse
 from app.db.qdrant import get_qdrant_client, ensure_shard_key
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 genai.configure(api_key=settings.GOOGLE_API_KEY)
@@ -120,7 +124,7 @@ async def search_venues(
     request: VenueSearchRequest,
     db: AsyncSession,
 ) -> list[VenueSearchResult]:
-    """Semantic search: embed query → Qdrant ANN → filter → enrich from Postgres."""
+    """Semantic search: embed query → Qdrant ANN → filter → Cohere rerank → Postgres enrich."""
     client = get_qdrant_client()
 
     # Normalize city name to match DB values (accept Vietnamese diacritics/aliases)
@@ -151,6 +155,9 @@ async def search_venues(
 
     search_filter = Filter(must=must_conditions)
 
+    # Overfetch top-20 for reranking (Cohere works best with a candidate set)
+    ann_limit = max(request.limit * 4, 20)
+
     # Make sure the shard for this province exists (no-op if it already does),
     # then route the ANN search straight to it.
     await ensure_shard_key(city)
@@ -158,7 +165,7 @@ async def search_venues(
     results = await client.search(
         collection_name=settings.QDRANT_COLLECTION_NAME,
         query_vector=query_vector,
-        limit=request.limit * 3,  # Over-fetch for capacity filtering
+        limit=ann_limit,  # Over-fetch for reranking + capacity filtering
         query_filter=search_filter,
         with_payload=True,
         shard_key_selector=city,
@@ -171,8 +178,8 @@ async def search_venues(
             if r.payload.get("capacity_min", 0) <= request.capacity <= r.payload.get("capacity_max", 9999)
         ]
 
-    # Take top N
-    results = results[: request.limit]
+    # ── Cohere Rerank (optional, graceful fallback) ──────────────────────────
+    results = await _rerank_with_cohere(query_text, results, request.limit)
 
     # Enrich with full data from PostgreSQL
     venue_ids = [uuid.UUID(r.payload["venue_id"]) for r in results]
@@ -194,3 +201,54 @@ async def search_venues(
             )
 
     return search_results
+
+
+async def _rerank_with_cohere(query: str, results: list, limit: int) -> list:
+    """
+    Optional Cohere Rerank v3 step.
+
+    - Takes Qdrant ANN candidate list (up to 20).
+    - Calls Cohere rerank-english-v3.0 to reorder by semantic relevance.
+    - Falls back to ANN order (top-N) if key is missing, quota exceeded, or any error.
+    - Never blocks or crashes the search pipeline.
+    """
+    if not settings.COHERE_API_KEY or not results:
+        return results[:limit]
+
+    try:
+        import cohere
+        co = cohere.Client(api_key=settings.COHERE_API_KEY)
+
+        # Build document list from Qdrant payload for reranking
+        documents = [
+            (
+                f"{r.payload.get('name', '')} — "
+                f"{', '.join(r.payload.get('venue_types', []))} — "
+                f"Suc chua {r.payload.get('capacity_min', '?')}-{r.payload.get('capacity_max', '?')} nguoi — "
+                f"Gia {r.payload.get('price_per_person', 'lien he')}/nguoi"
+            )
+            for r in results
+        ]
+
+        response = co.rerank(
+            model="rerank-multilingual-v3.0",  # multilingual supports Vietnamese
+            query=query,
+            documents=documents,
+            top_n=limit,
+        )
+
+        # Reorder results according to Cohere's ranking
+        reranked = []
+        for item in response.results:
+            original = results[item.index]
+            # Inject Cohere relevance score, keep Qdrant score as-is for enrichment
+            original.score = round(item.relevance_score, 4)
+            reranked.append(original)
+
+        logger.info(f"Cohere rerank: {len(results)} → {len(reranked)} results for query='{query[:60]}'")
+        return reranked
+
+    except Exception as e:
+        # Quota exceeded, network error, invalid key, etc. — silently fall back
+        logger.warning(f"Cohere rerank failed (fallback to ANN): {e}")
+        return results[:limit]

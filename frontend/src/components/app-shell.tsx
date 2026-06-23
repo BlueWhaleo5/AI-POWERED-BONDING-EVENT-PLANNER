@@ -16,7 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   Home, MapPin, Utensils, Dumbbell,
   Music, Briefcase, ChevronDown, LogOut, User, Settings,
-  Heart, PlusCircle, FolderOpen
+  Heart, PlusCircle, FolderOpen, ShieldCheck, Crown
 } from "lucide-react"
 
 const EXPLORE_CATEGORIES = [
@@ -102,6 +102,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               </Button>
             )}
+
+            <Button asChild variant="ghost" className="gap-1.5 text-base h-11 px-4 text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50">
+              <Link href="/pricing">
+                <Crown className="h-4 w-4" />
+                Bảng giá
+              </Link>
+            </Button>
           </nav>
 
           {/* Spacer */}
@@ -152,6 +159,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <Settings className="h-4 w-4" /> Cài đặt
                 </DropdownMenuItem>
+                {user?.role === "admin" && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="flex items-center gap-2 cursor-pointer text-violet-700 font-medium"
+                      onClick={() => router.push("/admin")}
+                    >
+                      <ShieldCheck className="h-4 w-4" /> Admin Dashboard
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={signOut}
@@ -181,7 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <footer className="border-t bg-white dark:bg-slate-900 py-6 mt-auto">
         <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
           <div className="flex items-center gap-2">
-            <div className="relative h-5 w-5 flex-shrink-0">
+            <div className="relative h-15 w-15 flex-shrink-0">
               <Image src="/logoBonding.webp" alt="Bonding" fill className="object-contain" />
             </div>
             <span>© 2026 Bonding. Mọi quyền được bảo lưu.</span>

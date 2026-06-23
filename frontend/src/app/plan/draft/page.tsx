@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, Suspense, useCallback } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -10,6 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter } from "lucide-react"
 import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
+import { useWorkspace } from "@/hooks/use-workspace"
+import { PresenceBar } from "@/components/presence-bar"
+import { useAuth } from "@/lib/auth-context"
 import Link from "next/link"
 
 export default function DraftPlanPage() {
@@ -23,6 +26,7 @@ export default function DraftPlanPage() {
 function DraftPlanContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { user } = useAuth()
   const proposalId = searchParams.get("id")
   const [proposal, setProposal] = useState<any>(null)
   const [proposalInputMatrix, setProposalInputMatrix] = useState<any>(null) // lưu riêng để Venue Explorer dùng
@@ -43,6 +47,27 @@ function DraftPlanContent() {
   const [explorerLoading, setExplorerLoading] = useState(false)
 
   const { toast } = useToast()
+
+  // ── Collaborative Workspace (Socket.IO) ───────────────────────────────────
+  const { connected, presence, emitCursorMove } = useWorkspace({
+    workspaceId: proposalId,
+    userId: user?.id ?? "",
+    userName: user?.full_name || user?.email || "Thành viên",
+    // When another user changes a cell, apply the update locally
+    onCellChange: (cellId, value, fromUserId) => {
+      // Cells are dot-path: e.g. "timeline.0.2.activity"
+      // For now: just trigger a refresh toast (full OT is Phase 3)
+      toast({
+        title: "Cập nhật từ đồng nghiệp",
+        description: `Ô ${cellId} vừa được chỉnh sửa.`,
+        duration: 2500,
+      })
+    },
+  })
+
+  const handleTabChange = (tab: string) => {
+    emitCursorMove(tab)
+  }
 
   const handleCopyVenueName = (name: string) => {
     navigator.clipboard.writeText(name)
@@ -398,24 +423,32 @@ function DraftPlanContent() {
               <h1 className="text-3xl font-bold">{proposal.title}</h1>
             )}
           </div>
-          <div className="flex gap-2">
-            {isEditing ? (
-              <>
-                <Button variant="outline" onClick={() => setIsEditing(false)}>Hủy</Button>
-                <Button onClick={handleSave} disabled={saving}>
-                  {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
-                </Button>
-              </>
-            ) : (
-              <Button variant="outline" onClick={() => setIsEditing(true)}>Chỉnh sửa</Button>
-            )}
-            <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" /> Lấy Link Vote</Button>
-            <Button onClick={() => handleExport("pdf")} variant="outline"><Download className="w-4 h-4 mr-2" /> Xuất PDF</Button>
+          <div className="flex flex-col gap-3 items-end">
+            {/* Presence Bar */}
+            <PresenceBar
+              connected={connected}
+              presence={presence}
+              currentUserId={user?.id ?? ""}
+            />
+            <div className="flex gap-2">
+              {isEditing ? (
+                <>
+                  <Button variant="outline" onClick={() => setIsEditing(false)}>Hủy</Button>
+                  <Button onClick={handleSave} disabled={saving}>
+                    {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
+                  </Button>
+                </>
+              ) : (
+                <Button variant="outline" onClick={() => setIsEditing(true)}>Chỉnh sửa</Button>
+              )}
+              <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" /> Lấy Link Vote</Button>
+              <Button onClick={() => handleExport("pdf")} variant="outline"><Download className="w-4 h-4 mr-2" /> Xuất PDF</Button>
+            </div>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-950 border rounded-xl shadow-sm">
-          <Tabs defaultValue="venues" className="w-full">
+          <Tabs defaultValue="venues" className="w-full" onValueChange={handleTabChange}>
             <div className="border-b px-4 py-2 bg-slate-50 dark:bg-slate-900 rounded-t-xl">
               <TabsList className="bg-transparent">
                 <TabsTrigger value="venues" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Địa điểm</TabsTrigger>
