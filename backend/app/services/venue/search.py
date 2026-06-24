@@ -30,6 +30,8 @@ _CITY_ALIASES: dict[str, str] = {
     "vung tau": "Vung Tau",
     "ba ria vung tau": "Vung Tau",
     "bà rịa vũng tàu": "Vung Tau",
+    "ba ria": "Vung Tau",
+    "bà rịa": "Vung Tau",
     # Hà Nội
     "hà nội": "Hanoi",
     "ha noi": "Hanoi",
@@ -45,11 +47,22 @@ _CITY_ALIASES: dict[str, str] = {
     # Đà Nẵng
     "đà nẵng": "Da Nang",
     "da nang": "Da Nang",
-    # Nha Trang
+    # Nha Trang / Khánh Hòa
     "nha trang": "Nha Trang",
-    # Phan Thiết
+    "khánh hòa": "Nha Trang",
+    "khanh hoa": "Nha Trang",
+    # Phan Thiết / Bình Thuận / Mũi Né
     "phan thiết": "Phan Thiet",
     "phan thiet": "Phan Thiet",
+    "bình thuận": "Phan Thiet",
+    "binh thuan": "Phan Thiet",
+    "mũi né": "Phan Thiet",
+    "mui ne": "Phan Thiet",
+    # Đà Lạt / Lâm Đồng
+    "đà lạt": "Da Lat",
+    "da lat": "Da Lat",
+    "lâm đồng": "Da Lat",
+    "lam dong": "Da Lat",
 }
 
 

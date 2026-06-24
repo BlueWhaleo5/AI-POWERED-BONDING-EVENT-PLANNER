@@ -3,6 +3,12 @@ S3-Compatible Storage Service
 - Dev: MinIO (local Docker)
 - Production: Cloudflare R2 (free 10GB)
 Both use identical S3 API — only .env changes between envs.
+
+MinIO bucket layout (bondai-venues):
+    venues/                       — legacy Foody images (flat, backward-compat)
+    images/
+        google/{venue_id}/        — real images downloaded from Google CDN
+        fallbacks/{category}.jpg  — AI-generated placeholder images per category
 """
 import io
 import uuid
@@ -12,6 +18,25 @@ from botocore.config import Config
 from app.core.config import get_settings
 
 settings = get_settings()
+
+# ── Image path prefixes ──────────────────────────────────────────────────────
+# Prefix for real venue photos downloaded from Google Maps CDN
+IMAGE_PREFIX_GOOGLE = "images/google"
+# Prefix for AI-generated fallback images (one per venue_type category)
+IMAGE_PREFIX_FALLBACKS = "images/fallbacks"
+
+# Ordered list of venue_type → fallback file (no extension needed, always .jpg)
+_FALLBACK_CATEGORIES = [
+    "restaurant", "cafe", "hotel", "resort",
+    "bar", "outdoor", "entertainment", "homestay",
+    "spa", "karaoke", "street_food", "travel",
+]
+
+# Fallback categories that actually exist in MinIO
+_UPLOADED_FALLBACKS = {
+    "bar", "cafe", "entertainment", "hotel",
+    "outdoor", "resort", "restaurant",
+}
 
 # Shared session (created once, reused)
 _session = aioboto3.Session(
@@ -52,7 +77,7 @@ async def upload_image(
     bucket: str = None,
 ) -> str:
     """
-    Upload image bytes to MinIO/R2.
+    Upload image bytes to MinIO/R2 (legacy path: venues/).
     Returns the public URL for the uploaded file.
     """
     bucket = bucket or settings.S3_BUCKET_VENUES
@@ -67,6 +92,54 @@ async def upload_image(
         )
 
     return f"{settings.S3_PUBLIC_URL}/{bucket}/{key}"
+
+
+async def upload_venue_image(
+    data: bytes,
+    venue_id: str,
+    filename: str,
+    content_type: str = "image/jpeg",
+    bucket: str = None,
+) -> str:
+    """
+    Upload a real venue image to the structured path:
+        images/google/{venue_id}/{uuid}_{filename}
+
+    Use this for images downloaded from Google Maps CDN or any
+    authoritative source. Returns the public URL.
+    """
+    bucket = bucket or settings.S3_BUCKET_VENUES
+    safe_name = Path(filename).name  # strip any path traversal
+    key = f"{IMAGE_PREFIX_GOOGLE}/{venue_id}/{uuid.uuid4().hex[:8]}_{safe_name}"
+
+    async with _get_client() as s3:
+        await s3.put_object(
+            Bucket=bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
+
+    return f"{settings.S3_PUBLIC_URL}/{bucket}/{key}"
+
+
+def get_fallback_url(venue_types: list[str], bucket: str = None) -> str:
+    """
+    Return the public URL of the best matching fallback image for a venue.
+
+    Priority: first venue_type that has an uploaded fallback image.
+    Falls back to 'restaurant' if nothing matches.
+
+    Example:
+        get_fallback_url(["resort", "outdoor"])  →  .../images/fallbacks/resort.jpg
+    """
+    bucket = bucket or settings.S3_BUCKET_VENUES
+    for vt in (venue_types or []):
+        cat = vt.lower()
+        if cat in _UPLOADED_FALLBACKS:
+            return f"{settings.S3_PUBLIC_URL}/{bucket}/{IMAGE_PREFIX_FALLBACKS}/{cat}.jpg"
+    # Final fallback
+    return f"{settings.S3_PUBLIC_URL}/{bucket}/{IMAGE_PREFIX_FALLBACKS}/restaurant.jpg"
 
 
 async def upload_spatial_model(
