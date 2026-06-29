@@ -41,7 +41,10 @@ class UserProfileResponse(BaseModel):
     city: Optional[str] = None
     avatar_url: Optional[str] = None
     id_card_number: Optional[str] = None
+    id_card_front_url: Optional[str] = None
+    id_card_back_url: Optional[str] = None
     settings: dict = {}
+    export_count: int = 0
     created_at: datetime
 
     class Config:

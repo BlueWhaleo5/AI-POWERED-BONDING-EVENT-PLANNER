@@ -138,22 +138,43 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False):
         batch = venues[batch_start : batch_start + BATCH_SIZE]
         batch_num = batch_start // BATCH_SIZE + 1
         total_batches = (total + BATCH_SIZE - 1) // BATCH_SIZE
-        print(f"[{batch_num}/{total_batches}] Embedding {len(batch)} venues...", end=" ", flush=True)
+
+        # Check existing points in Qdrant to save API quota
+        batch_ids = [str(v.id) for v in batch]
+        try:
+            existing_points = await client.retrieve(
+                collection_name=settings.QDRANT_COLLECTION_NAME,
+                ids=batch_ids,
+                with_payload=False,
+                with_vectors=False
+            )
+            existing_ids = {str(point.id) for point in existing_points}
+        except Exception as e:
+            print(f"⚠️ Warning: Failed to retrieve existing points (this might be a shard key issue or connection issue): {e}")
+            existing_ids = set()
+
+        missing_batch = [v for v in batch if str(v.id) not in existing_ids]
+        
+        if not missing_batch:
+            print(f"[{batch_num}/{total_batches}] Skipping {len(batch)} venues (already embedded).")
+            continue
+
+        print(f"[{batch_num}/{total_batches}] Embedding {len(missing_batch)} new venues...", end=" ", flush=True)
 
         # Build descriptions
-        descriptions = [_build_description(v) for v in batch]
+        descriptions = [_build_description(v) for v in missing_batch]
 
         try:
             vectors = _embed_batch(descriptions)
         except Exception as e:
             print(f"❌ Embedding failed: {e}")
-            failed += len(batch)
+            failed += len(missing_batch)
             await asyncio.sleep(5)  # back off on error
             continue
 
         # Upsert each venue's vector into Qdrant
         points = []
-        for venue, vector in zip(batch, vectors):
+        for venue, vector in zip(missing_batch, vectors):
             payload = {
                 "venue_id": str(venue.id),
                 "name": venue.name,
@@ -179,7 +200,7 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False):
         try:
             # Group by city for shard-key routing
             by_city: dict[str, list] = {}
-            for p, v in zip(points, batch):
+            for p, v in zip(points, missing_batch):
                 by_city.setdefault(v.city, []).append(p)
 
             for city, city_points in by_city.items():

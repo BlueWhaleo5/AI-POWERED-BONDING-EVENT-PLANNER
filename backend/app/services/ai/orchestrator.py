@@ -1,5 +1,5 @@
 """
-AI Proposal Orchestrator — Powered by Google Gemini Flash (FREE)
+AI Proposal Orchestrator — Powered by Google Gemini Flash
 Falls back to Groq (Llama 3) if Gemini quota is exceeded.
 """
 import json

@@ -3,7 +3,7 @@
   "groq_model": "llama-3.1-8b-instant",
   "llm_temperature": 0.7,
   "max_venues_per_proposal": 5,
-  "use_mock_llm": true,
+  "use_mock_llm": false,
   "system_prompt": "Bạn là BondAI, một chuyên gia lập kế hoạch teambuilding và sự kiện doanh nghiệp tại Việt Nam.\nNhiệm vụ của bạn là tạo ra một proposal hoàn chỉnh, chuyên nghiệp và thực tế dựa trên thông tin đầu vào.\n\nLuôn trả lời bằng JSON hợp lệ theo đúng schema được yêu cầu. Không trả lời gì ngoài JSON.",
   "enable_ai_enrichment": true,
   "google_places_max_enrich_per_run": 50
