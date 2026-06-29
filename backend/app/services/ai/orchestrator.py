@@ -27,18 +27,38 @@ Tạo proposal teambuilding/sự kiện với thông tin sau:
 **Yêu cầu:** {soft_requirements}
 **Loại trừ:** {excluded_activities}
 
-**Địa điểm đang được xem xét (được gợi ý bởi hệ thống):**
+**Danh sách Địa điểm khả dụng (với Giá và Loại cụ thể):**
 {venues_summary}
 
-Trả về JSON theo schema sau:
+LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC TUÂN THỦ 100%):
+1. **Lưu trú (Nghỉ dưỡng)**: Chỉ chọn MỘT (1) địa điểm lưu trú duy nhất làm nơi ở cho tất cả các ngày (ví dụ Resort có bãi tắm/hồ bơi).
+2. **Không lặp lại**: Địa điểm vui chơi/giải trí và ăn uống của MỖI NGÀY PHẢI KHÁC NHAU. Không lặp lại bất kỳ nhà hàng hay khu vui chơi nào (trừ nơi lưu trú).
+3. **Đa dạng hoạt động**: Các ngày khác nhau phải có Timeline khác nhau. Ví dụ: Ngày 1 vui chơi ngoài trời/khám phá; Ngày 2 có thể tổ chức Teambuilding/Gala Dinner NGAY TẠI khuôn viên resort (nếu resort có đủ tiện ích) thay vì phải đi ra ngoài.
+4. **Chi tiết Timeline (Tối thiểu 5 hoạt động/ngày)**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian. ĐẶC BIỆT LƯU Ý:
+   - **Ngày đầu tiên**: Buổi sáng là thời gian di chuyển, hãy thêm các "Trạm dừng chân" (ăn sáng/vệ sinh) trên đường đi. Khoảng 12:00 - 14:00 mới tới nơi để ăn trưa và Check-in nhận phòng khách sạn.
+   - **Ngày cuối cùng**: Kết thúc các hoạt động vui chơi vào buổi sáng. 12:00 trưa là thời gian Check-out khách sạn, sau đó di chuyển về và ghé trạm dừng chân mua đặc sản/ăn trưa.
+   - **Các ngày ở giữa**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian:
+    + Sáng: Ăn sáng
+    + Sáng: Hoạt động chung (tham quan/teambuilding)
+    + Trưa: Ăn trưa
+    + Đầu Chiều (13:00 - 15:00): **Thời gian tự do / Nghỉ ngơi** (để cá nhân/gia đình tự sinh hoạt riêng)
+    + Cuối Chiều: Hoạt động vui chơi
+    + Tối: Ăn tối / Gala
+   Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày.
+5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: Khu nghỉ dưỡng đã bao gồm bãi biển. VÌ VẬY, TUYỆT ĐỐI KHÔNG CHỌN các địa điểm mang tên "Beach" hoặc "Bãi biển" từ danh sách làm nơi vui chơi ngoài trời. Tắm biển/teambuilding bãi biển PHẢI diễn ra tại Resort lưu trú.
+6. **Bắt buộc dùng Tên Riêng cho Nhà hàng**: Nếu danh sách gợi ý thiếu nhà hàng, BẠN PHẢI TỰ ĐIỀN TÊN MỘT NHÀ HÀNG CÓ THẬT TẠI ĐỊA PHƯƠNG. KHÔNG dùng các cụm từ mô tả vị trí thay cho tên gọi.
+7. **Chi phí chuẩn xác**: Ở phần "estimated_cost" của mỗi hoạt động, TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người. Nếu hoạt động tự do/nghỉ ngơi/miễn phí, chi phí = 0.
+8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
+
+Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
 {{
   "title": "Chương trình Đi chơi [Địa điểm]",
   "executive_summary": "Tóm tắt 2-3 câu về proposal",
   "recommended_venues": [
     {{
-      "venue_id": "id của địa điểm (nếu có trong danh sách gợi ý, nếu không hãy để trống hoặc null)",
-      "venue_name": "Tên địa điểm",
-      "why_recommended": "Lý do phù hợp với yêu cầu",
+      "venue_id": "id của địa điểm (nếu có, không có để trống hoặc null)",
+      "venue_name": "Tên địa điểm (Resort / Nhà hàng / Khu vui chơi)",
+      "why_recommended": "Lý do (ghi rõ là nơi lưu trú hay nơi ăn uống/vui chơi)",
       "estimated_cost": 0,
       "highlights": ["điểm nổi bật 1", "điểm nổi bật 2"]
     }}
@@ -47,7 +67,7 @@ Trả về JSON theo schema sau:
     {{
       "day": 1,
       "timeline": [
-        {{"time": "08:00", "activity": "...", "description": "Mô tả chi tiết hoạt động (2-3 câu, bao gồm mẹo và gợi ý cụ thể)", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["Mẹo 1", "Mẹo 2"]}}
+        {{"time": "08:00", "activity": "...", "description": "...", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["...", "..."]}}
       ]
     }}
   ],
@@ -63,12 +83,11 @@ Trả về JSON theo schema sau:
     {{"name": "...", "description": "...", "duration_minutes": 60, "suitable_for": "..."}}
   ],
   "checklist": [
-    {{"timeframe": "7 ngày trước sự kiện", "tasks": ["...", "..."]}},
-    {{"timeframe": "3 ngày trước sự kiện", "tasks": ["...", "..."]}},
-    {{"timeframe": "Trong ngày diễn ra", "tasks": ["...", "..."]}}
+    {{"timeframe": "7 ngày trước", "tasks": ["..."]}},
+    {{"timeframe": "Trong ngày", "tasks": ["..."]}}
   ],
-  "tips": ["Lưu ý quan trọng 1", "Lưu ý 2"],
-  "next_steps": ["Bước tiếp theo 1", "Bước 2"]
+  "tips": ["...", "..."],
+  "next_steps": ["...", "..."]
 }}
 """
 
@@ -272,10 +291,10 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     # Format venues summary for the prompt (dùng max_venues_per_proposal từ dynamic settings)
     venues_summary = "\n".join([
-        f"- ID: {v['id']} | {v['name']} ({v['city']}): sức chứa {v['capacity_min']}–{v['capacity_max']} người, "
-        f"{v['price_per_person'] or 'N/A'} VNĐ/người, rating {v['avg_rating'] or 'N/A'}/5"
+        f"- ID: {v['id']} | Tên: {v['name']} ({', '.join(v.get('venue_types', [])) if v.get('venue_types') else 'Địa điểm'}) "
+        f"| Giá: {v['price_per_person'] or '0'} VNĐ/người | Tiện ích: {', '.join(v.get('amenities', [])[:3]) if v.get('amenities') else 'Đầy đủ tiện nghi'}"
         for v in venues[:ds.max_venues_per_proposal]
-    ]) or "Chưa tìm được địa điểm phù hợp, hãy gợi ý địa điểm phổ biến tại thành phố."
+    ]) or "Chưa tìm được địa điểm phù hợp từ hệ thống. Hãy tự gợi ý địa điểm thực tế tốt nhất."
 
     user_prompt = PROPOSAL_TEMPLATE.format(
         budget_total=input_matrix.budget_total,

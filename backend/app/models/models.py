@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from sqlalchemy import (
     String, Integer, Float, Text, DateTime, ForeignKey,
-    ARRAY, Enum as SAEnum
+    ARRAY, Enum as SAEnum, UniqueConstraint
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -87,7 +87,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="users")
-    proposals: Mapped[list["Proposal"]] = relationship("Proposal", back_populates="creator")
+    proposals: Mapped[list["Proposal"]] = relationship("Proposal", back_populates="creator", foreign_keys="Proposal.created_by")
     favorites: Mapped[list["UserFavorite"]] = relationship("UserFavorite", back_populates="user", cascade="all, delete-orphan")
 
 
@@ -163,6 +163,9 @@ class Proposal(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    # Second person allowed to edit this plan (content, share, allocate, delete).
+    # Only the creator can set/unset this.
+    co_editor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
 
     # Input from HR
     input_matrix: Mapped[dict] = mapped_column(JSONB, nullable=False)
@@ -192,7 +195,8 @@ class Proposal(Base):
     )
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="proposals")
-    creator: Mapped["User"] = relationship("User", back_populates="proposals")
+    creator: Mapped["User"] = relationship("User", back_populates="proposals", foreign_keys=[created_by])
+    co_editor: Mapped["User | None"] = relationship("User", foreign_keys=[co_editor_id])
     proposal_venues: Mapped[list["ProposalVenue"]] = relationship("ProposalVenue", back_populates="proposal", cascade="all, delete-orphan", passive_deletes=True)
     workspace: Mapped["Workspace | None"] = relationship("Workspace", back_populates="proposal", uselist=False, cascade="all, delete-orphan", passive_deletes=True)
     vote_sessions: Mapped[list["VoteSession"]] = relationship("VoteSession", back_populates="proposal", cascade="all, delete-orphan", passive_deletes=True)
@@ -234,7 +238,11 @@ class Comment(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    # Authenticated commenter (creator/co-editor/org member). Null when posted by a guest via share link.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    guest_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Anchors the comment to a plan section: "venues" | "timeline" | "budget" | "checklist" | "general"
+    item_ref: Mapped[str] = mapped_column(String(100), default="general", server_default="general")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -254,6 +262,7 @@ class VoteSession(Base):
 
     proposal: Mapped["Proposal"] = relationship("Proposal", back_populates="vote_sessions")
     responses: Mapped[list["VoteResponse"]] = relationship("VoteResponse", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
+    suggestions: Mapped[list["VenueSuggestion"]] = relationship("VenueSuggestion", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class VoteResponse(Base):
@@ -279,6 +288,41 @@ class VoteResponse(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     session: Mapped["VoteSession"] = relationship("VoteSession", back_populates="responses")
+
+
+# ────────────────────────────────── Venue Suggestions ────
+# Members propose venues through the public vote link (anonymous, identified
+# by name only — same convention as VoteResponse.voter_name) and vote on them.
+
+class VenueSuggestion(Base):
+    __tablename__ = "venue_suggestions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vote_sessions.id", ondelete="CASCADE"))
+    # Only set when it references a real venue row; AI-recommended venues can
+    # carry synthetic ids that aren't valid UUIDs (see VoteResponse.venue_id).
+    venue_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("venues.id"), nullable=True)
+    venue_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    suggested_by_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    session: Mapped["VoteSession"] = relationship("VoteSession", back_populates="suggestions")
+    votes: Mapped[list["VenueSuggestionVote"]] = relationship("VenueSuggestionVote", back_populates="suggestion", cascade="all, delete-orphan", passive_deletes=True)
+
+
+class VenueSuggestionVote(Base):
+    __tablename__ = "venue_suggestion_votes"
+    __table_args__ = (
+        UniqueConstraint("suggestion_id", "voter_name", name="uq_suggestion_voter"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    suggestion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("venue_suggestions.id", ondelete="CASCADE"))
+    voter_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    suggestion: Mapped["VenueSuggestion"] = relationship("VenueSuggestion", back_populates="votes")
 
 
 # ─────────────────────────────────────── User Favorites ────

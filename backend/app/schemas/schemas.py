@@ -153,6 +153,8 @@ class ProposalResponse(BaseModel):
     input_matrix: dict
     content: Optional[dict] = None
     share_token: Optional[str] = None
+    created_by: uuid.UUID
+    co_editor_id: Optional[uuid.UUID] = None
     created_at: datetime
     updated_at: datetime
 
@@ -198,6 +200,55 @@ class VoteSubmit(BaseModel):
     dietary_restrictions: Optional[str] = None
     shirt_size: Optional[str] = None
     plus_ones: int = 0
+
+
+# ─────────────────────── Co-editor ────
+
+class CoEditorSet(BaseModel):
+    email: EmailStr
+
+
+# ─────────────────────── Venue Suggestions (member-proposed, via vote link) ────
+
+class VenueSuggestionCreate(BaseModel):
+    suggested_by_name: str = Field(min_length=1, max_length=255)
+    venue_name: str = Field(min_length=1, max_length=255)
+    venue_id: Optional[uuid.UUID] = None
+    note: Optional[str] = None
+
+
+class VenueSuggestionVoteToggle(BaseModel):
+    voter_name: str = Field(min_length=1, max_length=255)
+
+
+class VenueSuggestionItem(BaseModel):
+    id: uuid.UUID
+    venue_id: Optional[uuid.UUID] = None
+    venue_name: str
+    note: Optional[str] = None
+    suggested_by_name: str
+    vote_count: int
+    voter_names: list[str] = []
+    created_at: datetime
+
+
+# ─────────────────────── Comments ────
+
+class CommentCreate(BaseModel):
+    item_ref: str = Field(default="general", max_length=100)
+    content: str = Field(min_length=1)
+
+
+class PublicCommentCreate(CommentCreate):
+    guest_name: str = Field(min_length=1, max_length=255)
+
+
+class CommentResponse(BaseModel):
+    id: uuid.UUID
+    item_ref: str
+    content: str
+    author_name: str
+    created_at: datetime
 
 
 # ─────────────────────────────── Generic ────

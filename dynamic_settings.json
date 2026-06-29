@@ -1,6 +1,6 @@
 {
   "gemini_model": "gemini-2.0-flash",
-  "groq_model": "llama-3.1-8b-instant",
+  "groq_model": "llama-3.3-70b-versatile",
   "llm_temperature": 0.7,
   "max_venues_per_proposal": 5,
   "use_mock_llm": false,

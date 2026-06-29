@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,6 +11,7 @@ import { API_BASE_URL } from "@/lib/api"
 
 export default function PublicVotePage() {
   const { token } = useParams()
+  const router = useRouter()
   const [sessionData, setSessionData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -26,9 +27,8 @@ export default function PublicVotePage() {
     gender: "",
     plus_ones: 0
   })
-  
+
   const [submitting, setSubmitting] = useState(false)
-  const [success, setSuccess] = useState(false)
 
   useEffect(() => {
     if (!token) return
@@ -82,7 +82,7 @@ export default function PublicVotePage() {
         shirt_size: formData.shirt_size || null,
         feedback: final_feedback || null
       }
-      
+
       const res = await fetch(`${API_BASE_URL}/proposals/vote/${sessionData.session_id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -102,25 +102,17 @@ export default function PublicVotePage() {
         } catch(e) {}
         throw new Error(errorMsg)
       }
-      setSuccess(true)
+      // Sau khi xác nhận xong, đưa khách đến trang xem kế hoạch (read-only)
+      // để họ xem chi tiết, bình luận và bình chọn cho các đề xuất của nhóm.
+      router.push(`/vote/${token}/plan?name=${encodeURIComponent(formData.voter_name)}`)
     } catch (err: any) {
       alert(`Có lỗi xảy ra: ${err.message}`)
-    } finally {
       setSubmitting(false)
     }
   }
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
   if (error) return <div className="text-center py-20 text-red-500 font-bold">{error}</div>
-  if (success) return (
-    <div className="max-w-md mx-auto mt-20 p-8 bg-white dark:bg-slate-900 shadow-lg rounded-2xl text-center">
-      <div className="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-        <Check className="h-8 w-8" />
-      </div>
-      <h2 className="text-2xl font-bold mb-2">Đã ghi nhận thành công!</h2>
-      <p className="text-gray-500">Cảm ơn bạn đã tham gia bình chọn và xác nhận thông tin chuyến đi.</p>
-    </div>
-  )
 
   const proposal = sessionData?.proposal
 
@@ -144,8 +136,8 @@ export default function PublicVotePage() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 {proposal?.recommended_venues?.map((v: any, idx: number) => (
-                  <div 
-                    key={idx} 
+                  <div
+                    key={idx}
                     onClick={() => setFormData({...formData, venue_id: v.venue_id})}
                     className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
                       formData.venue_id === v.venue_id ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
@@ -171,8 +163,8 @@ export default function PublicVotePage() {
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
                 {["15/10/2026 - 16/10/2026", "22/10/2026 - 23/10/2026"].map(date => (
-                  <div 
-                    key={date} 
+                  <div
+                    key={date}
                     onClick={() => setFormData({...formData, voted_date: date})}
                     className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${
                       formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
@@ -200,9 +192,9 @@ export default function PublicVotePage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Xác nhận tham gia</Label>
-                  <select 
+                  <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
-                    value={formData.is_attending ? "yes" : "no"} 
+                    value={formData.is_attending ? "yes" : "no"}
                     onChange={e => setFormData({...formData, is_attending: e.target.value === "yes"})}
                   >
                     <option value="yes">Có, tôi sẽ đi</option>
@@ -211,9 +203,9 @@ export default function PublicVotePage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Giới tính (Để sắp xếp phòng)</Label>
-                  <select 
+                  <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
-                    value={formData.gender} 
+                    value={formData.gender}
                     onChange={e => setFormData({...formData, gender: e.target.value})}
                   >
                     <option value="">-- Chọn --</option>
@@ -223,9 +215,9 @@ export default function PublicVotePage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Size áo thun</Label>
-                  <select 
+                  <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
-                    value={formData.shirt_size} 
+                    value={formData.shirt_size}
                     onChange={e => setFormData({...formData, shirt_size: e.target.value})}
                   >
                     <option value="S">S</option>

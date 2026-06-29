@@ -11,6 +11,8 @@ export default function VenueDashboardPage() {
   const { id } = useParams()
   const [venue, setVenue] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState(0)
 
   useEffect(() => {
     if (!id) return;
@@ -57,10 +59,11 @@ export default function VenueDashboardPage() {
   const website = venue.data_sources?.osm?.tags?.website || "https://bonding.com"
 
   return (
+    <>
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
       {/* Hero Banner */}
-      <div className="relative h-[400px] w-full overflow-hidden">
-        <img src={images[0]} alt={venue.name} className="object-cover w-full h-full" />
+      <div className="relative h-[400px] w-full overflow-hidden cursor-pointer group" onClick={() => { setLightboxIndex(0); setLightboxOpen(true); }}>
+        <img src={images[0]} alt={venue.name} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 pb-8">
           <div className="flex items-center gap-2 mb-2">
@@ -113,7 +116,13 @@ export default function VenueDashboardPage() {
           {/* Gallery */}
           <div className="grid grid-cols-2 gap-4">
             {images.slice(1).map((img: string, idx: number) => (
-              <img key={idx} src={img} alt="Gallery" className="rounded-xl object-cover h-[250px] w-full shadow-sm hover:opacity-90 transition-opacity" />
+              <img 
+                key={idx} 
+                src={img} 
+                alt="Gallery" 
+                className="rounded-xl object-cover h-[250px] w-full shadow-sm hover:opacity-90 transition-opacity cursor-pointer" 
+                onClick={() => { setLightboxIndex(idx + 1); setLightboxOpen(true); }}
+              />
             ))}
           </div>
         </div>
@@ -163,5 +172,41 @@ export default function VenueDashboardPage() {
         </div>
       </div>
     </div>
+
+      {/* Lightbox Modal */}
+      {lightboxOpen && (
+        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center" onClick={() => setLightboxOpen(false)}>
+          <button className="absolute top-4 right-4 text-white p-2 hover:bg-white/10 rounded-full transition-colors" onClick={() => setLightboxOpen(false)}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+          
+          <div className="relative max-w-5xl max-h-[85vh] w-full px-12 flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            {images.length > 1 && (
+              <button 
+                className="absolute left-2 text-white p-2 hover:bg-white/10 rounded-full transition-colors" 
+                onClick={(e) => { e.stopPropagation(); setLightboxIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1)) }}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+            )}
+            
+            <img src={images[lightboxIndex]} alt="Gallery Full" className="max-h-[85vh] max-w-full object-contain select-none" />
+            
+            {images.length > 1 && (
+              <button 
+                className="absolute right-2 text-white p-2 hover:bg-white/10 rounded-full transition-colors" 
+                onClick={(e) => { e.stopPropagation(); setLightboxIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0)) }}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            )}
+          </div>
+          
+          <div className="text-white mt-6 font-medium bg-black/50 px-4 py-1.5 rounded-full text-sm">
+            {lightboxIndex + 1} / {images.length}
+          </div>
+        </div>
+      )}
+    </>
   )
 }

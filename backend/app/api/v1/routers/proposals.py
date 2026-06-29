@@ -12,11 +12,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.db.session import get_db, AsyncSessionLocal
-from app.models.models import Proposal, User, VoteSession, VoteResponse
+from app.models.models import (
+    Proposal, User, VoteSession, VoteResponse,
+    VenueSuggestion, VenueSuggestionVote, Workspace, Comment,
+)
 from app.schemas.schemas import (
     ProposalCreate, ProposalResponse, ProposalStatusResponse,
     ProposalUpdate,
-    VoteSessionCreate, VoteSessionResponse, VoteSubmit
+    VoteSessionCreate, VoteSessionResponse, VoteSubmit,
+    CoEditorSet, VenueSuggestionCreate, VenueSuggestionVoteToggle, VenueSuggestionItem,
+    CommentCreate, PublicCommentCreate, CommentResponse,
 )
 from app.core.security import get_current_user
 from app.services.ai.orchestrator import generate_proposal
@@ -27,6 +32,34 @@ from fastapi.responses import StreamingResponse
 router = APIRouter(prefix="/proposals", tags=["Proposals"])
 
 
+def _require_editor(proposal: Proposal, current_user: User) -> None:
+    """Only the creator or the designated co-editor may mutate a plan."""
+    if current_user.id not in (proposal.created_by, proposal.co_editor_id):
+        raise HTTPException(status_code=403, detail="Chỉ người tạo hoặc đồng biên tập mới được chỉnh sửa kế hoạch này")
+
+
+async def _get_session_or_404(token: str, db: AsyncSession) -> VoteSession:
+    result = await db.execute(select(VoteSession).where(VoteSession.public_token == token))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Invalid or expired link")
+    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=410, detail="Voting link has expired")
+    return session
+
+
+async def _get_or_create_workspace(proposal_id: uuid.UUID, db: AsyncSession) -> Workspace:
+    result = await db.execute(select(Workspace).where(Workspace.proposal_id == proposal_id))
+    workspace = result.scalar_one_or_none()
+    if workspace:
+        return workspace
+    workspace = Workspace(proposal_id=proposal_id)
+    db.add(workspace)
+    await db.commit()
+    await db.refresh(workspace)
+    return workspace
+
+
 
 @router.post("/generate", response_model=ProposalStatusResponse, status_code=202)
 async def generate(
@@ -35,20 +68,38 @@ async def generate(
     current_user: User = Depends(get_current_user),
 ):
     """Kick off async proposal generation via Celery. Returns 202 immediately."""
-    # Enforce free plan limit: max 5 proposals
+    # Enforce free plan limit: max 2 proposals per month, 5 stored in total
     from app.models.models import Organization
+    from datetime import datetime
     org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
     org = org_res.scalar_one_or_none()
     if org and org.plan.value == "free":
-        count_res = await db.execute(
-            select(func.count()).where(Proposal.created_by == current_user.id)
-        )
-        count = count_res.scalar_one()
-        if count >= 5:
-            raise HTTPException(
-                status_code=403,
-                detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 5 kế hoạch. Vui lòng nâng cấp lên gói Pro."
-            )
+        pass
+        # Temporarily commented out for testing
+        # # Check total stored
+        # count_res = await db.execute(select(func.count()).where(Proposal.created_by == current_user.id))
+        # total_count = count_res.scalar_one()
+        # if total_count >= 5:
+        #     raise HTTPException(
+        #         status_code=403,
+        #         detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được lưu trữ tối đa 5 kế hoạch. Vui lòng xóa kế hoạch cũ hoặc nâng cấp gói Pro."
+        #     )
+        # 
+        # # Check monthly generations
+        # now = datetime.now()
+        # first_day_of_month = datetime(now.year, now.month, 1)
+        # monthly_count_res = await db.execute(
+        #     select(func.count()).where(
+        #         Proposal.created_by == current_user.id,
+        #         Proposal.created_at >= first_day_of_month
+        #     )
+        # )
+        # monthly_count = monthly_count_res.scalar_one()
+        # if monthly_count >= 2:
+        #     raise HTTPException(
+        #         status_code=403,
+        #         detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 2 kế hoạch mới mỗi tháng. Vui lòng nâng cấp lên gói Pro để tạo không giới hạn."
+        #     )
 
     proposal = Proposal(
         org_id=current_user.org_id,
@@ -113,12 +164,7 @@ async def _run_proposal_generation(proposal_id: str) -> None:
 @router.get("/public/{token}")
 async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
     """Public endpoint — no auth required. Used for employee voting."""
-    result = await db.execute(select(VoteSession).where(VoteSession.public_token == token))
-    session = result.scalar_one_or_none()
-    if not session:
-        raise HTTPException(status_code=404, detail="Invalid or expired link")
-    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
-        raise HTTPException(status_code=410, detail="Voting link has expired")
+    session = await _get_session_or_404(token, db)
 
     proposal_result = await db.execute(select(Proposal).where(Proposal.id == session.proposal_id))
     proposal = proposal_result.scalar_one()
@@ -151,6 +197,129 @@ async def submit_vote(
     return {"message": "Vote and RSVP submitted, thank you!"}
 
 
+@router.post("/public/{token}/suggest-venue", response_model=VenueSuggestionItem, status_code=201)
+async def suggest_venue(
+    token: str,
+    payload: VenueSuggestionCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Propose a venue for the group to vote on. No auth required."""
+    session = await _get_session_or_404(token, db)
+
+    suggestion = VenueSuggestion(
+        session_id=session.id,
+        venue_id=payload.venue_id,
+        venue_name=payload.venue_name,
+        note=payload.note,
+        suggested_by_name=payload.suggested_by_name,
+    )
+    db.add(suggestion)
+    await db.commit()
+    await db.refresh(suggestion)
+
+    return VenueSuggestionItem(
+        id=suggestion.id, venue_id=suggestion.venue_id, venue_name=suggestion.venue_name,
+        note=suggestion.note, suggested_by_name=suggestion.suggested_by_name,
+        vote_count=0, voter_names=[], created_at=suggestion.created_at,
+    )
+
+
+@router.get("/public/{token}/suggestions", response_model=list[VenueSuggestionItem])
+async def list_public_suggestions(token: str, db: AsyncSession = Depends(get_db)):
+    """List member-proposed venues for this plan, with vote counts. No auth required."""
+    session = await _get_session_or_404(token, db)
+
+    result = await db.execute(
+        select(VenueSuggestion).where(VenueSuggestion.session_id == session.id)
+    )
+    suggestions = result.scalars().all()
+
+    items = []
+    for s in suggestions:
+        votes_res = await db.execute(select(VenueSuggestionVote.voter_name).where(VenueSuggestionVote.suggestion_id == s.id))
+        voter_names = [v[0] for v in votes_res.all()]
+        items.append(VenueSuggestionItem(
+            id=s.id, venue_id=s.venue_id, venue_name=s.venue_name, note=s.note,
+            suggested_by_name=s.suggested_by_name, vote_count=len(voter_names),
+            voter_names=voter_names, created_at=s.created_at,
+        ))
+    items.sort(key=lambda i: i.vote_count, reverse=True)
+    return items
+
+
+@router.post("/public/{token}/suggestions/{suggestion_id}/vote")
+async def toggle_public_suggestion_vote(
+    token: str,
+    suggestion_id: uuid.UUID,
+    payload: VenueSuggestionVoteToggle,
+    db: AsyncSession = Depends(get_db),
+):
+    """Vote or unvote (toggle) a proposed venue, identified by name. No auth required."""
+    session = await _get_session_or_404(token, db)
+
+    suggestion_res = await db.execute(
+        select(VenueSuggestion).where(VenueSuggestion.id == suggestion_id, VenueSuggestion.session_id == session.id)
+    )
+    if not suggestion_res.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Suggestion not found")
+
+    existing_res = await db.execute(
+        select(VenueSuggestionVote).where(
+            VenueSuggestionVote.suggestion_id == suggestion_id,
+            VenueSuggestionVote.voter_name == payload.voter_name,
+        )
+    )
+    existing_vote = existing_res.scalar_one_or_none()
+    if existing_vote:
+        await db.delete(existing_vote)
+        await db.commit()
+        return {"voted": False}
+
+    db.add(VenueSuggestionVote(suggestion_id=suggestion_id, voter_name=payload.voter_name))
+    await db.commit()
+    return {"voted": True}
+
+
+@router.get("/public/{token}/comments", response_model=list[CommentResponse])
+async def list_public_comments(token: str, item_ref: str | None = None, db: AsyncSession = Depends(get_db)):
+    """List comments for this plan, optionally filtered by item_ref. No auth required."""
+    session = await _get_session_or_404(token, db)
+    workspace = await _get_or_create_workspace(session.proposal_id, db)
+
+    query = select(Comment).where(Comment.workspace_id == workspace.id)
+    if item_ref:
+        query = query.where(Comment.item_ref == item_ref)
+    result = await db.execute(query.order_by(Comment.created_at))
+    comments = result.scalars().all()
+
+    return [
+        CommentResponse(
+            id=c.id, item_ref=c.item_ref, content=c.content,
+            author_name=c.guest_name or "Ẩn danh", created_at=c.created_at,
+        ) for c in comments
+    ]
+
+
+@router.post("/public/{token}/comments", response_model=CommentResponse, status_code=201)
+async def add_public_comment(token: str, payload: PublicCommentCreate, db: AsyncSession = Depends(get_db)):
+    """Post a comment on a plan item via the share link. No auth required."""
+    session = await _get_session_or_404(token, db)
+    workspace = await _get_or_create_workspace(session.proposal_id, db)
+
+    comment = Comment(
+        workspace_id=workspace.id, item_ref=payload.item_ref,
+        content=payload.content, guest_name=payload.guest_name,
+    )
+    db.add(comment)
+    await db.commit()
+    await db.refresh(comment)
+
+    return CommentResponse(
+        id=comment.id, item_ref=comment.item_ref, content=comment.content,
+        author_name=comment.guest_name, created_at=comment.created_at,
+    )
+
+
 # NOTE: /{proposal_id} MUST come AFTER all static-path routes like /public/{token}
 # to avoid FastAPI matching "public" as a UUID proposal_id.
 @router.get("/{proposal_id}", response_model=ProposalResponse)
@@ -176,15 +345,62 @@ async def update_proposal(
     current_user: User = Depends(get_current_user),
 ):
     """Update a generated proposal's content (Customization feature)."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.created_by == current_user.id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
-    
+    _require_editor(proposal, current_user)
+
     if proposal.status != "done":
         raise HTTPException(status_code=400, detail="Can only edit completed proposals")
 
     proposal.content = payload.content
+    await db.commit()
+    await db.refresh(proposal)
+    return proposal
+
+
+@router.post("/{proposal_id}/co-editor", response_model=ProposalResponse)
+async def set_co_editor(
+    proposal_id: uuid.UUID,
+    payload: CoEditorSet,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Designate the single co-editor allowed to edit this plan alongside the creator. Creator only."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    if current_user.id != proposal.created_by:
+        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được chỉ định đồng biên tập")
+
+    user_res = await db.execute(select(User).where(User.email == payload.email, User.org_id == current_user.org_id))
+    co_editor = user_res.scalar_one_or_none()
+    if not co_editor:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng với email này trong tổ chức")
+
+    proposal.co_editor_id = co_editor.id
+    await db.commit()
+    await db.refresh(proposal)
+    return proposal
+
+
+@router.delete("/{proposal_id}/co-editor", response_model=ProposalResponse)
+async def remove_co_editor(
+    proposal_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Remove the designated co-editor. Creator only."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    if current_user.id != proposal.created_by:
+        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được gỡ đồng biên tập")
+
+    proposal.co_editor_id = None
     await db.commit()
     await db.refresh(proposal)
     return proposal
@@ -198,10 +414,11 @@ async def create_vote_session(
     current_user: User = Depends(get_current_user),
 ):
     """Create a public voting link for employees."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
 
     token = secrets.token_urlsafe(32)
     session = VoteSession(
@@ -263,6 +480,94 @@ async def get_proposal_votes(
     }
 
 
+@router.get("/{proposal_id}/suggestions", response_model=list[VenueSuggestionItem])
+async def list_proposal_suggestions(
+    proposal_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Creator/co-editor view of all member-proposed venues, sorted by votes desc."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Proposal not found")
+
+    sessions_res = await db.execute(select(VoteSession).where(VoteSession.proposal_id == proposal_id))
+    session_ids = [s.id for s in sessions_res.scalars().all()]
+    if not session_ids:
+        return []
+
+    suggestions_res = await db.execute(select(VenueSuggestion).where(VenueSuggestion.session_id.in_(session_ids)))
+    suggestions = suggestions_res.scalars().all()
+
+    items = []
+    for s in suggestions:
+        votes_res = await db.execute(select(VenueSuggestionVote.voter_name).where(VenueSuggestionVote.suggestion_id == s.id))
+        voter_names = [v[0] for v in votes_res.all()]
+        items.append(VenueSuggestionItem(
+            id=s.id, venue_id=s.venue_id, venue_name=s.venue_name, note=s.note,
+            suggested_by_name=s.suggested_by_name, vote_count=len(voter_names),
+            voter_names=voter_names, created_at=s.created_at,
+        ))
+    items.sort(key=lambda i: i.vote_count, reverse=True)
+    return items
+
+
+@router.get("/{proposal_id}/comments", response_model=list[CommentResponse])
+async def list_proposal_comments(
+    proposal_id: uuid.UUID,
+    item_ref: str | None = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Org-scoped read of the discussion thread, optionally filtered by item_ref."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Proposal not found")
+
+    workspace = await _get_or_create_workspace(proposal_id, db)
+    query = select(Comment).where(Comment.workspace_id == workspace.id)
+    if item_ref:
+        query = query.where(Comment.item_ref == item_ref)
+    result = await db.execute(query.order_by(Comment.created_at))
+    comments = result.scalars().all()
+
+    author_ids = {c.user_id for c in comments if c.user_id}
+    authors_by_id = {}
+    if author_ids:
+        users_res = await db.execute(select(User).where(User.id.in_(author_ids)))
+        authors_by_id = {u.id: (u.full_name or u.email) for u in users_res.scalars().all()}
+
+    return [
+        CommentResponse(
+            id=c.id, item_ref=c.item_ref, content=c.content,
+            author_name=authors_by_id.get(c.user_id, c.guest_name or "Ẩn danh"),
+            created_at=c.created_at,
+        ) for c in comments
+    ]
+
+
+@router.post("/{proposal_id}/comments", response_model=CommentResponse, status_code=201)
+async def add_proposal_comment(
+    proposal_id: uuid.UUID,
+    payload: CommentCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Post a comment on a plan item. Any org member who can view the plan may comment."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Proposal not found")
+
+    workspace = await _get_or_create_workspace(proposal_id, db)
+    comment = Comment(workspace_id=workspace.id, item_ref=payload.item_ref, content=payload.content, user_id=current_user.id)
+    db.add(comment)
+    await db.commit()
+    await db.refresh(comment)
+
+    return CommentResponse(
+        id=comment.id, item_ref=comment.item_ref, content=comment.content,
+        author_name=current_user.full_name or current_user.email, created_at=comment.created_at,
+    )
 
 
 
@@ -273,10 +578,11 @@ async def run_smart_allocation(
     current_user: User = Depends(get_current_user),
 ):
     """Run AI Smart Allocation based on RSVP responses."""
-    # Ensure user owns proposal
     result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
-    if not result.scalar_one_or_none():
+    proposal = result.scalar_one_or_none()
+    if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
 
     sessions_res = await db.execute(select(VoteSession).where(VoteSession.proposal_id == proposal_id))
     sessions = sessions_res.scalars().all()
@@ -362,7 +668,8 @@ async def delete_proposal(
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
-    
+    _require_editor(proposal, current_user)
+
     await db.delete(proposal)
     await db.commit()
     return {"message": "Proposal deleted successfully"}

@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter } from "lucide-react"
-import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues } from "@/lib/api"
+import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X } from "lucide-react"
+import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
@@ -30,6 +30,7 @@ function DraftPlanContent() {
   const proposalId = searchParams.get("id")
   const [proposal, setProposal] = useState<any>(null)
   const [proposalInputMatrix, setProposalInputMatrix] = useState<any>(null) // lưu riêng để Venue Explorer dùng
+  const [proposalMeta, setProposalMeta] = useState<any>(null) // {created_by, co_editor_id} — dùng để tính quyền chỉnh sửa
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [votesData, setVotesData] = useState<any>({ votes: [], total_responses: 0 })
@@ -39,6 +40,24 @@ function DraftPlanContent() {
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [selectedActivity, setSelectedActivity] = useState<any>(null)
+
+  // Co-editor (chỉ creator được quản lý)
+  const [coEditorEmail, setCoEditorEmail] = useState("")
+  const [savingCoEditor, setSavingCoEditor] = useState(false)
+
+  // Đề xuất từ nhóm (qua link vote)
+  const [suggestions, setSuggestions] = useState<any[]>([])
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false)
+
+  // Bình luận theo từng mục
+  const [commentItemRef, setCommentItemRef] = useState("general")
+  const [comments, setComments] = useState<any[]>([])
+  const [newComment, setNewComment] = useState("")
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [postingComment, setPostingComment] = useState(false)
+
+  const canEdit = !!proposalMeta && !!user && (user.id === proposalMeta.created_by || user.id === proposalMeta.co_editor_id)
+  const isCreator = !!proposalMeta && !!user && user.id === proposalMeta.created_by
 
   // Venue Explorer State
   const [explorerQuery, setExplorerQuery] = useState("")
@@ -60,7 +79,6 @@ function DraftPlanContent() {
       toast({
         title: "Cập nhật từ đồng nghiệp",
         description: `Ô ${cellId} vừa được chỉnh sửa.`,
-        duration: 2500,
       })
     },
   })
@@ -136,6 +154,8 @@ function DraftPlanContent() {
           setProposal(data.content)
           // Lưu input_matrix riêng để Venue Explorer dùng
           setProposalInputMatrix(data.input_matrix)
+          // Lưu created_by/co_editor_id để tính quyền chỉnh sửa
+          setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
           setLoading(false)
         } else if (data.status === "failed") {
           setError("Tạo kế hoạch thất bại. Vui lòng thử lại.")
@@ -205,6 +225,98 @@ function DraftPlanContent() {
       setAllocating(false)
     }
   }
+
+  const handleSetCoEditor = async () => {
+    if (!proposalId || !coEditorEmail.trim()) return
+    setSavingCoEditor(true)
+    try {
+      const data = await setCoEditor(proposalId, coEditorEmail.trim())
+      setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+      setCoEditorEmail("")
+      toast({ title: "Thành công", description: "Đã thêm đồng biên tập." })
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message || "Không thể thêm đồng biên tập.", variant: "destructive" })
+    } finally {
+      setSavingCoEditor(false)
+    }
+  }
+
+  const handleRemoveCoEditor = async () => {
+    if (!proposalId) return
+    setSavingCoEditor(true)
+    try {
+      const data = await removeCoEditor(proposalId)
+      setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+      toast({ title: "Thành công", description: "Đã gỡ đồng biên tập." })
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message || "Không thể gỡ đồng biên tập.", variant: "destructive" })
+    } finally {
+      setSavingCoEditor(false)
+    }
+  }
+
+  const fetchSuggestions = useCallback(async () => {
+    if (!proposalId) return
+    setSuggestionsLoading(true)
+    try {
+      const data = await getVenueSuggestions(proposalId)
+      setSuggestions(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setSuggestions([])
+    } finally {
+      setSuggestionsLoading(false)
+    }
+  }, [proposalId])
+
+  const applySuggestion = (s: any) => {
+    const newVenues = [
+      ...(proposal.recommended_venues || []),
+      {
+        venue_id: s.venue_id || `suggested-${s.id}`,
+        venue_name: s.venue_name,
+        why_recommended: s.note ? `Đề xuất từ nhóm (${s.suggested_by_name}): ${s.note}` : `Đề xuất từ nhóm bởi ${s.suggested_by_name}`,
+        estimated_cost: 0,
+        highlights: []
+      }
+    ]
+    setProposal({ ...proposal, recommended_venues: newVenues })
+    toast({ title: "Đã áp dụng", description: `Đã thêm "${s.venue_name}" vào danh sách địa điểm. Nhớ bấm Lưu để giữ thay đổi.` })
+  }
+
+  const fetchComments = useCallback(async () => {
+    if (!proposalId) return
+    setCommentsLoading(true)
+    try {
+      const data = await getComments(proposalId, commentItemRef)
+      setComments(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setComments([])
+    } finally {
+      setCommentsLoading(false)
+    }
+  }, [proposalId, commentItemRef])
+
+  const handleAddComment = async () => {
+    if (!proposalId || !newComment.trim()) return
+    setPostingComment(true)
+    try {
+      await addComment(proposalId, commentItemRef, newComment.trim())
+      setNewComment("")
+      await fetchComments()
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message || "Không thể gửi bình luận.", variant: "destructive" })
+    } finally {
+      setPostingComment(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchSuggestions()
+  }, [fetchSuggestions])
+
+  useEffect(() => {
+    fetchComments()
+  }, [fetchComments])
 
   const recalculateBudget = (schedule: any) => {
     let newCatering = 0
@@ -431,21 +543,53 @@ function DraftPlanContent() {
               currentUserId={user?.id ?? ""}
             />
             <div className="flex gap-2">
-              {isEditing ? (
-                <>
-                  <Button variant="outline" onClick={() => setIsEditing(false)}>Hủy</Button>
-                  <Button onClick={handleSave} disabled={saving}>
-                    {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
-                  </Button>
-                </>
-              ) : (
-                <Button variant="outline" onClick={() => setIsEditing(true)}>Chỉnh sửa</Button>
+              {canEdit && (
+                isEditing ? (
+                  <>
+                    <Button variant="outline" onClick={() => setIsEditing(false)}>Hủy</Button>
+                    <Button onClick={handleSave} disabled={saving}>
+                      {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="outline" onClick={() => setIsEditing(true)}>Chỉnh sửa</Button>
+                )
               )}
-              <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" /> Lấy Link Vote</Button>
+              {canEdit && (
+                <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" /> Lấy Link Vote</Button>
+              )}
               <Button onClick={() => handleExport("pdf")} variant="outline"><Download className="w-4 h-4 mr-2" /> Xuất PDF</Button>
             </div>
           </div>
         </div>
+
+        {isCreator && (
+          <div className="mb-6 p-4 bg-white dark:bg-slate-950 border rounded-xl shadow-sm flex flex-wrap items-center gap-3">
+            <UserPlus className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium">Đồng biên tập:</span>
+            {proposalMeta?.co_editor_id ? (
+              <span className="flex items-center gap-2 text-sm bg-blue-50 text-primary px-3 py-1 rounded-full">
+                Đã chỉ định
+                <button onClick={handleRemoveCoEditor} disabled={savingCoEditor} className="hover:text-red-500">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : (
+              <>
+                <Input
+                  className="h-8 w-64"
+                  placeholder="Email người đồng biên tập"
+                  value={coEditorEmail}
+                  onChange={(e) => setCoEditorEmail(e.target.value)}
+                />
+                <Button size="sm" onClick={handleSetCoEditor} disabled={savingCoEditor || !coEditorEmail.trim()}>
+                  {savingCoEditor ? <Loader2 className="w-4 h-4 animate-spin" /> : "Thêm"}
+                </Button>
+              </>
+            )}
+            <span className="text-xs text-gray-400">Chỉ người tạo và đồng biên tập được sửa kế hoạch này.</span>
+          </div>
+        )}
 
         <div className="bg-white dark:bg-slate-950 border rounded-xl shadow-sm">
           <Tabs defaultValue="venues" className="w-full" onValueChange={handleTabChange}>
@@ -455,6 +599,13 @@ function DraftPlanContent() {
                 <TabsTrigger value="timeline" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Lịch trình</TabsTrigger>
                 <TabsTrigger value="budget" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Ngân sách</TabsTrigger>
                 <TabsTrigger value="checklist" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Checklist</TabsTrigger>
+                <TabsTrigger value="suggestions" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
+                  <ThumbsUp className="w-4 h-4 mr-2" /> Đề xuất từ nhóm
+                  {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-primary text-white rounded-full px-1.5">{suggestions.length}</span>}
+                </TabsTrigger>
+                <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
+                  <MessageSquare className="w-4 h-4 mr-2" /> Bình luận
+                </TabsTrigger>
                 <TabsTrigger value="votes" className="data-[state=active]:bg-white data-[state=active]:shadow-sm bg-blue-100 text-primary font-semibold ml-4">
                   <Users className="w-4 h-4 mr-2" /> Bình chọn & RSVP
                 </TabsTrigger>
@@ -780,6 +931,86 @@ function DraftPlanContent() {
                 </div>
               </TabsContent>
 
+              {/* VENUE SUGGESTIONS FROM GROUP */}
+              <TabsContent value="suggestions" className="mt-0 outline-none">
+                <p className="text-sm text-gray-500 mb-4">Các địa điểm được thành viên đề xuất qua link vote, xếp theo số lượt bình chọn.</p>
+                {suggestionsLoading ? (
+                  <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                ) : suggestions.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500 border rounded-lg bg-slate-50">Chưa có đề xuất nào từ nhóm.</div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {suggestions.map((s: any) => (
+                      <div key={s.id} className="border rounded-xl p-4 bg-white shadow-sm">
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <h4 className="font-bold">{s.venue_name}</h4>
+                            <p className="text-xs text-gray-500">Đề xuất bởi {s.suggested_by_name}</p>
+                          </div>
+                          <span className="flex items-center gap-1 text-sm font-semibold text-primary bg-blue-50 px-2 py-1 rounded-full">
+                            <ThumbsUp className="w-3 h-3" /> {s.vote_count}
+                          </span>
+                        </div>
+                        {s.note && <p className="text-sm text-gray-600 mt-2">{s.note}</p>}
+                        {canEdit && (
+                          <Button size="sm" variant="outline" className="mt-3" onClick={() => applySuggestion(s)}>
+                            Áp dụng vào kế hoạch
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* COMMENTS PER ITEM */}
+              <TabsContent value="comments" className="mt-0 outline-none">
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-sm font-medium">Mục:</span>
+                  <select
+                    className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={commentItemRef}
+                    onChange={(e) => setCommentItemRef(e.target.value)}
+                  >
+                    <option value="general">Chung</option>
+                    <option value="venues">Địa điểm</option>
+                    <option value="timeline">Lịch trình</option>
+                    <option value="budget">Ngân sách</option>
+                    <option value="checklist">Checklist</option>
+                  </select>
+                </div>
+
+                <div className="space-y-3 mb-4 max-h-96 overflow-y-auto">
+                  {commentsLoading ? (
+                    <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
+                  ) : comments.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500 border rounded-lg bg-slate-50">Chưa có bình luận trong mục này.</div>
+                  ) : (
+                    comments.map((c: any) => (
+                      <div key={c.id} className="border rounded-lg p-3 bg-white shadow-sm">
+                        <div className="flex justify-between text-xs text-gray-500 mb-1">
+                          <span className="font-semibold text-gray-700">{c.author_name}</span>
+                          <span>{new Date(c.created_at).toLocaleString("vi-VN")}</span>
+                        </div>
+                        <p className="text-sm">{c.content}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Viết bình luận..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleAddComment() }}
+                  />
+                  <Button onClick={handleAddComment} disabled={postingComment || !newComment.trim()}>
+                    {postingComment ? <Loader2 className="w-4 h-4 animate-spin" /> : "Gửi"}
+                  </Button>
+                </div>
+              </TabsContent>
+
               {/* VOTES & RSVP */}
               <TabsContent value="votes" className="mt-0 outline-none">
                 <div className="mb-6 space-y-4">
@@ -808,10 +1039,12 @@ function DraftPlanContent() {
                       <h3 className="font-bold text-lg">Tổng số người phản hồi</h3>
                       <p className="text-3xl font-bold text-primary">{votesData.total_responses}</p>
                     </div>
-                    <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
-                      {allocating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                      Xếp Phòng & Xe
-                    </Button>
+                    {canEdit && (
+                      <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
+                        {allocating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                        Xếp Phòng & Xe
+                      </Button>
+                    )}
                   </div>
                 </div>
 

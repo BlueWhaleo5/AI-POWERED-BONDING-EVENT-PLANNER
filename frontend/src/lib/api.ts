@@ -249,3 +249,94 @@ export async function allocateProposal(id: string) {
   });
   return res.json();
 }
+
+// ─── Co-editor (group permissions) ─────────────────────────────────────────
+
+export async function setCoEditor(id: string, email: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/co-editor`, {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+  return res.json();
+}
+
+export async function removeCoEditor(id: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/co-editor`, {
+    method: "DELETE",
+  });
+  return res.json();
+}
+
+// ─── Venue suggestions (member-proposed, via app for organizer view) ──────
+
+export async function getVenueSuggestions(id: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/suggestions`);
+  return res.json();
+}
+
+// ─── Comments ───────────────────────────────────────────────────────────────
+
+export async function getComments(id: string, itemRef?: string) {
+  const qs = itemRef ? `?item_ref=${encodeURIComponent(itemRef)}` : "";
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/comments${qs}`);
+  return res.json();
+}
+
+export async function addComment(id: string, itemRef: string, content: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ item_ref: itemRef, content }),
+  });
+  return res.json();
+}
+
+// ─── Public (share-link) endpoints — no auth, used by /vote/[token] ───────
+
+export async function suggestVenue(
+  token: string,
+  payload: { suggested_by_name: string; venue_name: string; venue_id?: string | null; note?: string }
+) {
+  const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/suggest-venue`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Không thể gửi đề xuất địa điểm");
+  return res.json();
+}
+
+export async function getPublicSuggestions(token: string) {
+  const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/suggestions`);
+  if (!res.ok) throw new Error("Không thể tải danh sách đề xuất");
+  return res.json();
+}
+
+export async function toggleSuggestionVote(token: string, suggestionId: string, voterName: string) {
+  const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/suggestions/${suggestionId}/vote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ voter_name: voterName }),
+  });
+  if (!res.ok) throw new Error("Không thể bình chọn");
+  return res.json();
+}
+
+export async function addPublicComment(
+  token: string,
+  payload: { item_ref: string; content: string; guest_name: string }
+) {
+  const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Không thể gửi bình luận");
+  return res.json();
+}
+
+export async function getPublicComments(token: string, itemRef?: string) {
+  const qs = itemRef ? `?item_ref=${encodeURIComponent(itemRef)}` : "";
+  const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/comments${qs}`);
+  if (!res.ok) throw new Error("Không thể tải bình luận");
+  return res.json();
+}

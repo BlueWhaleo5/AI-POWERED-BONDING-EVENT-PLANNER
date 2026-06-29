@@ -16,13 +16,14 @@ import { useToast } from "@/hooks/use-toast"
 const CATEGORY_MAP: Record<string, {
   label: string; query: string; icon: any;
   gradient: string; cardBg: string; textColor: string;
+  venueTypes: string[];
 }> = {
-  resort:        { label: "Nghỉ dưỡng",         query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-500",   cardBg: "from-blue-50 to-indigo-100",   textColor: "text-blue-600" },
-  restaurant:    { label: "Ăn uống",             query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",  cardBg: "from-orange-50 to-amber-100",  textColor: "text-orange-600" },
-  activity:      { label: "Vui chơi",            query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",  cardBg: "from-emerald-50 to-teal-100",  textColor: "text-emerald-600" },
-  entertainment: { label: "Giải trí",            query: "giải trí karaoke spa massage",       icon: Music,     gradient: "from-violet-500 to-purple-500", cardBg: "from-violet-50 to-purple-100", textColor: "text-violet-600" },
-  service:       { label: "Dịch vụ",             query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-gray-600",    cardBg: "from-slate-50 to-gray-100",    textColor: "text-slate-600" },
-  favorites:     { label: "Yêu thích của tôi",   query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-500",     cardBg: "from-rose-50 to-pink-100",     textColor: "text-rose-600" },
+  resort:        { label: "Nghỉ dưỡng",         query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-500",   cardBg: "from-blue-50 to-indigo-100",   textColor: "text-blue-600", venueTypes: ["resort", "hotel", "homestay"] },
+  restaurant:    { label: "Ăn uống",             query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",  cardBg: "from-orange-50 to-amber-100",  textColor: "text-orange-600", venueTypes: ["restaurant", "cafe", "street_food", "bar"] },
+  activity:      { label: "Vui chơi",            query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",  cardBg: "from-emerald-50 to-teal-100",  textColor: "text-emerald-600", venueTypes: ["outdoor", "travel", "entertainment"] },
+  entertainment: { label: "Giải trí",            query: "giải trí karaoke spa massage",       icon: Music,     gradient: "from-violet-500 to-purple-500", cardBg: "from-violet-50 to-purple-100", textColor: "text-violet-600", venueTypes: ["karaoke", "spa", "entertainment"] },
+  service:       { label: "Dịch vụ",             query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-gray-600",    cardBg: "from-slate-50 to-gray-100",    textColor: "text-slate-600", venueTypes: ["service"] },
+  favorites:     { label: "Yêu thích của tôi",   query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-500",     cardBg: "from-rose-50 to-pink-100",     textColor: "text-rose-600", venueTypes: [] },
 }
 
 const CITIES = ["Hồ Chí Minh", "Hà Nội", "Đà Nẵng", "Nha Trang", "Phan Thiết", "Đà Lạt", "Phú Quốc"]
@@ -61,7 +62,7 @@ function ExploreContent() {
 
   useEffect(() => {
     setSearchQuery(cat.query)
-    doSearch(cat.query, city)
+    doSearch(cat.query, city, cat.venueTypes)
     if (user) {
       getMyFavorites().then((fav: any[]) => {
         setFavorites(new Set(fav.map((v: any) => String(v.id))))
@@ -69,7 +70,7 @@ function ExploreContent() {
     }
   }, [typeParam, user])
 
-  const doSearch = async (q: string, c: string) => {
+  const doSearch = async (q: string, c: string, vTypes?: string[]) => {
     if (typeParam === "favorites") {
       setLoading(true)
       try {
@@ -82,7 +83,7 @@ function ExploreContent() {
     }
     setLoading(true)
     try {
-      const res = await searchVenues(q || "địa điểm du lịch", c)
+      const res = await searchVenues(q || "địa điểm du lịch", c, vTypes)
       setVenues(res.map((r: any) => r.venue || r))
     } catch { setVenues([]) }
     finally { setLoading(false) }
@@ -153,7 +154,7 @@ function ExploreContent() {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Tìm địa điểm..."
-                onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city)}
+                onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city, cat.venueTypes)}
               />
             </div>
             <div className="w-px bg-gray-200 self-stretch my-1" />
@@ -161,13 +162,13 @@ function ExploreContent() {
               <MapPin className="absolute left-3 h-4 w-4 text-gray-400 pointer-events-none" />
               <select
                 value={city}
-                onChange={e => { setCity(e.target.value); doSearch(searchQuery, e.target.value) }}
+                onChange={e => { setCity(e.target.value); doSearch(searchQuery, e.target.value, cat.venueTypes) }}
                 className="appearance-none pl-9 pr-8 py-2 text-sm font-medium bg-transparent border-0 outline-none cursor-pointer text-gray-700"
               >
                 {CITIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
-            <Button onClick={() => doSearch(searchQuery, city)} className="gap-1.5 rounded-xl px-5">
+            <Button onClick={() => doSearch(searchQuery, city, cat.venueTypes)} className="gap-1.5 rounded-xl px-5">
               <Search className="h-4 w-4" /> Tìm
             </Button>
           </div>

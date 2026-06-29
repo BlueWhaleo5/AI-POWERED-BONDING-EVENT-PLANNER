@@ -142,7 +142,7 @@ export default function NewPlanPage() {
                 <Crown className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-amber-800">Đã đạt giới hạn tài khoản Free!</p>
-                  <p className="text-sm text-amber-700 mt-0.5">Bạn đã dùng hết 5 kế hoạch miễn phí. Nâng cấp lên gói Pro để tiếp tục</p>
+                  <p className="text-sm text-amber-700 mt-0.5">Bạn đã dùng hết 2 kế hoạch miễn phí trong tháng này, hoặc đã lưu trữ đủ 5 kế hoạch. Nâng cấp lên gói Pro để tiếp tục.</p>
                   <Button asChild size="sm" className="mt-2 bg-amber-500 hover:bg-amber-600 gap-1">
                     <Link href="/profile?tab=subscription">
                       <Crown className="h-3.5 w-3.5" /> Nâng cấp Pro ngay

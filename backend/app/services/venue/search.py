@@ -184,6 +184,19 @@ async def search_venues(
         shard_key_selector=city,
     )
 
+    # If Qdrant is empty or returns no results (e.g. data not synced yet), fallback to DB
+    if not results:
+        logger.warning(f"Qdrant returned 0 results for '{query_text}'. Falling back to DB.")
+        db_stmt = select(Venue).where(Venue.city == city).limit(request.limit)
+        fallback_res = await db.execute(db_stmt)
+        fallback_venues = fallback_res.scalars().all()
+        return [
+            VenueSearchResult(
+                venue=VenueResponse.model_validate(v),
+                relevance_score=1.0,
+            ) for v in fallback_venues
+        ]
+
     # Filter by capacity
     if request.capacity:
         results = [

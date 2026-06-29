@@ -23,7 +23,7 @@ class DynamicSettingsSchema(BaseModel):
 
     # LLM models
     gemini_model: str = Field(default="gemini-2.0-flash", description="Gemini model name")
-    groq_model: str = Field(default="llama-3.1-8b-instant", description="Groq fallback model name")
+    groq_model: str = Field(default="llama-3.3-70b-versatile", description="Groq fallback model name")
 
     # LLM behavior
     llm_temperature: float = Field(default=0.7, ge=0.0, le=2.0, description="Creativity level (0=deterministic, 2=very creative)")
