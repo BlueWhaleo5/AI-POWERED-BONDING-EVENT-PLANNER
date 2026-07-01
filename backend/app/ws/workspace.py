@@ -236,6 +236,29 @@ async def on_cursor_move(sid, data):
     )
 
 
+@sio.on("join_vote_session")
+async def on_join_vote_session(sid, data):
+    """
+    data: { token }
+    Client joins a public vote session room.
+    """
+    token = data.get("token")
+    if token:
+        await sio.enter_room(sid, token)
+        logger.info(f"Client {sid} joined vote session {token}")
+
+
+@sio.on("leave_vote_session")
+async def on_leave_vote_session(sid, data):
+    """
+    data: { token }
+    """
+    token = data.get("token")
+    if token:
+        await sio.leave_room(sid, token)
+        logger.info(f"Client {sid} left vote session {token}")
+
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _get_users_list(workspace_id: str) -> list[dict]:

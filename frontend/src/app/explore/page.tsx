@@ -59,6 +59,7 @@ function ExploreContent() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState(cat.query)
   const [city, setCity] = useState("Hồ Chí Minh")
+  const [debugError, setDebugError] = useState<string | null>(null)
 
   useEffect(() => {
     setSearchQuery(cat.query)
@@ -77,15 +78,21 @@ function ExploreContent() {
         const fav = await getMyFavorites()
         setVenues(fav)
         setFavorites(new Set(fav.map((v: any) => String(v.id))))
-      } catch { setVenues([]) }
+      } catch (e: any) { setVenues([]); setDebugError(String(e)) }
       finally { setLoading(false) }
       return
     }
     setLoading(true)
+    setDebugError(null)
     try {
       const res = await searchVenues(q || "địa điểm du lịch", c, vTypes)
+      console.log("[Explore] searchVenues response:", res)
       setVenues(res.map((r: any) => r.venue || r))
-    } catch { setVenues([]) }
+    } catch (e: any) {
+      console.error("[Explore] searchVenues error:", e)
+      setDebugError(String(e))
+      setVenues([])
+    }
     finally { setLoading(false) }
   }
 
@@ -186,6 +193,11 @@ function ExploreContent() {
             </div>
             <p className="font-semibold text-lg text-gray-700 mb-1">Không tìm thấy địa điểm nào</p>
             <p className="text-sm text-gray-400">Thử tìm kiếm với từ khoá khác hoặc chọn thành phố khác</p>
+            {debugError && (
+              <p className="mt-4 text-xs text-red-500 bg-red-50 border border-red-200 rounded-lg px-4 py-2 max-w-md break-all">
+                Debug: {debugError}
+              </p>
+            )}
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

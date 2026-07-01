@@ -345,7 +345,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     raise RuntimeError("Both Gemini and Groq failed to generate proposal.")
 
-async def generate_smart_allocation(attendees: list[str]) -> dict:
+async def generate_smart_allocation(attendees: list[str], bus_capacity: int = 45) -> dict:
     """
     Use Gemini to intelligently group attendees into hotel rooms and buses.
     """
@@ -381,13 +381,13 @@ async def generate_smart_allocation(attendees: list[str]) -> dict:
             room_idx += 1
 
         buses = []
-        # Xếp xe (16 chỗ/xe)
-        for i in range(0, len(attendees), 16):
+        # Xếp xe theo bus_capacity
+        for i in range(0, len(attendees), bus_capacity):
             buses.append({
                 "bus_name": f"Xe {len(buses) + 1}",
-                "type": "Xe 16 chỗ",
-                "occupants": attendees[i:i+16],
-                "capacity": 16
+                "type": f"Xe {bus_capacity} chỗ",
+                "occupants": attendees[i:i+bus_capacity],
+                "capacity": bus_capacity
             })
 
         return {
@@ -405,7 +405,7 @@ Danh sách người tham gia:
 
 Nhiệm vụ:
 1. Xếp họ vào các phòng khách sạn (Phòng 2 người hoặc 4 người). TUYỆT ĐỐI không xếp nam và nữ chung phòng dựa vào Giới tính được cung cấp kèm theo tên.
-2. Xếp họ lên các chuyến xe bus (Xe 16 chỗ hoặc 45 chỗ tùy số lượng).
+2. Xếp họ lên các chuyến xe bus. Mỗi xe có SỨC CHỨA TỐI ĐA LÀ {bus_capacity} CHỖ. Hãy phân bổ hợp lý nhất.
 
 Trả về cấu trúc JSON chính xác như sau:
 {{

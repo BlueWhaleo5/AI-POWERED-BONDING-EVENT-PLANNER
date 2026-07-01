@@ -263,6 +263,7 @@ class VoteSession(Base):
     proposal: Mapped["Proposal"] = relationship("Proposal", back_populates="vote_sessions")
     responses: Mapped[list["VoteResponse"]] = relationship("VoteResponse", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
     suggestions: Mapped[list["VenueSuggestion"]] = relationship("VenueSuggestion", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
+    notifications: Mapped[list["VoteSessionNotification"]] = relationship("VoteSessionNotification", back_populates="session", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class VoteResponse(Base):
@@ -323,6 +324,26 @@ class VenueSuggestionVote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     suggestion: Mapped["VenueSuggestion"] = relationship("VenueSuggestion", back_populates="votes")
+
+
+class VoteSessionNotification(Base):
+    __tablename__ = "vote_session_notifications"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vote_sessions.id", ondelete="CASCADE"))
+    
+    # "new_comment" | "new_suggestion" | "new_vote"
+    notification_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    
+    # Text to display, e.g. "Nguyen A vừa đề xuất một địa điểm mới"
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    
+    # Optional metadata (e.g. {"comment_id": "...", "author_name": "Nguyen A"})
+    meta_data: Mapped[dict] = mapped_column(JSONB, default=dict)
+    
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    session: Mapped["VoteSession"] = relationship("VoteSession", back_populates="notifications")
 
 
 # ─────────────────────────────────────── User Favorites ────

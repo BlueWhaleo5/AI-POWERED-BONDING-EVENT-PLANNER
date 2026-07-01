@@ -16,6 +16,7 @@ env/
 Thumbs.db
 
 # Python build/cache
+__pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
@@ -23,6 +24,20 @@ Thumbs.db
 htmlcov/
 .mypy_cache/
 .ruff_cache/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Next.js
+.next/
+out/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
 # Project specific
 .claude/

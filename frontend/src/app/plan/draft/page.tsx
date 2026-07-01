@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X } from "lucide-react"
-import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment } from "@/lib/api"
+import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
@@ -178,7 +178,7 @@ function DraftPlanContent() {
         setVotesData(vData)
       } catch (e) { }
       if (isPolling) {
-        setTimeout(pollVotes, 5000)
+        setTimeout(pollVotes, 30000)  // Poll every 30s instead of 5s
       }
     }
     pollVotes()
@@ -213,11 +213,13 @@ function DraftPlanContent() {
     }
   }
 
+  const [busCapacity, setBusCapacity] = useState<number>(45)
+
   const handleAllocation = async () => {
     if (!proposalId) return
     setAllocating(true)
     try {
-      const res = await allocateProposal(proposalId)
+      const res = await allocateProposal(proposalId, busCapacity)
       setAllocationResult(res)
     } catch (err: any) {
       alert(err.message)
@@ -238,6 +240,23 @@ function DraftPlanContent() {
       toast({ title: "Lỗi", description: err.message || "Không thể thêm đồng biên tập.", variant: "destructive" })
     } finally {
       setSavingCoEditor(false)
+    }
+  }
+
+  const [uploadingChart, setUploadingChart] = useState(false)
+
+  const handleUploadChart = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!proposalId || !e.target.files || e.target.files.length === 0) return
+    const file = e.target.files[0]
+    setUploadingChart(true)
+    try {
+      const data = await uploadTshirtChart(proposalId, file)
+      setProposal({ ...proposal!, tshirt_chart: data.tshirt_chart })
+      toast({ title: "Thành công", description: "Đã tải lên bảng size áo." })
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message || "Không thể tải ảnh lên.", variant: "destructive" })
+    } finally {
+      setUploadingChart(false)
     }
   }
 
@@ -556,7 +575,7 @@ function DraftPlanContent() {
                 )
               )}
               {canEdit && (
-                <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" /> Lấy Link Vote</Button>
+                <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" />Chia sẻ</Button>
               )}
               <Button onClick={() => handleExport("pdf")} variant="outline"><Download className="w-4 h-4 mr-2" /> Xuất PDF</Button>
             </div>
@@ -600,14 +619,14 @@ function DraftPlanContent() {
                 <TabsTrigger value="budget" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Ngân sách</TabsTrigger>
                 <TabsTrigger value="checklist" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Checklist</TabsTrigger>
                 <TabsTrigger value="suggestions" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                  <ThumbsUp className="w-4 h-4 mr-2" /> Đề xuất từ nhóm
+                  Đề xuất từ nhóm
                   {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-primary text-white rounded-full px-1.5">{suggestions.length}</span>}
                 </TabsTrigger>
                 <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                  <MessageSquare className="w-4 h-4 mr-2" /> Bình luận
+                  Bình luận
                 </TabsTrigger>
                 <TabsTrigger value="votes" className="data-[state=active]:bg-white data-[state=active]:shadow-sm bg-blue-100 text-primary font-semibold ml-4">
-                  <Users className="w-4 h-4 mr-2" /> Bình chọn & RSVP
+                  Bình chọn
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -1014,23 +1033,39 @@ function DraftPlanContent() {
               {/* VOTES & RSVP */}
               <TabsContent value="votes" className="mt-0 outline-none">
                 <div className="mb-6 space-y-4">
-                  {isEditing && (
-                    <div className="p-4 bg-white border rounded-lg mb-4 shadow-sm">
-                      <h3 className="font-bold text-sm mb-2 text-primary">Thiết lập Bảng Size Áo (Dành cho HR)</h3>
-                      <p className="text-xs text-gray-500 mb-2">Nhập đường dẫn URL tới hình ảnh bảng size áo của công ty bạn để nhân viên tham khảo khi bình chọn.</p>
-                      <Input
-                        placeholder="Ví dụ: https://example.com/size-chart.jpg"
-                        value={proposal.tshirt_chart || ""}
-                        onChange={(e) => setProposal({ ...proposal, tshirt_chart: e.target.value })}
-                      />
-                    </div>
-                  )}
-                  {shareUrl && (
-                    <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-800 font-medium mb-2">Link Bình Chọn Dành Cho Nhân Viên:</p>
-                      <div className="flex gap-2">
-                        <Input value={shareUrl} readOnly className="bg-white" />
-                        <Button onClick={() => navigator.clipboard.writeText(shareUrl)}>Copy</Button>
+                  {canEdit && (
+                    <div className="grid md:grid-cols-2 gap-4 mb-6">
+                      <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-bold text-sm mb-2 text-green-800">Chia sẻ Link Bình Chọn</h3>
+                          <p className="text-xs text-green-700 mb-4">Nhấn nút 'Chia sẻ' ở thanh công cụ phía trên để tạo link bình chọn, sau đó copy gửi cho nhân viên.</p>
+                        </div>
+                        {shareUrl && (
+                          <div className="flex gap-2">
+                            <Input value={shareUrl} readOnly className="bg-white" />
+                            <Button onClick={() => navigator.clipboard.writeText(shareUrl)}>Copy</Button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-bold text-sm mb-2 text-blue-800">Hình ảnh Bảng Size Áo</h3>
+                          <p className="text-xs text-blue-700 mb-4">Tải lên bảng size để nhân viên tham khảo. Ảnh sẽ hiển thị trong form bình chọn của nhân viên.</p>
+                          {proposal?.tshirt_chart && (
+                            <img src={proposal.tshirt_chart} alt="Bảng size áo" className="mb-4 max-h-32 rounded border object-contain bg-white" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Input 
+                            type="file" 
+                            accept="image/*" 
+                            className="bg-white cursor-pointer" 
+                            onChange={handleUploadChart} 
+                            disabled={uploadingChart}
+                          />
+                          {uploadingChart && <Loader2 className="w-4 h-4 animate-spin text-blue-600" />}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1040,10 +1075,21 @@ function DraftPlanContent() {
                       <p className="text-3xl font-bold text-primary">{votesData.total_responses}</p>
                     </div>
                     {canEdit && (
-                      <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
-                        {allocating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                        Xếp Phòng & Xe
-                      </Button>
+                      <div className="flex flex-col items-end gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-gray-600">Sức chứa xe bus:</span>
+                          <Input 
+                            type="number" 
+                            min="1" 
+                            value={busCapacity} 
+                            onChange={(e) => setBusCapacity(parseInt(e.target.value) || 45)} 
+                            className="w-20"
+                          />
+                        </div>
+                        <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
+                          Xếp Phòng & Xe
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1051,7 +1097,7 @@ function DraftPlanContent() {
                 {allocationResult && (
                   <div className="mb-8 space-y-6">
                     <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                      <h3 className="font-bold text-lg text-primary flex items-center mb-2"><Sparkles className="w-5 h-5 mr-2" /> Kết Quả Xếp Chỗ</h3>
+                      <h3 className="font-bold text-lg text-primary flex items-center mb-2"> Kết Quả Xếp Chỗ</h3>
                       <p className="text-sm text-gray-700">{allocationResult.summary}</p>
                     </div>
 

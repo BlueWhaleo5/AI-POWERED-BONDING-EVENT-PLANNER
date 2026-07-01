@@ -108,7 +108,7 @@ class VenueSearchRequest(BaseModel):
     max_price_per_person: Optional[float] = None
     venue_types: list[str] = []
     amenities: list[str] = []
-    limit: int = Field(default=5, le=20)
+    limit: int = Field(default=20, le=100)
 
 
 class VenueSearchResult(BaseModel):
@@ -229,6 +229,14 @@ class VenueSuggestionItem(BaseModel):
     suggested_by_name: str
     vote_count: int
     voter_names: list[str] = []
+    created_at: datetime
+
+
+class VoteSessionNotificationResponse(BaseModel):
+    id: uuid.UUID
+    notification_type: str
+    message: str
+    meta_data: dict
     created_at: datetime
 
 

@@ -89,7 +89,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => router.push("/explore")}
                 >
                   <Heart className="h-4 w-4 text-red-500" />
-                  Yêu thích của tôi
+                  Yêu thích
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -199,7 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <footer className="border-t bg-white dark:bg-slate-900 py-6 mt-auto">
         <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
           <div className="flex items-center gap-2">
-            <div className="relative h-15 w-15 flex-shrink-0">
+            <div className="relative h-10 w-10 flex-shrink-0">
               <Image src="/logoBonding.webp" alt="Bonding" fill className="object-contain" />
             </div>
             <span>© 2026 Bonding. Mọi quyền được bảo lưu.</span>

@@ -18,15 +18,26 @@ export const API_BASE_URL = "/api/backend/v1";
  * Redirect về /login nếu session hết hạn (401).
  */
 async function apiFetch(url: string, options: RequestInit = {}) {
-  const res = await fetch(url, {
+  const reqHeaders: Record<string, string> = {};
+  
+  if (options.body && typeof options.body === "string") {
+    reqHeaders["Content-Type"] = "application/json";
+  }
+
+  // Override with any user-provided headers
+  if (options.headers) {
+    Object.assign(reqHeaders, options.headers);
+  }
+
+  const fetchOptions: RequestInit = {
     ...options,
-    // credentials: "include" để browser gửi HTTP-only cookie đến same-origin Route Handler
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
+  };
+  if (Object.keys(reqHeaders).length > 0) {
+    fetchOptions.headers = reqHeaders;
+  }
+
+  const res = await fetch(url, fetchOptions);
 
   if (res.status === 401) {
     if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
@@ -179,24 +190,22 @@ export async function getVenue(id: string) {
 export async function searchVenues(
   query: string,
   city: string,
-  venueTypes?: string[]
+  venueTypes?: string[],
+  limit: number = 50
 ) {
   // Không gửi query rỗng — Qdrant embedding sẽ lỗi
   const safeQuery = query.trim() || `địa điểm tại ${city}`;
 
-  // Dùng raw fetch thay vì apiFetch — Venue Explorer không nên redirect /login khi lỗi
-  const res = await fetch(`${API_BASE_URL}/venues/search`, {
+  // Dùng apiFetch → Next.js route handler (/api/backend/v1/...) tự inject HTTP-only cookie
+  const res = await apiFetch(`${API_BASE_URL}/venues/search`, {
     method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: safeQuery,
       city,
       venue_types: venueTypes || [],
-      limit: 20,
+      limit: limit,
     }),
   });
-  if (!res.ok) return []; // Venue Explorer: soft fail — trả về mảng rỗng thay vì throw
   return res.json();
 }
 
@@ -243,9 +252,21 @@ export async function getVotes(id: string) {
   return res.json();
 }
 
-export async function allocateProposal(id: string) {
+export async function allocateProposal(id: string, busCapacity: number = 45) {
   const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/allocate`, {
     method: "POST",
+    body: JSON.stringify({ bus_capacity: busCapacity }),
+  });
+  return res.json();
+}
+
+export async function uploadTshirtChart(id: string, file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/upload-chart`, {
+    method: "POST",
+    body: formData,
   });
   return res.json();
 }

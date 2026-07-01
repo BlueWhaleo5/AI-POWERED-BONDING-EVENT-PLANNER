@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Loader2, Calendar, MapPin, Check, Sparkles } from "lucide-react"
 import { API_BASE_URL } from "@/lib/api"
+import { VoteNotificationBell } from "@/components/vote/VoteNotificationBell"
+import { useVoteSocket } from "@/hooks/use-vote-socket"
 
 export default function PublicVotePage() {
   const { token } = useParams()
@@ -29,6 +31,7 @@ export default function PublicVotePage() {
   })
 
   const [submitting, setSubmitting] = useState(false)
+  const { realtimeNotifications } = useVoteSocket(token as string, formData.voter_name)
 
   useEffect(() => {
     if (!token) return
@@ -99,7 +102,7 @@ export default function PublicVotePage() {
               errorMsg = errData.detail;
             }
           }
-        } catch(e) {}
+        } catch (e) { }
         throw new Error(errorMsg)
       }
       // Sau khi xác nhận xong, đưa khách đến trang xem kế hoạch (read-only)
@@ -119,12 +122,16 @@ export default function PublicVotePage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="text-center space-y-2 mb-8">
-          <div className="flex justify-center mb-2">
-            <Sparkles className="h-8 w-8 text-primary" />
+        <div className="flex items-start justify-between mb-8">
+          <div className="flex-1 text-center space-y-2">
+            <div className="flex justify-center mb-2">
+            </div>
+            <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Bình chọn Địa điểm & Lịch trình"}</h1>
+            <p className="text-gray-500">Vui lòng đọc kỹ các đề xuất và điền thông tin bên dưới để Bonding tổ chức chuyến đi chu đáo nhất</p>
           </div>
-          <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Bình chọn Địa điểm & Lịch trình"}</h1>
-          <p className="text-gray-500">Vui lòng đọc kỹ các đề xuất và điền thông tin bên dưới để công ty tổ chức chuyến đi chu đáo nhất.</p>
+          <div className="flex-shrink-0 mt-2 ml-4">
+            <VoteNotificationBell token={token as string} realtimeNotifications={realtimeNotifications} />
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -138,10 +145,9 @@ export default function PublicVotePage() {
                 {proposal?.recommended_venues?.map((v: any, idx: number) => (
                   <div
                     key={idx}
-                    onClick={() => setFormData({...formData, venue_id: v.venue_id})}
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                      formData.venue_id === v.venue_id ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
-                    }`}
+                    onClick={() => setFormData({ ...formData, venue_id: v.venue_id })}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${formData.venue_id === v.venue_id ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                      }`}
                   >
                     <h3 className="font-bold text-lg mb-1">{v.venue_name}</h3>
                     <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
@@ -165,10 +171,9 @@ export default function PublicVotePage() {
                 {["15/10/2026 - 16/10/2026", "22/10/2026 - 23/10/2026"].map(date => (
                   <div
                     key={date}
-                    onClick={() => setFormData({...formData, voted_date: date})}
-                    className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${
-                      formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
-                    }`}
+                    onClick={() => setFormData({ ...formData, voted_date: date })}
+                    className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                      }`}
                   >
                     <Calendar className="h-6 w-6 mx-auto mb-2 text-gray-400" />
                     <span className="font-medium">{date}</span>
@@ -181,13 +186,13 @@ export default function PublicVotePage() {
           {/* RSVP FORM */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl">3. Thông tin cá nhân (RSVP)</CardTitle>
-              <CardDescription>Giúp Ban Tổ Chức (HR) chuẩn bị chu đáo hơn cho bạn</CardDescription>
+              <CardTitle className="text-xl">3. Thông tin cá nhân</CardTitle>
+              <CardDescription>Giúp Ban Tổ Chức chuẩn bị chu đáo hơn cho bạn</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>Họ và Tên</Label>
-                <Input required value={formData.voter_name} onChange={e => setFormData({...formData, voter_name: e.target.value})} placeholder="Nguyễn Văn A" />
+                <Input required value={formData.voter_name} onChange={e => setFormData({ ...formData, voter_name: e.target.value })} placeholder="Nguyễn Văn A" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -195,18 +200,18 @@ export default function PublicVotePage() {
                   <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                     value={formData.is_attending ? "yes" : "no"}
-                    onChange={e => setFormData({...formData, is_attending: e.target.value === "yes"})}
+                    onChange={e => setFormData({ ...formData, is_attending: e.target.value === "yes" })}
                   >
                     <option value="yes">Có, tôi sẽ đi</option>
                     <option value="no">Không, tôi bận</option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Giới tính (Để sắp xếp phòng)</Label>
+                  <Label>Giới tính</Label>
                   <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                     value={formData.gender}
-                    onChange={e => setFormData({...formData, gender: e.target.value})}
+                    onChange={e => setFormData({ ...formData, gender: e.target.value })}
                   >
                     <option value="">-- Chọn --</option>
                     <option value="Nam">Nam</option>
@@ -218,8 +223,9 @@ export default function PublicVotePage() {
                   <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                     value={formData.shirt_size}
-                    onChange={e => setFormData({...formData, shirt_size: e.target.value})}
+                    onChange={e => setFormData({ ...formData, shirt_size: e.target.value })}
                   >
+                    <option value="-">-</option>
                     <option value="S">S</option>
                     <option value="M">M</option>
                     <option value="L">L</option>
@@ -227,9 +233,15 @@ export default function PublicVotePage() {
                     <option value="XXL">XXL</option>
                   </select>
                   {proposal?.tshirt_chart && (
-                    <div className="mt-2">
+                    <div className="mt-4 p-4 border rounded-lg bg-slate-50">
+                      <p className="text-sm font-medium mb-3 text-slate-700">Tham khảo Bảng Size Áo:</p>
+                      <img
+                        src={proposal.tshirt_chart}
+                        alt="Bảng size áo"
+                        className="w-full h-auto rounded border bg-white mb-3"
+                      />
                       <a href={proposal.tshirt_chart} target="_blank" rel="noreferrer" className="text-sm text-blue-600 hover:underline inline-flex items-center">
-                        <Sparkles className="w-3 h-3 mr-1" /> Xem Bảng Size Áo
+                        <Sparkles className="w-3 h-3 mr-1" /> Mở ảnh kích thước lớn
                       </a>
                     </div>
                   )}
@@ -237,7 +249,7 @@ export default function PublicVotePage() {
               </div>
               <div className="space-y-2">
                 <Label>Yêu cầu ăn uống (Không bắt buộc)</Label>
-                <Input value={formData.dietary_restrictions} onChange={e => setFormData({...formData, dietary_restrictions: e.target.value})} placeholder="Ví dụ: Ăn chay, dị ứng tôm..." />
+                <Input value={formData.dietary_restrictions} onChange={e => setFormData({ ...formData, dietary_restrictions: e.target.value })} placeholder="Ví dụ: Ăn chay, dị ứng tôm..." />
               </div>
             </CardContent>
             <CardFooter>

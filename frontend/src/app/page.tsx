@@ -120,7 +120,7 @@ export default function LandingPage() {
                 { value: "500+", label: "Kế hoạch đã tạo", icon: Building2 },
                 { value: "< 1 phút", label: "Thời gian tạo kế hoạch", icon: Clock },
                 { value: "200+", label: "Địa điểm trong hệ thống", icon: MapPin },
-                { value: "5 sao", label: "Đánh giá trung bình", icon: Star },
+                { value: "4.8 sao", label: "Đánh giá trung bình", icon: Star },
               ].map(({ value, label, icon: Icon }) => (
                 <div key={label} className="flex flex-col items-center gap-1.5">
                   <Icon className="h-5 w-5 text-primary/60 mb-1" />
@@ -162,7 +162,7 @@ export default function LandingPage() {
                 {
                   num: "2",
                   icon: Sparkles,
-                  title: "AI tạo kế hoạch",
+                  title: "Tạo kế hoạch",
                   desc: "Hệ thống đề xuất địa điểm, timeline và ngân sách chi tiết trong 1 phút.",
                   iconBg: "bg-violet-100 dark:bg-violet-900/30",
                   iconColor: "text-violet-600 dark:text-violet-400",

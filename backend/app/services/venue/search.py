@@ -8,7 +8,7 @@ import logging
 import google.generativeai as genai
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import (
-    Filter, FieldCondition, MatchValue, Range, SearchRequest,
+    Filter, FieldCondition, MatchValue, MatchAny, Range, SearchRequest,
     GeoPoint, ShardKeySelector,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -163,7 +163,7 @@ async def search_venues(
         )
     if request.venue_types:
         must_conditions.append(
-            FieldCondition(key="venue_types", match=MatchValue(any=request.venue_types))
+            FieldCondition(key="venue_types", match=MatchAny(any=request.venue_types))
         )
 
     search_filter = Filter(must=must_conditions)

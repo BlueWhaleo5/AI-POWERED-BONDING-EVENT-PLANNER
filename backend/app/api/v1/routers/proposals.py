@@ -8,13 +8,16 @@ GET  /proposals/public/{token} — public view (no auth)
 import uuid
 import secrets
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.db.session import get_db, AsyncSessionLocal
+from app.services.storage import upload_image
 from app.models.models import (
     Proposal, User, VoteSession, VoteResponse,
     VenueSuggestion, VenueSuggestionVote, Workspace, Comment,
+    VoteSessionNotification,
 )
 from app.schemas.schemas import (
     ProposalCreate, ProposalResponse, ProposalStatusResponse,
@@ -22,9 +25,11 @@ from app.schemas.schemas import (
     VoteSessionCreate, VoteSessionResponse, VoteSubmit,
     CoEditorSet, VenueSuggestionCreate, VenueSuggestionVoteToggle, VenueSuggestionItem,
     CommentCreate, PublicCommentCreate, CommentResponse,
+    VoteSessionNotificationResponse,
 )
 from app.core.security import get_current_user
 from app.services.ai.orchestrator import generate_proposal
+from app.ws.workspace import sio
 from app.services.venue.search import search_venues, VenueSearchRequest
 from app.services.export import export_to_pdf, export_to_xlsx
 from fastapi.responses import StreamingResponse
@@ -217,6 +222,28 @@ async def suggest_venue(
     await db.commit()
     await db.refresh(suggestion)
 
+    # Notification & Realtime Emit
+    notification = VoteSessionNotification(
+        session_id=session.id,
+        notification_type="new_suggestion",
+        message=f"{payload.suggested_by_name} vừa đề xuất địa điểm: {payload.venue_name}",
+        meta_data={"author_name": payload.suggested_by_name, "venue_name": payload.venue_name}
+    )
+    db.add(notification)
+    await db.commit()
+    await db.refresh(notification)
+    
+    await sio.emit("new_suggestion", {
+        "id": str(suggestion.id),
+        "venue_name": suggestion.venue_name,
+        "suggested_by_name": suggestion.suggested_by_name,
+        "notification": {
+            "message": notification.message,
+            "created_at": notification.created_at.isoformat(),
+            "meta_data": notification.meta_data,
+        }
+    }, room=token)
+
     return VenueSuggestionItem(
         id=suggestion.id, venue_id=suggestion.venue_id, venue_name=suggestion.venue_name,
         note=suggestion.note, suggested_by_name=suggestion.suggested_by_name,
@@ -260,7 +287,8 @@ async def toggle_public_suggestion_vote(
     suggestion_res = await db.execute(
         select(VenueSuggestion).where(VenueSuggestion.id == suggestion_id, VenueSuggestion.session_id == session.id)
     )
-    if not suggestion_res.scalar_one_or_none():
+    suggestion_obj = suggestion_res.scalar_one_or_none()
+    if not suggestion_obj:
         raise HTTPException(status_code=404, detail="Suggestion not found")
 
     existing_res = await db.execute(
@@ -273,10 +301,39 @@ async def toggle_public_suggestion_vote(
     if existing_vote:
         await db.delete(existing_vote)
         await db.commit()
+        
+        await sio.emit("suggestion_voted", {
+            "suggestion_id": str(suggestion_id),
+            "voter_name": payload.voter_name,
+            "voted": False
+        }, room=token)
+        
         return {"voted": False}
 
     db.add(VenueSuggestionVote(suggestion_id=suggestion_id, voter_name=payload.voter_name))
+    
+    # Notification & Realtime Emit
+    notification = VoteSessionNotification(
+        session_id=session.id,
+        notification_type="new_vote",
+        message=f"{payload.voter_name} vừa bình chọn cho {suggestion_obj.venue_name}",
+        meta_data={"author_name": payload.voter_name}
+    )
+    db.add(notification)
     await db.commit()
+    await db.refresh(notification)
+
+    await sio.emit("suggestion_voted", {
+        "suggestion_id": str(suggestion_id),
+        "voter_name": payload.voter_name,
+        "voted": True,
+        "notification": {
+            "message": notification.message,
+            "created_at": notification.created_at.isoformat(),
+            "meta_data": notification.meta_data,
+        }
+    }, room=token)
+    
     return {"voted": True}
 
 
@@ -289,7 +346,7 @@ async def list_public_comments(token: str, item_ref: str | None = None, db: Asyn
     query = select(Comment).where(Comment.workspace_id == workspace.id)
     if item_ref:
         query = query.where(Comment.item_ref == item_ref)
-    result = await db.execute(query.order_by(Comment.created_at))
+    result = await db.execute(query.order_by(Comment.created_at.desc()))
     comments = result.scalars().all()
 
     return [
@@ -314,10 +371,56 @@ async def add_public_comment(token: str, payload: PublicCommentCreate, db: Async
     await db.commit()
     await db.refresh(comment)
 
+    # Notification & Realtime Emit
+    notification = VoteSessionNotification(
+        session_id=session.id,
+        notification_type="new_comment",
+        message=f"{payload.guest_name} vừa thêm một bình luận",
+        meta_data={"author_name": payload.guest_name}
+    )
+    db.add(notification)
+    await db.commit()
+    await db.refresh(notification)
+
+    await sio.emit("new_comment", {
+        "id": str(comment.id),
+        "content": comment.content,
+        "author_name": comment.guest_name,
+        "notification": {
+            "message": notification.message,
+            "created_at": notification.created_at.isoformat(),
+            "meta_data": notification.meta_data,
+        }
+    }, room=token)
+
     return CommentResponse(
         id=comment.id, item_ref=comment.item_ref, content=comment.content,
         author_name=comment.guest_name, created_at=comment.created_at,
     )
+
+
+@router.get("/public/{token}/notifications", response_model=list[VoteSessionNotificationResponse])
+async def list_public_notifications(token: str, db: AsyncSession = Depends(get_db)):
+    """List notifications for this vote session."""
+    session = await _get_session_or_404(token, db)
+    
+    result = await db.execute(
+        select(VoteSessionNotification)
+        .where(VoteSessionNotification.session_id == session.id)
+        .order_by(VoteSessionNotification.created_at.desc())
+        .limit(50)
+    )
+    notifications = result.scalars().all()
+    
+    return [
+        VoteSessionNotificationResponse(
+            id=n.id,
+            notification_type=n.notification_type,
+            message=n.message,
+            meta_data=n.meta_data,
+            created_at=n.created_at
+        ) for n in notifications
+    ]
 
 
 # NOTE: /{proposal_id} MUST come AFTER all static-path routes like /public/{token}
@@ -528,7 +631,7 @@ async def list_proposal_comments(
     query = select(Comment).where(Comment.workspace_id == workspace.id)
     if item_ref:
         query = query.where(Comment.item_ref == item_ref)
-    result = await db.execute(query.order_by(Comment.created_at))
+    result = await db.execute(query.order_by(Comment.created_at.desc()))
     comments = result.scalars().all()
 
     author_ids = {c.user_id for c in comments if c.user_id}
@@ -564,16 +667,47 @@ async def add_proposal_comment(
     await db.commit()
     await db.refresh(comment)
 
+    author_name = current_user.full_name or current_user.email
+
+    # Notification & Realtime Emit to all public vote sessions for this proposal
+    sessions_res = await db.execute(select(VoteSession).where(VoteSession.proposal_id == proposal_id))
+    sessions = sessions_res.scalars().all()
+    for session in sessions:
+        notification = VoteSessionNotification(
+            session_id=session.id,
+            notification_type="new_comment",
+            message=f"{author_name} vừa thêm một bình luận",
+            meta_data={"author_name": author_name}
+        )
+        db.add(notification)
+        await db.commit()
+        await db.refresh(notification)
+
+        await sio.emit("new_comment", {
+            "id": str(comment.id),
+            "content": comment.content,
+            "author_name": author_name,
+            "notification": {
+                "message": notification.message,
+                "created_at": notification.created_at.isoformat(),
+                "meta_data": notification.meta_data,
+            }
+        }, room=session.public_token)
+
     return CommentResponse(
         id=comment.id, item_ref=comment.item_ref, content=comment.content,
-        author_name=current_user.full_name or current_user.email, created_at=comment.created_at,
+        author_name=author_name, created_at=comment.created_at,
     )
 
 
 
+class AllocationRequest(BaseModel):
+    bus_capacity: int = 45
+
 @router.post("/{proposal_id}/allocate")
 async def run_smart_allocation(
     proposal_id: uuid.UUID,
+    req: AllocationRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -603,8 +737,37 @@ async def run_smart_allocation(
         raise HTTPException(status_code=400, detail="No attendees confirmed")
 
     from app.services.ai.orchestrator import generate_smart_allocation
-    allocation_result = await generate_smart_allocation(attendees)
+    allocation_result = await generate_smart_allocation(attendees, bus_capacity=req.bus_capacity)
     return allocation_result
+
+@router.post("/{proposal_id}/upload-chart")
+async def upload_tshirt_chart(
+    proposal_id: uuid.UUID,
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Upload a custom T-shirt sizing chart image."""
+    result = await db.execute(
+        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+    )
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
+
+    data = await file.read()
+    url = await upload_image(data, filename=file.filename, content_type=file.content_type)
+    
+    content = proposal.content or {}
+    content["tshirt_chart"] = url
+    proposal.content = content
+    
+    from sqlalchemy.orm.attributes import flag_modified
+    flag_modified(proposal, "content")
+    await db.commit()
+    
+    return {"tshirt_chart": url}
 
 @router.get("/{proposal_id}/export")
 async def export_proposal(

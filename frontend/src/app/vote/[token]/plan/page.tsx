@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Loader2, Sparkles, MapPin, Clock, Banknote, ListChecks, ThumbsUp, MessageSquare, Send } from "lucide-react"
 import { API_BASE_URL, getPublicSuggestions, suggestVenue, toggleSuggestionVote, getPublicComments, addPublicComment } from "@/lib/api"
+import { VoteNotificationBell } from "@/components/vote/VoteNotificationBell"
+import { useVoteSocket } from "@/hooks/use-vote-socket"
 
 export default function PublicPlanViewPage() {
   return (
@@ -26,6 +28,7 @@ function PublicPlanViewContent() {
   const [error, setError] = useState("")
 
   const [guestName, setGuestName] = useState(searchParams.get("name") || "")
+  const { realtimeNotifications } = useVoteSocket(token as string, guestName)
 
   const [suggestions, setSuggestions] = useState<any[]>([])
   const [suggestionsLoading, setSuggestionsLoading] = useState(false)
@@ -83,7 +86,21 @@ function PublicPlanViewContent() {
   }, [token, commentItemRef])
 
   useEffect(() => { fetchSuggestions() }, [fetchSuggestions])
-  useEffect(() => { fetchComments() }, [fetchComments])
+  useEffect(() => {
+    if (commentItemRef) fetchComments()
+  }, [commentItemRef, fetchComments])
+
+  useEffect(() => {
+    if (realtimeNotifications.length > 0) {
+      const latest = realtimeNotifications[0];
+      if (latest.notification_type === "new_suggestion" || latest.notification_type === "new_vote") {
+        fetchSuggestions();
+      }
+      if (latest.notification_type === "new_comment") {
+        fetchComments();
+      }
+    }
+  }, [realtimeNotifications, fetchSuggestions, fetchComments])
 
   const requireName = () => {
     if (!guestName.trim()) {
@@ -148,11 +165,15 @@ function PublicPlanViewContent() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="text-center space-y-2 mb-4">
-          <div className="flex justify-center mb-2"><Sparkles className="h-8 w-8 text-primary" /></div>
-          <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Kế hoạch chuyến đi"}</h1>
-          {proposal?.executive_summary && <p className="text-gray-500 max-w-2xl mx-auto">{proposal.executive_summary}</p>}
-          <p className="text-xs text-gray-400">Bạn đang xem ở chế độ chỉ xem — không thể chỉnh sửa kế hoạch.</p>
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex-1 text-center space-y-2">
+            <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Kế hoạch chuyến đi"}</h1>
+            {proposal?.executive_summary && <p className="text-gray-500 max-w-2xl mx-auto">{proposal.executive_summary}</p>}
+            <p className="text-xs text-gray-400">Bạn đang xem ở chế độ chỉ xem — không thể chỉnh sửa kế hoạch.</p>
+          </div>
+          <div className="flex-shrink-0 mt-1 ml-4">
+            <VoteNotificationBell token={token as string} realtimeNotifications={realtimeNotifications} />
+          </div>
         </div>
 
         <Card className="bg-white dark:bg-slate-950">
