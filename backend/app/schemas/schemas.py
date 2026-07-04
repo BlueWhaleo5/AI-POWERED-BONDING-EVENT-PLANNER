@@ -124,6 +124,7 @@ class InputMatrix(BaseModel):
     event_date: Optional[str] = None  # ISO date string
     duration_days: int = Field(default=1, ge=1, le=7)
     city: str = "Ho Chi Minh City"
+    event_type: str = Field(default="teambuilding", description="Loại sự kiện (teambuilding, conference, gala, etc.)")
     objectives: list[str] = Field(
         description="Mục tiêu sự kiện",
         examples=[["team_bonding", "celebration", "kickoff", "training"]]
@@ -134,6 +135,7 @@ class InputMatrix(BaseModel):
         examples=["Muốn không gian xanh, view đẹp, có bể bơi"]
     )
     excluded_activities: list[str] = []
+    vendors_required: list[str] = Field(default=[], description="Các nhà cung cấp yêu cầu: transport, mc, catering, av_equipment")
 
 
 class ProposalCreate(BaseModel):
@@ -200,6 +202,8 @@ class VoteSubmit(BaseModel):
     dietary_restrictions: Optional[str] = None
     shirt_size: Optional[str] = None
     plus_ones: int = 0
+    flight_required: bool = False
+    accommodation_required: bool = False
 
 
 # ─────────────────────── Co-editor ────

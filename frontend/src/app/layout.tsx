@@ -5,6 +5,7 @@ import { AuthProvider } from "@/lib/auth-context";
 import { QueryProvider } from "@/lib/query-provider";
 import { Toaster } from "@/components/ui/toaster";
 import AppShell from "@/components/app-shell";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -31,8 +32,15 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950">
         <QueryProvider>
           <AuthProvider>
-            <AppShell>{children}</AppShell>
-            <Toaster />
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="light"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <AppShell>{children}</AppShell>
+              <Toaster />
+            </ThemeProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

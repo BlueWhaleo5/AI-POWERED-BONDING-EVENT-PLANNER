@@ -21,17 +21,16 @@ export default function LandingPage() {
           <div className="relative container px-4 md:px-6 mx-auto">
             <div className="flex flex-col items-center gap-8 text-center max-w-4xl mx-auto">
 
-              {/* Heading */}
               <div className="space-y-4">
                 <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl leading-[1.25]">
-                  Kế hoạch chuyến đi
+                  Nền tảng quản lý
                   <br />
-                  <span className="animate-gradient-text bg-gradient-to-r from-green-600 via-emerald-500 to-teal-600 bg-clip-text text-transparent">
-                    hoàn hảo trong 1 phút
+                  <span className="animate-gradient-text bg-gradient-to-r from-slate-700 via-gray-900 to-slate-800 dark:from-slate-200 dark:via-white dark:to-slate-300 bg-clip-text text-transparent">
+                    Sự kiện & Teambuilding B2B
                   </span>
                 </h1>
                 <p className="mx-auto max-w-[600px] text-gray-500 md:text-xl dark:text-gray-400 leading-relaxed">
-                  Dù là company trip hay du lịch gia đình - Bonding tự động tạo lịch trình, ngân sách, checklist và tìm địa điểm phù hợp nhất cho bạn.
+                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm Event đỉnh cao với sức mạnh của BondAI.
                 </p>
               </div>
 
@@ -48,10 +47,10 @@ export default function LandingPage() {
               </div>
 
               {/* Trust badges */}
-              <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
-                {["Miễn phí", "Không cần thẻ tín dụng", "5 kế hoạch đầu tiên"].map((text) => (
+              <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500 font-medium">
+                {["Dành cho Doanh nghiệp", "Quản lý Vendor thông minh", "Trợ lý AI 24/7"].map((text) => (
                   <div key={text} className="flex items-center gap-1.5">
-                    <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                     <span>{text}</span>
                   </div>
                 ))}
@@ -117,17 +116,17 @@ export default function LandingPage() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
               {[
-                { value: "500+", label: "Kế hoạch đã tạo", icon: Building2 },
-                { value: "< 1 phút", label: "Thời gian tạo kế hoạch", icon: Clock },
-                { value: "200+", label: "Địa điểm trong hệ thống", icon: MapPin },
-                { value: "4.8 sao", label: "Đánh giá trung bình", icon: Star },
+                { value: "500+", label: "Sự kiện thành công", icon: Building2 },
+                { value: "Tự động", label: "Quản lý Vendor & RSVPs", icon: Clock },
+                { value: "50+", label: "Đối tác cung cấp dịch vụ", icon: MapPin },
+                { value: "4.9/5", label: "Đánh giá hài lòng", icon: Star },
               ].map(({ value, label, icon: Icon }) => (
                 <div key={label} className="flex flex-col items-center gap-1.5">
-                  <Icon className="h-5 w-5 text-primary/60 mb-1" />
-                  <div className="text-3xl font-extrabold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                  <Icon className="h-5 w-5 text-slate-400 mb-1" />
+                  <div className="text-3xl font-extrabold bg-gradient-to-r from-slate-700 to-slate-900 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
                     {value}
                   </div>
-                  <div className="text-sm text-gray-500">{label}</div>
+                  <div className="text-sm text-gray-500 font-medium">{label}</div>
                 </div>
               ))}
             </div>
@@ -138,11 +137,11 @@ export default function LandingPage() {
         <section className="w-full py-20 bg-slate-50 dark:bg-slate-900/40">
           <div className="container px-4 md:px-6 mx-auto">
             <div className="text-center mb-14">
-              <div className="inline-flex items-center gap-2 text-primary text-sm font-semibold mb-3">
-                Đơn giản & Nhanh chóng
+              <div className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm font-semibold mb-3 uppercase tracking-wider">
+                Quy trình tối ưu
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Chỉ 3 bước để có kế hoạch hoàn chỉnh</h2>
-              <p className="text-gray-500 max-w-md mx-auto">Không cần kinh nghiệm lên kế hoạch - Bonding làm tất cả cho bạn</p>
+              <h2 className="text-3xl md:text-4xl font-bold mb-3 tracking-tight">Tổ chức sự kiện chuyên nghiệp với BondAI</h2>
+              <p className="text-gray-500 max-w-md mx-auto">Kiểm soát mọi thứ từ ngân sách đến vendors chỉ trong một nền tảng</p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-10 max-w-4xl mx-auto relative">
@@ -153,29 +152,29 @@ export default function LandingPage() {
                 {
                   num: "1",
                   icon: Users,
-                  title: "Nhập thông tin",
-                  desc: "Cho biết số người, ngân sách, thành phố và thời gian. Chỉ mất 30 giây.",
-                  iconBg: "bg-blue-100 dark:bg-blue-900/30",
-                  iconColor: "text-blue-600 dark:text-blue-400",
-                  numBg: "bg-green-600",
+                  title: "Khởi tạo Yêu cầu",
+                  desc: "Xác định quy mô, ngân sách và loại hình sự kiện (Hội thảo, Teambuilding, Gala).",
+                  iconBg: "bg-slate-100 dark:bg-slate-800",
+                  iconColor: "text-slate-700 dark:text-slate-300",
+                  numBg: "bg-slate-800",
                 },
                 {
                   num: "2",
                   icon: Sparkles,
-                  title: "Tạo kế hoạch",
-                  desc: "Hệ thống đề xuất địa điểm, timeline và ngân sách chi tiết trong 1 phút.",
-                  iconBg: "bg-violet-100 dark:bg-violet-900/30",
-                  iconColor: "text-violet-600 dark:text-violet-400",
-                  numBg: "bg-violet-600",
+                  title: "Copilot Phân bổ",
+                  desc: "AI tự động thiết kế timeline, dự toán chi phí và tìm kiếm vendors phù hợp.",
+                  iconBg: "bg-emerald-50 dark:bg-emerald-900/20",
+                  iconColor: "text-emerald-600 dark:text-emerald-400",
+                  numBg: "bg-emerald-600",
                 },
                 {
                   num: "3",
                   icon: Heart,
-                  title: "Chia sẻ & Thu RSVP",
-                  desc: "Gửi link bình chọn cho cả nhóm, thu thập phản hồi và xếp phòng tự động.",
-                  iconBg: "bg-rose-100 dark:bg-rose-900/30",
-                  iconColor: "text-rose-600 dark:text-rose-400",
-                  numBg: "bg-rose-500",
+                  title: "Quản lý & Thu thập RSVP",
+                  desc: "Theo dõi số lượng tham dự, chuyến bay, phòng khách sạn hoàn toàn tự động.",
+                  iconBg: "bg-slate-100 dark:bg-slate-800",
+                  iconColor: "text-slate-700 dark:text-slate-300",
+                  numBg: "bg-slate-800",
                 },
               ].map(({ num, icon: Icon, title, desc, iconBg, iconColor, numBg }) => (
                 <div key={num} className="flex flex-col items-center text-center group">

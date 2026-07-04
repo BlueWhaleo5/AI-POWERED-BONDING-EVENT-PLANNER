@@ -18,6 +18,7 @@ import {
   Music, Briefcase, ChevronDown, LogOut, User, Settings,
   Heart, PlusCircle, FolderOpen, ShieldCheck, Crown
 } from "lucide-react"
+import { ModeToggle } from "@/components/mode-toggle"
 
 const EXPLORE_CATEGORIES = [
   { label: "Nghỉ dưỡng", href: "/explore?type=resort", icon: Home },
@@ -123,6 +124,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             </Button>
           )}
+
+          <ModeToggle />
 
           {/* Auth Section */}
           {isLoading ? null : user ? (

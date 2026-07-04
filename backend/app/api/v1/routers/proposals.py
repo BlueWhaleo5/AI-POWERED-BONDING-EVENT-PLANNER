@@ -818,6 +818,39 @@ async def export_proposal(
     else:
         raise HTTPException(status_code=400, detail="Unsupported format. Use 'pdf' or 'xlsx'")
 
+class SmartModifyRequest(BaseModel):
+    user_request: str
+
+@router.post("/{proposal_id}/smart-modify")
+async def smart_modify_proposal(
+    proposal_id: uuid.UUID,
+    req: SmartModifyRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Sửa đổi kế hoạch bằng AI Copilot."""
+    result = await db.execute(
+        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+    )
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
+
+    if not proposal.content or proposal.status != "done":
+        raise HTTPException(status_code=400, detail="Chỉ có thể sửa đổi khi kế hoạch đã tạo xong")
+
+    from app.services.ai.orchestrator import modify_proposal_smart
+    result_data = await modify_proposal_smart(proposal.content, req.user_request)
+    
+    # Save the updated proposal
+    proposal.content = result_data["updated_proposal"]
+    from sqlalchemy.orm.attributes import flag_modified
+    flag_modified(proposal, "content")
+    await db.commit()
+
+    return result_data
+
 @router.delete("/{proposal_id}", status_code=200)
 async def delete_proposal(
     proposal_id: uuid.UUID,

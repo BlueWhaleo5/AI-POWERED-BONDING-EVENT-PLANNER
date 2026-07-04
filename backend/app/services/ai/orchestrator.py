@@ -17,7 +17,7 @@ settings = get_settings()
 # SYSTEM_PROMPT đã được chuyển sang dynamic_settings.json — đọc runtime qua get_dynamic_settings()
 
 PROPOSAL_TEMPLATE = """
-Tạo proposal teambuilding/sự kiện với thông tin sau:
+Tạo proposal {event_type} với thông tin sau:
 
 **Ngân sách tổng:** {budget_total:,.0f} VNĐ ({budget_per_person:,.0f} VNĐ/người)
 **Số người:** {team_size} người
@@ -26,27 +26,21 @@ Tạo proposal teambuilding/sự kiện với thông tin sau:
 **Mục tiêu:** {objectives}
 **Yêu cầu:** {soft_requirements}
 **Loại trừ:** {excluded_activities}
+**Nhà cung cấp:** {vendors_required}
 
 **Danh sách Địa điểm khả dụng (với Giá và Loại cụ thể):**
 {venues_summary}
 
 LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC TUÂN THỦ 100%):
-1. **Lưu trú (Nghỉ dưỡng)**: Chỉ chọn MỘT (1) địa điểm lưu trú duy nhất làm nơi ở cho tất cả các ngày (ví dụ Resort có bãi tắm/hồ bơi).
-2. **Không lặp lại**: Địa điểm vui chơi/giải trí và ăn uống của MỖI NGÀY PHẢI KHÁC NHAU. Không lặp lại bất kỳ nhà hàng hay khu vui chơi nào (trừ nơi lưu trú).
-3. **Đa dạng hoạt động**: Các ngày khác nhau phải có Timeline khác nhau. Ví dụ: Ngày 1 vui chơi ngoài trời/khám phá; Ngày 2 có thể tổ chức Teambuilding/Gala Dinner NGAY TẠI khuôn viên resort (nếu resort có đủ tiện ích) thay vì phải đi ra ngoài.
-4. **Chi tiết Timeline (Tối thiểu 5 hoạt động/ngày)**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian. ĐẶC BIỆT LƯU Ý:
-   - **Ngày đầu tiên**: Buổi sáng là thời gian di chuyển, hãy thêm các "Trạm dừng chân" (ăn sáng/vệ sinh) trên đường đi. Khoảng 12:00 - 14:00 mới tới nơi để ăn trưa và Check-in nhận phòng khách sạn.
-   - **Ngày cuối cùng**: Kết thúc các hoạt động vui chơi vào buổi sáng. 12:00 trưa là thời gian Check-out khách sạn, sau đó di chuyển về và ghé trạm dừng chân mua đặc sản/ăn trưa.
-   - **Các ngày ở giữa**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian:
-    + Sáng: Ăn sáng
-    + Sáng: Hoạt động chung (tham quan/teambuilding)
-    + Trưa: Ăn trưa
-    + Đầu Chiều (13:00 - 15:00): **Thời gian tự do / Nghỉ ngơi** (để cá nhân/gia đình tự sinh hoạt riêng)
-    + Cuối Chiều: Hoạt động vui chơi
-    + Tối: Ăn tối / Gala
-   Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày.
-5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: Khu nghỉ dưỡng đã bao gồm bãi biển. VÌ VẬY, TUYỆT ĐỐI KHÔNG CHỌN các địa điểm mang tên "Beach" hoặc "Bãi biển" từ danh sách làm nơi vui chơi ngoài trời. Tắm biển/teambuilding bãi biển PHẢI diễn ra tại Resort lưu trú.
-6. **Bắt buộc dùng Tên Riêng cho Nhà hàng**: Nếu danh sách gợi ý thiếu nhà hàng, BẠN PHẢI TỰ ĐIỀN TÊN MỘT NHÀ HÀNG CÓ THẬT TẠI ĐỊA PHƯƠNG. KHÔNG dùng các cụm từ mô tả vị trí thay cho tên gọi.
+1. **Lưu trú (Nghỉ dưỡng)**: Chỉ chọn MỘT (1) địa điểm lưu trú duy nhất làm nơi ở cho tất cả các ngày. Đối với Sự kiện/Hội thảo, ưu tiên khách sạn/trung tâm hội nghị.
+2. **Không lặp lại**: Địa điểm vui chơi/giải trí và ăn uống của MỖI NGÀY PHẢI KHÁC NHAU.
+3. **Đa dạng hoạt động**: Dựa trên loại sự kiện ({event_type}), thiết kế Timeline phù hợp. Nếu là Hội thảo, cần có Teabreak, Check-in, Khai mạc. Nếu là Du lịch, tập trung vào Khám phá, Teambuilding.
+4. **Chi tiết Timeline (Tối thiểu 5 hoạt động/ngày)**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian, kể cả thời gian giải lao.
+   - **Ngày đầu tiên**: Buổi sáng di chuyển, chiều làm sự kiện/teambuilding.
+   - **Ngày cuối cùng**: Check-out lúc 12:00.
+   Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày hoặc TEABREAK.
+5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: (Nếu là teambuilding biển) Khu nghỉ dưỡng đã bao gồm bãi biển.
+6. **Bắt buộc dùng Tên Riêng cho Nhà hàng / Địa điểm**: Nếu danh sách gợi ý thiếu, hãy TỰ ĐIỀN TÊN MỘT NHÀ HÀNG/ĐỊA ĐIỂM CÓ THẬT.
 7. **Chi phí chuẩn xác**: Ở phần "estimated_cost" của mỗi hoạt động, TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người. Nếu hoạt động tự do/nghỉ ngơi/miễn phí, chi phí = 0.
 8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
 
@@ -76,9 +70,13 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
     "catering": 0,
     "activities": 0,
     "transportation": 0,
+    "vendors": 0,
     "contingency": 0,
     "total": 0
   }},
+  "estimated_vendors": [
+    {{"type": "Ví dụ: Xe 45 chỗ / MC / Loa đài", "estimated_cost": 0, "notes": "..."}}
+  ],
   "activity_suggestions": [
     {{"name": "...", "description": "...", "duration_minutes": 60, "suitable_for": "..."}}
   ],
@@ -297,6 +295,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
     ]) or "Chưa tìm được địa điểm phù hợp từ hệ thống. Hãy tự gợi ý địa điểm thực tế tốt nhất."
 
     user_prompt = PROPOSAL_TEMPLATE.format(
+        event_type=input_matrix.event_type,
         budget_total=input_matrix.budget_total,
         budget_per_person=input_matrix.budget_total / max(input_matrix.team_size, 1),
         team_size=input_matrix.team_size,
@@ -305,6 +304,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
         objectives=", ".join(input_matrix.objectives) or "team bonding chung",
         soft_requirements=input_matrix.soft_requirements or "Không có yêu cầu đặc biệt",
         excluded_activities=", ".join(input_matrix.excluded_activities) or "Không có",
+        vendors_required=", ".join(input_matrix.vendors_required) or "Chưa xác định",
         venues_summary=venues_summary,
     )
 
@@ -443,3 +443,66 @@ Trả về cấu trúc JSON chính xác như sau:
             raise
 
     raise RuntimeError("Failed to generate smart allocation.")
+
+
+async def modify_proposal_smart(current_proposal: dict, user_request: str) -> dict:
+    """
+    Sửa đổi một phần của proposal (timeline, budget, hoặc vendors) dựa trên yêu cầu chat của người dùng.
+    """
+    ds = get_dynamic_settings().get()
+    
+    if ds.use_mock_llm:
+        await asyncio.sleep(1)
+        return {
+            "reply": "Đã ghi nhận yêu cầu: " + user_request + " (MOCK)",
+            "updated_proposal": current_proposal
+        }
+
+    system_prompt = "Bạn là BondAI Copilot, trợ lý chỉnh sửa kế hoạch sự kiện thông minh. Nhiệm vụ của bạn là nhận kế hoạch JSON hiện tại và cập nhật nó dựa trên yêu cầu của người dùng. Luôn trả về định dạng JSON hợp lệ chứa `reply` (tin nhắn trả lời người dùng) và `updated_proposal` (bản JSON đầy đủ đã được chỉnh sửa)."
+    
+    user_prompt = f"""
+Kế hoạch hiện tại:
+{json.dumps(current_proposal, ensure_ascii=False)}
+
+Yêu cầu sửa đổi từ người dùng:
+"{user_request}"
+
+Hãy áp dụng yêu cầu trên vào kế hoạch hiện tại (ví dụ: đổi nhà hàng, thêm thời gian giải lao, thêm nhà cung cấp, hoặc tính lại ngân sách).
+TRẢ VỀ JSON DUY NHẤT có cấu trúc sau:
+{{
+  "reply": "Câu trả lời thân thiện cho người dùng, giải thích ngắn gọn bạn đã sửa những gì.",
+  "updated_proposal": {{... kế hoạch JSON đã được cập nhật toàn bộ ...}}
+}}
+"""
+    messages = [
+        SystemMessage(content=system_prompt),
+        HumanMessage(content=user_prompt),
+    ]
+
+    for llm_factory, name in [(_get_primary_llm, "Gemini"), (_get_fallback_llm, "Groq")]:
+        try:
+            llm = llm_factory()
+            response = await llm.ainvoke(messages)
+            raw = response.content.strip()
+
+            if "```json" in raw:
+                raw = raw.split("```json")[1].split("```")[0].strip()
+            elif "```" in raw:
+                raw = raw.split("```")[1].split("```")[0].strip()
+
+            result = json.loads(raw)
+            # Ensure budget alignment if needed
+            if "updated_proposal" in result and "budget_breakdown" in result["updated_proposal"]:
+                 budget = result["updated_proposal"]["budget_breakdown"].get("total", 0)
+                 if budget > 0:
+                     result["updated_proposal"] = align_proposal_budget(result["updated_proposal"], budget)
+            return result
+        except json.JSONDecodeError:
+            continue
+        except Exception as e:
+            if "quota" in str(e).lower() or "rate" in str(e).lower() or "429" in str(e):
+                continue
+            raise
+
+    raise RuntimeError("Failed to process smart modification.")
+

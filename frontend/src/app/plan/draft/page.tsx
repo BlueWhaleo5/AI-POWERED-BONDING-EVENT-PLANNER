@@ -7,11 +7,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X } from "lucide-react"
+import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase } from "lucide-react"
 import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
+import { CopilotSidebar } from "@/components/copilot-sidebar"
 import { useAuth } from "@/lib/auth-context"
 import Link from "next/link"
 
@@ -411,6 +412,31 @@ function DraftPlanContent() {
     setProposal({ ...proposal, schedule: newSchedule, budget_breakdown: newBudget })
   }
 
+  const handleVendorChange = (index: number, field: string, value: any) => {
+    if (!proposal.estimated_vendors) return;
+    const newVendors = [...proposal.estimated_vendors]
+    newVendors[index] = { ...newVendors[index], [field]: value }
+    setProposal({ ...proposal, estimated_vendors: newVendors })
+  }
+
+  const addVendor = () => {
+    const newVendors = [
+      ...(proposal.estimated_vendors || []),
+      {
+        type: "",
+        estimated_cost: 0,
+        notes: ""
+      }
+    ]
+    setProposal({ ...proposal, estimated_vendors: newVendors })
+  }
+
+  const removeVendor = (index: number) => {
+    if (!proposal.estimated_vendors) return;
+    const newVendors = proposal.estimated_vendors.filter((_: any, idx: number) => idx !== index)
+    setProposal({ ...proposal, estimated_vendors: newVendors })
+  }
+
   const addTimelineItem = (dayIndex: number) => {
     const newSchedule = proposal.schedule.map((day: any, dIdx: number) => {
       if (dIdx !== dayIndex) return day
@@ -610,28 +636,31 @@ function DraftPlanContent() {
           </div>
         )}
 
-        <div className="bg-white dark:bg-slate-950 border rounded-xl shadow-sm">
-          <Tabs defaultValue="venues" className="w-full" onValueChange={handleTabChange}>
-            <div className="border-b px-4 py-2 bg-slate-50 dark:bg-slate-900 rounded-t-xl">
-              <TabsList className="bg-transparent">
-                <TabsTrigger value="venues" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Địa điểm</TabsTrigger>
-                <TabsTrigger value="timeline" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Lịch trình</TabsTrigger>
-                <TabsTrigger value="budget" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Ngân sách</TabsTrigger>
-                <TabsTrigger value="checklist" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Checklist</TabsTrigger>
-                <TabsTrigger value="suggestions" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                  Đề xuất từ nhóm
-                  {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-primary text-white rounded-full px-1.5">{suggestions.length}</span>}
-                </TabsTrigger>
-                <TabsTrigger value="comments" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                  Bình luận
-                </TabsTrigger>
-                <TabsTrigger value="votes" className="data-[state=active]:bg-white data-[state=active]:shadow-sm bg-blue-100 text-primary font-semibold ml-4">
-                  Bình chọn
-                </TabsTrigger>
-              </TabsList>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-3 min-w-0">
+            <div className="bg-white dark:bg-slate-950 border rounded-xl shadow-sm h-full">
+              <Tabs defaultValue="venues" className="w-full" onValueChange={handleTabChange}>
+                <div className="border-b px-4 py-2 bg-slate-50 dark:bg-slate-900 rounded-t-xl overflow-x-auto scrollbar-hide">
+                  <TabsList className="bg-transparent inline-flex whitespace-nowrap">
+                    <TabsTrigger value="venues" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Địa điểm</TabsTrigger>
+                    <TabsTrigger value="timeline" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Lịch trình</TabsTrigger>
+                    <TabsTrigger value="vendors" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Nhà cung cấp</TabsTrigger>
+                    <TabsTrigger value="budget" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Ngân sách</TabsTrigger>
+                    <TabsTrigger value="checklist" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Checklist</TabsTrigger>
+                    <TabsTrigger value="suggestions" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
+                      Đề xuất
+                      {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-primary text-white rounded-full px-1.5">{suggestions.length}</span>}
+                    </TabsTrigger>
+                    <TabsTrigger value="comments" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
+                      Bình luận
+                    </TabsTrigger>
+                    <TabsTrigger value="votes" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm bg-blue-100 text-primary font-semibold ml-4">
+                      Bình chọn
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
 
-            <div className="p-4">
+                <div className="p-4">
               {/* VENUES */}
               <TabsContent value="venues" className="mt-0 outline-none">
                 <div className="rounded-md border">
@@ -883,6 +912,68 @@ function DraftPlanContent() {
                     </div>
                   </div>
                 </div>
+              </TabsContent>
+
+              {/* VENDORS */}
+              <TabsContent value="vendors" className="mt-0 outline-none">
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                      <TableRow>
+                        <TableHead className="w-[300px]">Loại Vendor / Tên dịch vụ</TableHead>
+                        <TableHead className="w-[200px]">Chi phí ước tính (VNĐ)</TableHead>
+                        <TableHead>Ghi chú / Yêu cầu</TableHead>
+                        {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {proposal.estimated_vendors && proposal.estimated_vendors.map((vendor: any, idx: number) => (
+                        <TableRow key={idx}>
+                          <TableCell>
+                            {isEditing ? (
+                              <Input value={vendor.type} onChange={(e) => handleVendorChange(idx, 'type', e.target.value)} placeholder="Ví dụ: Xe 45 chỗ" />
+                            ) : (
+                              <span className="font-medium text-slate-800 dark:text-slate-200">{vendor.type}</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {isEditing ? (
+                              <Input type="number" value={vendor.estimated_cost} onChange={(e) => handleVendorChange(idx, 'estimated_cost', Number(e.target.value))} />
+                            ) : (
+                              <span className="text-green-600 font-medium">{vendor.estimated_cost?.toLocaleString()}</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {isEditing ? (
+                              <Input value={vendor.notes} onChange={(e) => handleVendorChange(idx, 'notes', e.target.value)} placeholder="Yêu cầu chi tiết..." />
+                            ) : (
+                              <span className="text-slate-600 dark:text-slate-400">{vendor.notes}</span>
+                            )}
+                          </TableCell>
+                          {isEditing && (
+                            <TableCell className="text-center">
+                              <Button variant="destructive" size="sm" onClick={() => removeVendor(idx)}>Xóa</Button>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                      {(!proposal.estimated_vendors || proposal.estimated_vendors.length === 0) && !isEditing && (
+                        <TableRow>
+                          <TableCell colSpan={3} className="text-center py-8 text-slate-500">
+                            Không có nhà cung cấp nào được yêu cầu.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+                {isEditing && (
+                  <div className="mt-4">
+                    <Button variant="outline" onClick={addVendor}>
+                      <Briefcase className="w-4 h-4 mr-2" /> Thêm Vendor
+                    </Button>
+                  </div>
+                )}
               </TabsContent>
 
               {/* BUDGET */}
@@ -1189,6 +1280,18 @@ function DraftPlanContent() {
           </Tabs>
         </div>
       </div>
+      
+      {/* Copilot Sidebar (Desktop) */}
+      <div className="lg:col-span-1 hidden lg:block h-full">
+        <CopilotSidebar 
+          proposalId={proposalId as string} 
+          proposal={proposal} 
+          setProposal={setProposal} 
+          canEdit={canEdit} 
+        />
+      </div>
+    </div>
+  </div>
 
       {/* ─── Activity Detail Modal ─────────────────────────── */}
       <Dialog open={!!selectedActivity} onOpenChange={open => !open && setSelectedActivity(null)}>

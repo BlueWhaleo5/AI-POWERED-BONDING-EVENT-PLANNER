@@ -232,6 +232,14 @@ export async function getProposal(id: string) {
   return res.json();
 }
 
+export async function smartModifyProposal(id: string, message: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/smart-modify`, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+  return res.json();
+}
+
 export async function exportProposalUrl(id: string, format: string) {
   const res = await apiFetch(
     `${API_BASE_URL}/proposals/${id}/export?format=${format}`
