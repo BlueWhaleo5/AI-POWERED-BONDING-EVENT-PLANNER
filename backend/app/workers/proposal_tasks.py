@@ -67,7 +67,8 @@ def generate_proposal_task(self, proposal_id: str) -> dict:
                 proposal.generation_time_seconds = round(time.time() - start, 2)
 
             except Exception as e:
-                proposal.status = "failed"
+                is_final_attempt = self.request.retries >= self.max_retries
+                proposal.status = "failed" if is_final_attempt else "pending"
                 proposal.error_message = str(e)
                 await db.commit()
                 raise
@@ -78,4 +79,7 @@ def generate_proposal_task(self, proposal_id: str) -> dict:
     try:
         return asyncio.run(_run())
     except Exception as exc:
-        raise self.retry(exc=exc)
+        try:
+            raise self.retry(exc=exc)
+        except self.MaxRetriesExceededError:
+            return {"status": "failed", "proposal_id": proposal_id, "error": str(exc)}

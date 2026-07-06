@@ -60,7 +60,9 @@ async function apiFetch(url: string, options: RequestInit = {}) {
     } catch {
       // Ignore JSON parse errors
     }
-    throw new Error(errorMessage);
+    const error = new Error(errorMessage) as Error & { status?: number };
+    error.status = res.status;
+    throw error;
   }
 
   return res;

@@ -11,6 +11,7 @@ export default function VenueDashboardPage() {
   const { id } = useParams()
   const [venue, setVenue] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState(0)
 
@@ -22,13 +23,17 @@ export default function VenueDashboardPage() {
     if (!uuidRegex.test(id as string)) {
       console.warn("Invalid UUID format for venue:", id);
       setVenue(null);
+      setLoadError("not_found");
       setLoading(false);
       return;
     }
 
     getVenue(id as string)
       .then(data => setVenue(data))
-      .catch(err => console.error(err))
+      .catch(err => {
+        console.error(err)
+        setLoadError(err?.status === 404 ? "not_found" : "error")
+      })
       .finally(() => setLoading(false))
   }, [id])
 
@@ -41,7 +46,13 @@ export default function VenueDashboardPage() {
   }
 
   if (!venue) {
-    return <div className="text-center p-20 text-red-500 text-xl font-bold">Không tìm thấy địa điểm!</div>
+    return (
+      <div className="text-center p-20 text-red-500 text-xl font-bold">
+        {loadError === "error"
+          ? "Đã có lỗi xảy ra khi tải địa điểm. Vui lòng thử lại sau."
+          : "Không tìm thấy địa điểm!"}
+      </div>
+    )
   }
 
   // Fallback data if DB doesn't have it (since OSM data might be sparse)

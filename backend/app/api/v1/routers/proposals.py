@@ -174,6 +174,9 @@ async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
     proposal_result = await db.execute(select(Proposal).where(Proposal.id == session.proposal_id))
     proposal = proposal_result.scalar_one()
 
+    if proposal.status != "done":
+        raise HTTPException(status_code=409, detail=f"Proposal is not ready yet (status: {proposal.status})")
+
     return {"session_id": str(session.id), "proposal": proposal.content}
 
 
@@ -184,6 +187,13 @@ async def submit_vote(
     db: AsyncSession = Depends(get_db),
 ):
     """Submit an employee vote on a venue and RSVP info. No auth required."""
+    session_result = await db.execute(select(VoteSession).where(VoteSession.id == session_id))
+    session = session_result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Invalid voting session")
+    if session.expires_at and session.expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=410, detail="Voting link has expired")
+
     new_response = VoteResponse(
         session_id=session_id,
         venue_id=payload.venue_id,

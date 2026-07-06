@@ -207,9 +207,18 @@ async def search_venues(
     # ── Cohere Rerank (optional, graceful fallback) ──────────────────────────
     results = await _rerank_with_cohere(query_text, results, request.limit)
 
-    # Enrich with full data from PostgreSQL
-    venue_ids = [uuid.UUID(r.payload["venue_id"]) for r in results]
-    score_map = {r.payload["venue_id"]: r.score for r in results}
+    # Enrich with full data from PostgreSQL (skip any malformed/legacy points
+    # missing a valid venue_id instead of crashing the whole search)
+    venue_ids = []
+    for r in results:
+        vid = r.payload.get("venue_id")
+        if not vid:
+            continue
+        try:
+            venue_ids.append(uuid.UUID(vid))
+        except (ValueError, TypeError):
+            logger.warning(f"Skipping Qdrant point with invalid venue_id payload: {vid!r}")
+    score_map = {r.payload["venue_id"]: r.score for r in results if r.payload.get("venue_id")}
 
     db_result = await db.execute(select(Venue).where(Venue.id.in_(venue_ids)))
     venues_db = {str(v.id): v for v in db_result.scalars().all()}

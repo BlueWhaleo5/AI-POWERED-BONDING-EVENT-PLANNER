@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from app.db.session import get_db
+from app.db.session import get_db, AsyncSessionLocal
 from app.models.models import Venue, User
 from app.schemas.schemas import VenueSearchRequest, VenueResponse, VenueSearchResult
 from app.services.venue.search import search_venues
@@ -46,7 +46,6 @@ async def seed_from_foody(
     background_tasks: BackgroundTasks,
     city: str = "Ho Chi Minh City",
     limit: int = 100,
-    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """
@@ -56,5 +55,9 @@ async def seed_from_foody(
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    background_tasks.add_task(run_foody_seed, db, city, limit)
+    async def _run_seed_with_own_session():
+        async with AsyncSessionLocal() as seed_db:
+            await run_foody_seed(seed_db, city, limit)
+
+    background_tasks.add_task(_run_seed_with_own_session)
     return {"message": f"Foody seed started for {city}, limit={limit}. Running in background."}

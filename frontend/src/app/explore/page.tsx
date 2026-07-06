@@ -62,24 +62,31 @@ function ExploreContent() {
   const [debugError, setDebugError] = useState<string | null>(null)
 
   useEffect(() => {
+    let cancelled = false
     setSearchQuery(cat.query)
-    doSearch(cat.query, city, cat.venueTypes)
+    doSearch(cat.query, city, cat.venueTypes, () => cancelled)
     if (user) {
       getMyFavorites().then((fav: any[]) => {
+        if (cancelled) return
         setFavorites(new Set(fav.map((v: any) => String(v.id))))
       }).catch(() => {})
     }
+    return () => { cancelled = true }
   }, [typeParam, user])
 
-  const doSearch = async (q: string, c: string, vTypes?: string[]) => {
+  const doSearch = async (q: string, c: string, vTypes?: string[], isStale?: () => boolean) => {
     if (typeParam === "favorites") {
       setLoading(true)
       try {
         const fav = await getMyFavorites()
+        if (isStale?.()) return
         setVenues(fav)
         setFavorites(new Set(fav.map((v: any) => String(v.id))))
-      } catch (e: any) { setVenues([]); setDebugError(String(e)) }
-      finally { setLoading(false) }
+      } catch (e: any) {
+        if (isStale?.()) return
+        setVenues([]); setDebugError(String(e))
+      }
+      finally { if (!isStale?.()) setLoading(false) }
       return
     }
     setLoading(true)
@@ -87,13 +94,15 @@ function ExploreContent() {
     try {
       const res = await searchVenues(q || "địa điểm du lịch", c, vTypes)
       console.log("[Explore] searchVenues response:", res)
+      if (isStale?.()) return
       setVenues(res.map((r: any) => r.venue || r))
     } catch (e: any) {
       console.error("[Explore] searchVenues error:", e)
+      if (isStale?.()) return
       setDebugError(String(e))
       setVenues([])
     }
-    finally { setLoading(false) }
+    finally { if (!isStale?.()) setLoading(false) }
   }
 
   const toggleFavorite = async (venueId: string) => {

@@ -170,58 +170,60 @@ async def save_venues_to_db(venues_data: list[dict], db: AsyncSession) -> int:
             continue
 
         try:
-            existing = await _find_duplicate(
-                v["name"], v["city"], v.get("latitude"), v.get("longitude"), db
-            )
-
-            if existing:
-                existing.data_sources = {**existing.data_sources, **v.get("data_sources", {})}
-                existing.data_quality_score = max(
-                    existing.data_quality_score or 0,
-                    v.get("data_quality_score", 0),
+            # Each venue gets its own SAVEPOINT so a failure here only rolls
+            # back this venue's changes, not the whole batch's prior flushes.
+            async with db.begin_nested():
+                existing = await _find_duplicate(
+                    v["name"], v["city"], v.get("latitude"), v.get("longitude"), db
                 )
+
+                if existing:
+                    existing.data_sources = {**existing.data_sources, **v.get("data_sources", {})}
+                    existing.data_quality_score = max(
+                        existing.data_quality_score or 0,
+                        v.get("data_quality_score", 0),
+                    )
+                    if v.get("image_urls"):
+                        new_images = await _process_variant_images(v.get("image_urls", []))
+                        existing.image_urls = list(dict.fromkeys((existing.image_urls or []) + new_images))
+                    await db.flush()
+                    pending_index_ids.append(str(existing.id))
+                    saved += 1
+                    continue
+
+                venue = Venue(
+                    name=v["name"],
+                    city=v["city"],
+                    district=v.get("district"),
+                    address=v.get("address", ""),
+                    latitude=v.get("latitude"),
+                    longitude=v.get("longitude"),
+                    venue_types=v.get("venue_types", []),
+                    amenities=v.get("amenities", []),
+                    suitable_activities=v.get("suitable_activities", []),
+                    image_urls=[],
+                    avg_rating=v.get("avg_rating"),
+                    review_count=v.get("review_count", 0),
+                    capacity_min=v.get("capacity_min", 10),
+                    capacity_max=v.get("capacity_max", 100),
+                    price_per_person=v.get("price_per_person"),
+                    data_sources=v.get("data_sources", {}),
+                    data_quality_score=v.get("data_quality_score", 0.3),
+                    last_scraped_at=datetime.now(timezone.utc),
+                )
+
                 if v.get("image_urls"):
-                    new_images = await _process_variant_images(v.get("image_urls", []))
-                    existing.image_urls = list(dict.fromkeys((existing.image_urls or []) + new_images))
+                    venue.image_urls = await _process_variant_images(v["image_urls"])
+
+                db.add(venue)
                 await db.flush()
-                pending_index_ids.append(str(existing.id))
+
+                pending_index_ids.append(str(venue.id))
                 saved += 1
-                continue
-
-            venue = Venue(
-                name=v["name"],
-                city=v["city"],
-                district=v.get("district"),
-                address=v.get("address", ""),
-                latitude=v.get("latitude"),
-                longitude=v.get("longitude"),
-                venue_types=v.get("venue_types", []),
-                amenities=v.get("amenities", []),
-                suitable_activities=v.get("suitable_activities", []),
-                image_urls=[],
-                avg_rating=v.get("avg_rating"),
-                review_count=v.get("review_count", 0),
-                capacity_min=v.get("capacity_min", 10),
-                capacity_max=v.get("capacity_max", 100),
-                price_per_person=v.get("price_per_person"),
-                data_sources=v.get("data_sources", {}),
-                data_quality_score=v.get("data_quality_score", 0.3),
-                last_scraped_at=datetime.now(timezone.utc),
-            )
-
-            if v.get("image_urls"):
-                venue.image_urls = await _process_variant_images(v["image_urls"])
-
-            db.add(venue)
-            await db.flush()
-
-            pending_index_ids.append(str(venue.id))
-            saved += 1
 
         except Exception as e:
             safe_name = v.get('name', '').encode('utf-8', 'replace').decode('utf-8')
             print(f"Skipped venue '{safe_name}': {e}".encode('cp1252', 'replace').decode('cp1252'))
-            await db.rollback()
             continue
 
     await db.commit()

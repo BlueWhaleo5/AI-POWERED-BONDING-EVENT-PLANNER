@@ -267,6 +267,7 @@ async def crawl_category(
 
     venues: list[dict] = []
     total_pages = max_pages  # updated after first page
+    seen_in_category: set = set()  # tracks pagination progress within *this* category only
 
     async with httpx.AsyncClient(
         headers={**FOODY_HEADERS, "Referer": f"{FOODY_BASE}/{city_slug}"},
@@ -299,11 +300,15 @@ async def crawl_category(
 
             items = parse_search_items(jd)
             new = 0
+            new_in_page = 0
             for item in items:
-                if item["foody_id"] not in existing_ids:
-                    existing_ids.add(item["foody_id"])
-                    venues.append(item)
-                    new += 1
+                if item["foody_id"] not in seen_in_category:
+                    seen_in_category.add(item["foody_id"])
+                    new_in_page += 1
+                    if item["foody_id"] not in existing_ids:
+                        existing_ids.add(item["foody_id"])
+                        venues.append(item)
+                        new += 1
 
             if verbose:
                 print(
@@ -312,8 +317,10 @@ async def crawl_category(
                 )
 
             # Foody limits unauthenticated pagination to 5 pages (60 venues).
-            # If a page returns 0 new unique venues, we've hit the limit.
-            if new == 0 and page > 1:
+            # If a page returns 0 items not already seen within this category's
+            # own pagination, we've hit the limit (cross-category duplicates
+            # from `existing_ids` don't count as "no more pages").
+            if new_in_page == 0 and page > 1:
                 if verbose:
                     print(f"  [stop] Hit Foody pagination limit (no new venues).")
                 break

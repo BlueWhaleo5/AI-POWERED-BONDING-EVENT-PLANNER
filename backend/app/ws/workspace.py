@@ -65,7 +65,9 @@ socket_app = socketio.ASGIApp(sio, socketio_path="/ws/socket.io")
 
 
 # ── In-memory presence store ──────────────────────────────────────────────────
-# workspace_id → {user_id: {name, color, section, sid}}
+# workspace_id → {user_id: {name, color, section, sids: set[sid]}}
+# A user can hold multiple sockets (e.g. two browser tabs); presence for that
+# user should only be cleared once every socket has disconnected/left.
 _presence: dict[str, dict[str, dict]] = {}
 
 # Assign a color to each user in the room for visual differentiation
@@ -92,17 +94,20 @@ async def connect(sid, environ):
 
 @sio.event
 async def disconnect(sid):
-    """Clean up presence when client disconnects."""
+    """Clean up presence when client disconnects (only removing this socket)."""
     for workspace_id, users in list(_presence.items()):
         for user_id, info in list(users.items()):
-            if info.get("sid") == sid:
-                del _presence[workspace_id][user_id]
-                await sio.emit(
-                    "presence_update",
-                    {"type": "leave", "user_id": user_id, "users": _get_users_list(workspace_id)},
-                    room=workspace_id,
-                )
-                logger.debug(f"Cleaned presence for {user_id} in {workspace_id}")
+            sids = info.get("sids", set())
+            if sid in sids:
+                sids.discard(sid)
+                if not sids:
+                    del _presence[workspace_id][user_id]
+                    await sio.emit(
+                        "presence_update",
+                        {"type": "leave", "user_id": user_id, "users": _get_users_list(workspace_id)},
+                        room=workspace_id,
+                    )
+                    logger.debug(f"Cleaned presence for {user_id} in {workspace_id}")
     logger.debug(f"Socket.IO client disconnected: {sid}")
 
 
@@ -124,13 +129,19 @@ async def on_join_workspace(sid, data):
     if workspace_id not in _presence:
         _presence[workspace_id] = {}
 
-    color = _get_user_color(workspace_id, user_id)
-    _presence[workspace_id][user_id] = {
-        "name": user_name,
-        "color": color,
-        "section": None,
-        "sid": sid,
-    }
+    existing = _presence[workspace_id].get(user_id)
+    if existing:
+        existing["sids"].add(sid)
+        existing["name"] = user_name
+        color = existing["color"]
+    else:
+        color = _get_user_color(workspace_id, user_id)
+        _presence[workspace_id][user_id] = {
+            "name": user_name,
+            "color": color,
+            "section": None,
+            "sids": {sid},
+        }
 
     # Notify all in room (including sender)
     await sio.emit(
@@ -156,7 +167,10 @@ async def on_leave_workspace(sid, data):
     await sio.leave_room(sid, workspace_id)
 
     if workspace_id in _presence and user_id in _presence[workspace_id]:
-        del _presence[workspace_id][user_id]
+        sids = _presence[workspace_id][user_id].get("sids", set())
+        sids.discard(sid)
+        if not sids:
+            del _presence[workspace_id][user_id]
 
     await sio.emit(
         "presence_update",

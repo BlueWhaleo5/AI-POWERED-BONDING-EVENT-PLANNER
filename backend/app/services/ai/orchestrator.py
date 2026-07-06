@@ -90,6 +90,12 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
 """
 
 
+def _is_rate_limit_error(e: Exception) -> bool:
+    """Detect rate-limit/quota errors without matching unrelated substrings like 'generate' or 'duplicate'."""
+    msg = str(e).lower()
+    return "429" in msg or "quota" in msg or "rate limit" in msg or "rate_limit" in msg or "resourceexhausted" in msg
+
+
 def _get_primary_llm():
     ds = get_dynamic_settings().get()
     return ChatGoogleGenerativeAI(
@@ -164,9 +170,9 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
 
     non_contingency_sum = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]
     
-    # Target contingency
-    min_contingency = max(int(budget_total * 0.05), 1000000)
-    target_non_contingency = int(budget_total - min_contingency)
+    # Target contingency (never let it exceed the whole budget)
+    min_contingency = min(max(int(budget_total * 0.05), 1000000), int(budget_total))
+    target_non_contingency = max(int(budget_total - min_contingency), 0)
 
     if non_contingency_sum > target_non_contingency and non_contingency_sum > 0:
         scale_factor = target_non_contingency / non_contingency_sum
@@ -338,7 +344,7 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
             # LLM returned non-JSON, try fallback
             continue
         except Exception as e:
-            if "quota" in str(e).lower() or "rate" in str(e).lower() or "429" in str(e):
+            if _is_rate_limit_error(e):
                 print(f"[WARNING] {name} rate limited, switching to fallback...")
                 continue
             raise
@@ -438,7 +444,7 @@ Trả về cấu trúc JSON chính xác như sau:
         except json.JSONDecodeError:
             continue
         except Exception as e:
-            if "quota" in str(e).lower() or "rate" in str(e).lower() or "429" in str(e):
+            if _is_rate_limit_error(e):
                 continue
             raise
 
@@ -500,7 +506,7 @@ TRẢ VỀ JSON DUY NHẤT có cấu trúc sau:
         except json.JSONDecodeError:
             continue
         except Exception as e:
-            if "quota" in str(e).lower() or "rate" in str(e).lower() or "429" in str(e):
+            if _is_rate_limit_error(e):
                 continue
             raise
 

@@ -35,19 +35,23 @@ export default function PublicVotePage() {
 
   useEffect(() => {
     if (!token) return
+    let mounted = true
     const fetchProposal = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/proposals/public/${token}`)
         if (!res.ok) throw new Error("Link không hợp lệ hoặc đã hết hạn")
         const data = await res.json()
+        if (!mounted) return
         setSessionData(data)
       } catch (err: any) {
+        if (!mounted) return
         setError(err.message)
       } finally {
-        setLoading(false)
+        if (mounted) setLoading(false)
       }
     }
     fetchProposal()
+    return () => { mounted = false }
   }, [token])
 
   const handleSubmit = async (e: React.FormEvent) => {
