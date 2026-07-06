@@ -7,9 +7,10 @@ import { searchVenues, getMyFavorites, addFavorite, removeFavorite } from "@/lib
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { AnimatedBackground } from "@/components/ui/animated-background"
 import {
   Loader2, Heart, MapPin, Star, Search, Users,
-  Building2, Utensils, Dumbbell, Music, Briefcase
+  Building2, Utensils, Dumbbell, Music, Briefcase, SlidersHorizontal
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -17,28 +18,29 @@ const CATEGORY_MAP: Record<string, {
   label: string; query: string; icon: any;
   gradient: string; cardBg: string; textColor: string;
   venueTypes: string[];
+  accentColor: string;
 }> = {
-  resort:        { label: "Nghỉ dưỡng",         query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-500",   cardBg: "from-blue-50 to-indigo-100",   textColor: "text-blue-600", venueTypes: ["resort", "hotel", "homestay"] },
-  restaurant:    { label: "Ăn uống",             query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",  cardBg: "from-orange-50 to-amber-100",  textColor: "text-orange-600", venueTypes: ["restaurant", "cafe", "street_food", "bar"] },
-  activity:      { label: "Vui chơi",            query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",  cardBg: "from-emerald-50 to-teal-100",  textColor: "text-emerald-600", venueTypes: ["outdoor", "travel", "entertainment"] },
-  entertainment: { label: "Giải trí",            query: "giải trí karaoke spa massage",       icon: Music,     gradient: "from-violet-500 to-purple-500", cardBg: "from-violet-50 to-purple-100", textColor: "text-violet-600", venueTypes: ["karaoke", "spa", "entertainment"] },
-  service:       { label: "Dịch vụ",             query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-gray-600",    cardBg: "from-slate-50 to-gray-100",    textColor: "text-slate-600", venueTypes: ["service"] },
-  favorites:     { label: "Yêu thích của tôi",   query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-500",     cardBg: "from-rose-50 to-pink-100",     textColor: "text-rose-600", venueTypes: [] },
+  resort:        { label: "Nghỉ dưỡng",          query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-600",   cardBg: "from-blue-500/10 to-indigo-600/10",   textColor: "text-blue-500",   accentColor: "blue",    venueTypes: ["resort", "hotel", "homestay"] },
+  restaurant:    { label: "Ăn uống",              query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",   cardBg: "from-orange-500/10 to-amber-500/10",  textColor: "text-orange-500", accentColor: "orange",  venueTypes: ["restaurant", "cafe", "street_food", "bar"] },
+  activity:      { label: "Vui chơi",             query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",   cardBg: "from-emerald-500/10 to-teal-500/10",  textColor: "text-emerald-500",accentColor: "emerald", venueTypes: ["outdoor", "travel", "entertainment"] },
+  entertainment: { label: "Giải trí",             query: "giải trí karaoke spa massage",       icon: Music,     gradient: "from-violet-500 to-purple-600",  cardBg: "from-violet-500/10 to-purple-600/10", textColor: "text-violet-500", accentColor: "violet",  venueTypes: ["karaoke", "spa", "entertainment"] },
+  service:       { label: "Dịch vụ",              query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-slate-700",    cardBg: "from-slate-500/10 to-slate-700/10",   textColor: "text-slate-400",  accentColor: "slate",   venueTypes: ["service"] },
+  favorites:     { label: "Yêu thích",            query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-600",      cardBg: "from-rose-500/10 to-pink-600/10",     textColor: "text-rose-500",   accentColor: "rose",    venueTypes: [] },
 }
 
 const CITIES = ["Hồ Chí Minh", "Hà Nội", "Đà Nẵng", "Nha Trang", "Phan Thiết", "Đà Lạt", "Phú Quốc"]
 
 function SkeletonCard() {
   return (
-    <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
-      <div className="h-48 bg-gray-100 animate-pulse" />
+    <div className="glass rounded-2xl overflow-hidden border border-white/5 animate-pulse">
+      <div className="h-48 bg-white/5" />
       <div className="p-4 space-y-3">
-        <div className="h-4 bg-gray-100 rounded-full animate-pulse w-3/4" />
-        <div className="h-3 bg-gray-100 rounded-full animate-pulse w-1/2" />
-        <div className="h-3 bg-gray-100 rounded-full animate-pulse w-1/3" />
+        <div className="h-4 bg-white/10 rounded-full w-3/4" />
+        <div className="h-3 bg-white/5 rounded-full w-1/2" />
+        <div className="h-3 bg-white/5 rounded-full w-1/3" />
         <div className="flex justify-between items-center pt-1">
-          <div className="h-3 bg-gray-100 rounded-full animate-pulse w-1/4" />
-          <div className="h-8 bg-gray-100 rounded-lg animate-pulse w-1/3" />
+          <div className="h-3 bg-white/5 rounded-full w-1/4" />
+          <div className="h-8 bg-white/10 rounded-lg w-1/3" />
         </div>
       </div>
     </div>
@@ -93,11 +95,9 @@ function ExploreContent() {
     setDebugError(null)
     try {
       const res = await searchVenues(q || "địa điểm du lịch", c, vTypes)
-      console.log("[Explore] searchVenues response:", res)
       if (isStale?.()) return
       setVenues(res.map((r: any) => r.venue || r))
     } catch (e: any) {
-      console.error("[Explore] searchVenues error:", e)
       if (isStale?.()) return
       setDebugError(String(e))
       setVenues([])
@@ -124,16 +124,20 @@ function ExploreContent() {
 
   return (
     <div>
-      {/* ─── Category Hero Header ─── */}
-      <div className={`bg-gradient-to-br ${cat.gradient} py-10 px-4`}>
-        <div className="container mx-auto max-w-6xl">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
-              <CatIcon className="h-7 w-7 text-white" />
+      {/* ─── Hero Header ─── */}
+      <div className={`relative overflow-hidden bg-gradient-to-br ${cat.gradient} py-16 px-4`}>
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/5 blur-3xl" />
+        <div className="absolute -bottom-12 -left-12 w-64 h-64 rounded-full bg-white/5 blur-3xl" />
+        <div className="relative container mx-auto max-w-6xl">
+          <div className="flex items-center gap-5">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm shadow-xl">
+              <CatIcon className="h-8 w-8 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-white">{cat.label}</h1>
-              <p className="text-white/70 text-sm mt-0.5">Khám phá và lưu địa điểm để dùng khi lên kế hoạch</p>
+              <p className="text-white/60 text-sm font-medium uppercase tracking-widest mb-1">Khám phá</p>
+              <h1 className="text-3xl font-heading font-black text-white">{cat.label}</h1>
+              <p className="text-white/70 text-sm mt-1">Khám phá và lưu địa điểm để dùng khi lên kế hoạch</p>
             </div>
           </div>
         </div>
@@ -147,10 +151,10 @@ function ExploreContent() {
             const active = typeParam === key
             return (
               <Link key={key} href={`/explore?type=${key}`}>
-                <button className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
+                <button className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
                   active
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-white hover:bg-gray-50 border-gray-200 text-gray-600 hover:border-gray-300"
+                    ? `bg-gradient-to-r ${c.gradient} text-white border-transparent shadow-lg`
+                    : "glass border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20"
                 }`}>
                   <Icon className="h-3.5 w-3.5" />
                   {c.label}
@@ -162,26 +166,26 @@ function ExploreContent() {
 
         {/* ─── Search Bar ─── */}
         {typeParam !== "favorites" && (
-          <div className="flex gap-2 mb-8 bg-white border border-gray-200 rounded-2xl p-3 shadow-sm">
+          <div className="flex gap-2 mb-8 glass border border-white/10 rounded-2xl p-3 shadow-xl">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent text-base"
+                className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent text-base placeholder:text-muted-foreground"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Tìm địa điểm..."
                 onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city, cat.venueTypes)}
               />
             </div>
-            <div className="w-px bg-gray-200 self-stretch my-1" />
+            <div className="w-px bg-white/10 self-stretch my-1" />
             <div className="relative flex items-center">
-              <MapPin className="absolute left-3 h-4 w-4 text-gray-400 pointer-events-none" />
+              <MapPin className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
               <select
                 value={city}
                 onChange={e => { setCity(e.target.value); doSearch(searchQuery, e.target.value, cat.venueTypes) }}
-                className="appearance-none pl-9 pr-8 py-2 text-sm font-medium bg-transparent border-0 outline-none cursor-pointer text-gray-700"
+                className="appearance-none pl-9 pr-8 py-2 text-sm font-medium bg-transparent border-0 outline-none cursor-pointer text-foreground"
               >
-                {CITIES.map(c => <option key={c}>{c}</option>)}
+                {CITIES.map(c => <option key={c} className="bg-background">{c}</option>)}
               </select>
             </div>
             <Button onClick={() => doSearch(searchQuery, city, cat.venueTypes)} className="gap-1.5 rounded-xl px-5">
@@ -197,13 +201,13 @@ function ExploreContent() {
           </div>
         ) : venues.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className={`h-20 w-20 rounded-full bg-gradient-to-br ${cat.gradient} flex items-center justify-center mb-5 opacity-20`}>
-              <CatIcon className="h-10 w-10 text-white" />
+            <div className={`h-24 w-24 rounded-3xl bg-gradient-to-br ${cat.gradient} flex items-center justify-center mb-6 opacity-20`}>
+              <CatIcon className="h-12 w-12 text-white" />
             </div>
-            <p className="font-semibold text-lg text-gray-700 mb-1">Không tìm thấy địa điểm nào</p>
-            <p className="text-sm text-gray-400">Thử tìm kiếm với từ khoá khác hoặc chọn thành phố khác</p>
+            <p className="font-bold text-xl mb-2">Không tìm thấy địa điểm nào</p>
+            <p className="text-sm text-muted-foreground">Thử tìm kiếm với từ khoá khác hoặc chọn thành phố khác</p>
             {debugError && (
-              <p className="mt-4 text-xs text-red-500 bg-red-50 border border-red-200 rounded-lg px-4 py-2 max-w-md break-all">
+              <p className="mt-4 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 max-w-md break-all">
                 Debug: {debugError}
               </p>
             )}
@@ -214,39 +218,44 @@ function ExploreContent() {
               const vid = String(venue.id)
               const isFav = favorites.has(vid)
               return (
-                <div key={vid} className="bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group">
+                <div key={vid} className="glass border border-white/10 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 group">
                   {/* Image */}
-                  <div className={`h-48 bg-gradient-to-br ${cat.cardBg} relative`}>
+                  <div className={`h-52 bg-gradient-to-br ${cat.cardBg} relative overflow-hidden`}>
                     {venue.image_urls?.[0] ? (
-                      <img src={venue.image_urls[0]} alt={venue.name} className="w-full h-full object-cover" />
+                      <img src={venue.image_urls[0]} alt={venue.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <CatIcon className={`h-10 w-10 opacity-20 ${cat.textColor}`} />
+                        <CatIcon className={`h-12 w-12 opacity-20 ${cat.textColor}`} />
                       </div>
                     )}
                     {/* Favorite button */}
                     <button
                       onClick={() => toggleFavorite(vid)}
-                      className="absolute top-3 right-3 h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform"
+                      className="absolute top-3 right-3 h-10 w-10 rounded-full glass backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
                     >
-                      <Heart className={`h-4 w-4 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-gray-400"}`} />
+                      <Heart className={`h-4 w-4 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-white/70"}`} />
                     </button>
                     {/* Rating badge */}
                     {venue.avg_rating && (
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-2.5 py-1 shadow-sm">
+                      <div className="absolute bottom-3 left-3 flex items-center gap-1 glass backdrop-blur-md border border-white/20 rounded-full px-2.5 py-1">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        <span className="text-xs font-bold text-gray-700">{venue.avg_rating.toFixed(1)}</span>
+                        <span className="text-xs font-bold text-white">{venue.avg_rating.toFixed(1)}</span>
                       </div>
                     )}
+                    {/* Category badge */}
+                    <div className={`absolute top-3 left-3 flex items-center gap-1 bg-gradient-to-r ${cat.gradient} rounded-full px-2.5 py-1 opacity-90`}>
+                      <CatIcon className="h-3 w-3 text-white" />
+                      <span className="text-[10px] font-bold text-white uppercase">{cat.label}</span>
+                    </div>
                   </div>
 
                   {/* Info */}
                   <div className="p-4">
-                    <Link href={`/venue/${vid}`} className="font-bold text-base group-hover:text-primary transition-colors line-clamp-1 mb-1 block">
+                    <Link href={`/venue/${vid}`} className="font-heading font-bold text-base group-hover:text-primary transition-colors line-clamp-1 mb-1 block">
                       {venue.name}
                     </Link>
 
-                    <p className="text-sm text-gray-500 flex items-center gap-1.5 mb-3">
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5 mb-3">
                       <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
                       {venue.district ? `${venue.district}, ${venue.city}` : venue.city}
                     </p>
@@ -254,20 +263,20 @@ function ExploreContent() {
                     <div className="flex items-center justify-between">
                       <div>
                         {venue.price_per_person ? (
-                          <p className="text-sm font-semibold text-gray-800">
+                          <p className="text-sm font-bold">
                             ~{venue.price_per_person.toLocaleString()}
-                            <span className="text-xs font-normal text-gray-400">đ/người</span>
+                            <span className="text-xs font-normal text-muted-foreground">đ/người</span>
                           </p>
                         ) : (
-                          <p className="text-xs text-gray-400">Liên hệ báo giá</p>
+                          <p className="text-xs text-muted-foreground">Liên hệ báo giá</p>
                         )}
                         {venue.capacity_max && (
-                          <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                          <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                             <Users className="h-3 w-3" /> Tối đa {venue.capacity_max} người
                           </p>
                         )}
                       </div>
-                      <Button asChild size="sm" variant="outline" className="rounded-xl text-sm">
+                      <Button asChild size="sm" variant="outline" className="rounded-xl text-sm border-white/10 hover:bg-white/10">
                         <Link href={`/venue/${vid}`}>Xem chi tiết</Link>
                       </Button>
                     </div>
@@ -284,17 +293,24 @@ function ExploreContent() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={
-      <div>
-        <div className="h-[120px] bg-gradient-to-br from-blue-500 to-indigo-500 animate-pulse" />
-        <div className="container mx-auto py-8 px-4 max-w-6xl">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+    <div className="relative min-h-screen">
+      <AnimatedBackground />
+      <div className="relative z-10">
+        <Suspense fallback={
+          <div>
+            <div className="h-[120px] bg-gradient-to-br from-blue-500 to-indigo-600 animate-pulse relative overflow-hidden">
+              <div className="absolute inset-0 bg-black/20" />
+            </div>
+            <div className="container mx-auto py-8 px-4 max-w-6xl">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+              </div>
+            </div>
           </div>
-        </div>
+        }>
+          <ExploreContent />
+        </Suspense>
       </div>
-    }>
-      <ExploreContent />
-    </Suspense>
+    </div>
   )
 }

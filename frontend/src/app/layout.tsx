@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Open_Sans, Montserrat } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { QueryProvider } from "@/lib/query-provider";
@@ -7,15 +7,19 @@ import { Toaster } from "@/components/ui/toaster";
 import AppShell from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const openSans = Open_Sans({
   variable: "--font-sans",
-  subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
+});
+
+const MontserratHeading = Montserrat({
+  variable: "--font-heading",
+  subsets: ["latin", "latin-ext", "vietnamese"],
 });
 
 export const metadata: Metadata = {
   title: "Bonding – Lên kế hoạch chuyến đi hoàn hảo",
-  description: "Bonding tạo kế hoạch chuyến đi, teambuilding, hoặc du lịch gia đình chi tiết với AI",
+  description: "Bonding tạo kế hoạch chuyến đi, teambuilding, hoặc du lịch gia đình",
   icons: {
     icon: "/logoBonding.png",
     apple: "/logoBonding.png",
@@ -28,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${plusJakartaSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950">
+    <html lang="vi" className={`${openSans.variable} ${MontserratHeading.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
         <QueryProvider>
           <AuthProvider>
             <ThemeProvider

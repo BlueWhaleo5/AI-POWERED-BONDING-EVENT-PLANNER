@@ -3,10 +3,12 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Compass, Loader2, Eye, EyeOff, CheckCircle2 } from "lucide-react"
+import { Compass, Loader2, Eye, EyeOff, ArrowLeft, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
+import { AnimatedBackground } from "@/components/ui/animated-background"
+import { GlassCard } from "@/components/ui/glass-card"
 
 export default function RegisterPage() {
   const { signUp } = useAuth()
@@ -42,122 +44,147 @@ export default function RegisterPage() {
     }
   }
 
-  const features = [
-    "Tạo kế hoạch chuyến đi với AI trong 1 phút",
-    "Lưu địa điểm yêu thích, lên kế hoạch nhanh hơn",
-    "Chia sẻ link bình chọn cho cả nhóm",
-    "Xuất kế hoạch ra PDF, Excel chuyên nghiệp",
-  ]
-
   return (
-    <div className="min-h-screen flex">
-      {/* Left: Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 flex-col justify-center p-12 text-white">
-        <Compass className="h-14 w-14 mb-6 opacity-90" />
-        <h1 className="text-4xl font-bold mb-4">Bắt đầu miễn phí</h1>
-        <p className="opacity-80 mb-8 text-lg">Tạo tài khoản và trải nghiệm ngay 5 kế hoạch đầu tiên hoàn toàn miễn phí.</p>
-        <ul className="space-y-3">
-          {features.map(f => (
-            <li key={f} className="flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 mt-0.5 flex-shrink-0 opacity-80" />
-              <span className="opacity-90 text-sm">{f}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden p-4 pt-16 lg:pt-4">
+      <AnimatedBackground />
 
-      {/* Right: Form */}
-      <div className="flex-1 flex items-center justify-center p-6 overflow-y-auto">
-        <div className="w-full max-w-sm py-8">
-          <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <Compass className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">Bonding</span>
-          </div>
-          <h2 className="text-2xl font-bold mb-1">Tạo tài khoản</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Đã có tài khoản?{" "}
-            <Link href="/login" className="text-primary font-medium hover:underline">
-              Đăng nhập
-            </Link>
+      {/* Back button */}
+      <Link href="/" className="absolute top-8 left-8 flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors z-20">
+        <ArrowLeft className="h-4 w-4" /> Về trang chủ
+      </Link>
+
+      <div className="w-full max-w-5xl z-10 animate-fade-in-up flex gap-8">
+        
+        {/* Left Side: Value Prop (Desktop only) */}
+        <div className="hidden lg:flex flex-col justify-center flex-1 pr-8">
+          <Link href="/" className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/20 text-primary mb-6 shadow-xl shadow-primary/10 hover:scale-110 transition-transform">
+            <Compass className="h-8 w-8" />
+          </Link>
+          <h1 className="text-4xl lg:text-5xl font-heading font-black mb-6">Bắt đầu <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">miễn phí</span></h1>
+          <p className="text-muted-foreground text-lg mb-8 max-w-md">
+            Tạo tài khoản và trải nghiệm nền tảng quản lý sự kiện thông minh nhất.
           </p>
+          
+          <ul className="space-y-4">
+            {[
+              "Tạo kế hoạch chuyến đi với AI trong 1 phút",
+              "Lưu địa điểm yêu thích, lên kế hoạch nhanh hơn",
+              "Chia sẻ link bình chọn cho cả nhóm",
+              "Tự động tính toán ngân sách & timeline"
+            ].map(f => (
+              <li key={f} className="flex items-center gap-3">
+                <div className="rounded-full bg-primary/20 p-1">
+                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                </div>
+                <span className="font-medium">{f}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Họ và tên</label>
-              <Input
-                id="reg-fullname"
-                placeholder="Nguyễn Văn A"
-                value={form.fullName}
-                onChange={e => update("fullName", e.target.value)}
-                required
-              />
+        {/* Right Side: Form */}
+        <div className="w-full lg:w-[480px]">
+          <GlassCard className="p-8 border-white/10 shadow-2xl">
+            <div className="lg:hidden flex flex-col items-center text-center mb-8">
+              <Link href="/" className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-primary/20 text-primary mb-4">
+                <Compass className="h-6 w-6" />
+              </Link>
+              <h1 className="text-2xl font-heading font-bold mb-2">Tạo tài khoản</h1>
             </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
-              <Input
-                id="reg-email"
-                type="email"
-                placeholder="ten@email.com"
-                value={form.email}
-                onChange={e => update("email", e.target.value)}
-                required
-                autoComplete="email"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Tên nhóm / Tổ chức <span className="text-gray-400 font-normal">(tùy chọn)</span></label>
-              <Input
-                id="reg-org"
-                placeholder="Công ty ABC hoặc Gia đình Nguyễn"
-                value={form.orgName}
-                onChange={e => update("orgName", e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Mật khẩu</label>
-              <div className="relative">
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5 md:col-span-2">
+                  <label className="text-sm font-semibold ml-1">Họ và tên</label>
+                  <Input
+                    id="reg-fullname"
+                    placeholder="Nguyễn Văn A"
+                    value={form.fullName}
+                    onChange={e => update("fullName", e.target.value)}
+                    required
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold ml-1">Email</label>
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    placeholder="ten@email.com"
+                    value={form.email}
+                    onChange={e => update("email", e.target.value)}
+                    required
+                    autoComplete="email"
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold ml-1">Tên nhóm / Tổ chức</label>
+                  <Input
+                    id="reg-org"
+                    placeholder="Tùy chọn"
+                    value={form.orgName}
+                    onChange={e => update("orgName", e.target.value)}
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold ml-1">Mật khẩu</label>
+                <div className="relative">
+                  <Input
+                    id="reg-password"
+                    type={showPw ? "text" : "password"}
+                    placeholder="Tối thiểu 8 ký tự"
+                    value={form.password}
+                    onChange={e => update("password", e.target.value)}
+                    required
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50 pr-10"
+                  />
+                  <button type="button" onClick={() => setShowPw(v => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold ml-1">Xác nhận mật khẩu</label>
                 <Input
-                  id="reg-password"
-                  type={showPw ? "text" : "password"}
-                  placeholder="Tối thiểu 8 ký tự"
-                  value={form.password}
-                  onChange={e => update("password", e.target.value)}
+                  id="reg-confirm-password"
+                  type="password"
+                  placeholder="Nhập lại mật khẩu"
+                  value={form.confirmPassword}
+                  onChange={e => update("confirmPassword", e.target.value)}
                   required
-                  className="pr-10"
+                  className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                 />
-                <button type="button" onClick={() => setShowPw(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
               </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Xác nhận mật khẩu</label>
-              <Input
-                id="reg-confirm-password"
-                type="password"
-                placeholder="Nhập lại mật khẩu"
-                value={form.confirmPassword}
-                onChange={e => update("confirmPassword", e.target.value)}
-                required
-              />
-            </div>
 
-            {error && (
-              <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
-                {error}
-              </div>
-            )}
+              {error && (
+                <div className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
+                  {error}
+                </div>
+              )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-              Tạo tài khoản
-            </Button>
-            <p className="text-xs text-gray-400 text-center">
-              Bằng cách đăng ký, bạn đồng ý với{" "}
-              <Link href="#" className="underline">Điều khoản dịch vụ</Link> của chúng tôi.
-            </p>
-          </form>
+              <Button type="submit" className="w-full h-12 text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all mt-6" disabled={loading}>
+                {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : null}
+                Đăng ký ngay
+              </Button>
+              
+              <p className="text-[11px] text-muted-foreground text-center mt-4">
+                Bằng cách đăng ký, bạn đồng ý với{" "}
+                <Link href="#" className="underline hover:text-foreground">Điều khoản dịch vụ</Link> của chúng tôi.
+              </p>
+            </form>
+
+            <div className="mt-6 text-center text-sm text-muted-foreground border-t border-border/50 pt-6">
+              Đã có tài khoản?{" "}
+              <Link href="/login" className="font-bold text-foreground hover:text-primary transition-colors hover:underline">
+                Đăng nhập
+              </Link>
+            </div>
+          </GlassCard>
         </div>
       </div>
     </div>

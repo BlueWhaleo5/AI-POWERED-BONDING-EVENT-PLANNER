@@ -2,280 +2,227 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
   Calendar, Users, MapPin, Sparkles, Heart,
-  ArrowRight, CheckCircle, Star, Zap, Clock, Building2
+  ArrowRight, CheckCircle, Star, Zap, Clock, Building2, Crown
 } from "lucide-react"
+import { AnimatedBackground } from "@/components/ui/animated-background"
+import { GlassCard } from "@/components/ui/glass-card"
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-screen overflow-hidden">
-      <main className="flex-1">
+    <div className="flex flex-col min-h-screen overflow-hidden relative">
+      <AnimatedBackground />
 
+      <main className="flex-1 z-10 pt-16">
         {/* ─── Hero ─────────────────────────────────────── */}
-        <section className="relative w-full py-20 md:py-32 lg:py-40 overflow-hidden">
-          {/* Background */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,_oklch(0.93_0.05_150),_white)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,_oklch(0.2_0.05_150),_oklch(0.145_0_0))]" />
-          {/* Decorative orbs */}
-          <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-green-200/30 rounded-full blur-3xl pointer-events-none dark:bg-green-700/15" />
-          <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-emerald-200/30 rounded-full blur-3xl pointer-events-none dark:bg-emerald-700/15" />
+        <section className="relative w-full py-20 md:py-32 lg:py-40">
+          <div className="container px-4 md:px-6 mx-auto">
+            <div className="flex flex-col items-center gap-10 text-center max-w-5xl mx-auto">
 
-          <div className="relative container px-4 md:px-6 mx-auto">
-            <div className="flex flex-col items-center gap-8 text-center max-w-4xl mx-auto">
-
-              <div className="space-y-4">
-                <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl leading-[1.25]">
-                  Nền tảng quản lý
-                  <br />
-                  <span className="animate-gradient-text bg-gradient-to-r from-slate-700 via-gray-900 to-slate-800 dark:from-slate-200 dark:via-white dark:to-slate-300 bg-clip-text text-transparent">
-                    Sự kiện & Teambuilding B2B
+              {/* Headline */}
+              <div className="space-y-7">
+                <h1 className="text-6xl md:text-8xl lg:text-7xl font-heading font-black tracking-tighter leading-[1.2]">
+                  Thiết kế <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-gradient-text inline-block pb-2 pr-2">
+                    Trải Nghiệm Hoàn Hảo
                   </span>
                 </h1>
-                <p className="mx-auto max-w-[600px] text-gray-500 md:text-xl dark:text-gray-400 leading-relaxed">
-                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm Event đỉnh cao với sức mạnh của BondAI.
+                <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl leading-relaxed">
+                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm teambuilding đỉnh cao nhờ trí tuệ nhân tạo.
                 </p>
               </div>
 
               {/* CTAs */}
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                <Button asChild size="lg" className="h-12 px-8 font-semibold gap-2 text-base shadow-lg shadow-green-500/25 hover:shadow-xl hover:shadow-green-500/35 hover:-translate-y-0.5 transition-all">
+              <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <Button asChild size="lg" className="h-14 px-10 rounded-full font-bold gap-2 text-lg bg-foreground text-background hover:bg-foreground/90 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300">
                   <Link href="/register">
-                    Bắt đầu miễn phí <ArrowRight className="h-4 w-4" />
+                    Bắt đầu miễn phí <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="h-12 px-8 font-semibold text-base bg-white/80 dark:bg-white/5 backdrop-blur-sm hover:-translate-y-0.5 transition-transform">
+                <Button asChild size="lg" variant="outline" className="h-14 px-10 rounded-full font-bold text-lg glass border-border hover:-translate-y-1 transition-all duration-300">
                   <Link href="/login">Đăng nhập</Link>
                 </Button>
               </div>
 
               {/* Trust badges */}
-              <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500 font-medium">
+              <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground font-medium mt-4">
                 {["Dành cho Doanh nghiệp", "Quản lý Vendor thông minh", "Trợ lý AI 24/7"].map((text) => (
-                  <div key={text} className="flex items-center gap-1.5">
-                    <CheckCircle className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                  <div key={text} className="flex items-center gap-2">
+                    <CheckCircle className="h-5 w-5 text-primary" />
                     <span>{text}</span>
                   </div>
                 ))}
               </div>
 
-              {/* App mockup */}
-              <div className="animate-float mt-4 relative w-full max-w-2xl">
-                <div className="rounded-2xl border border-gray-200/80 dark:border-gray-700/50 shadow-2xl shadow-blue-500/10 bg-white dark:bg-slate-900 overflow-hidden">
-                  {/* Browser chrome */}
-                  <div className="flex items-center gap-1.5 px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-slate-800/60">
-                    <div className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-green-400" />
-                    <div className="flex-1 mx-4 h-5 rounded bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 flex items-center px-2.5">
-                      <span className="text-xs text-gray-400 truncate">bonding.vn/draft</span>
-                    </div>
-                  </div>
-                  {/* Content skeleton */}
-                  <div className="p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-2">
-                        <div className="h-4 w-52 bg-gray-200 dark:bg-slate-700 rounded-full" />
-                        <div className="h-3 w-32 bg-gray-100 dark:bg-slate-800 rounded-full" />
+              {/* Hero Mockup */}
+              <div className="w-full max-w-4xl mt-12 relative animate-float-reverse">
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 pointer-events-none" />
+                <GlassCard className="p-2 border-white/10 shadow-2xl">
+                  <div className="rounded-2xl overflow-hidden border border-white/5 bg-background/50">
+                    <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/5 bg-black/10">
+                      <div className="h-3 w-3 rounded-full bg-red-500/80" />
+                      <div className="h-3 w-3 rounded-full bg-yellow-500/80" />
+                      <div className="h-3 w-3 rounded-full bg-green-500/80" />
+                      <div className="ml-4 h-6 w-64 rounded-full bg-white/5 flex items-center px-3">
+                        <span className="text-[10px] text-muted-foreground">bonding.vn/ai-planner</span>
                       </div>
-                      <div className="h-8 w-28 bg-primary/15 rounded-lg" />
                     </div>
-                    {/* Tab pills */}
-                    <div className="flex gap-2">
-                      {["Địa điểm", "Timeline", "Ngân sách", "Checklist"].map((tab, i) => (
-                        <div key={tab} className={`px-3 py-1 rounded-full text-xs font-medium ${i === 0 ? "bg-primary text-white" : "bg-gray-100 dark:bg-slate-800 text-gray-400"}`}>
-                          {tab}
+                    {/* Mockup content */}
+                    <div className="p-6 md:p-10 space-y-6">
+                      <div className="flex justify-between items-start">
+                        <div className="space-y-3">
+                          <div className="h-8 w-64 bg-primary/20 rounded-lg" />
+                          <div className="h-4 w-40 bg-muted rounded-full" />
                         </div>
-                      ))}
-                    </div>
-                    {/* Venue cards skeleton */}
-                    <div className="grid grid-cols-3 gap-3">
-                      {[
-                        { color: "from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30" },
-                        { color: "from-teal-100 to-cyan-100 dark:from-teal-900/30 dark:to-cyan-900/30" },
-                        { color: "from-emerald-100 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30" },
-                      ].map(({ color }, i) => (
-                        <div key={i} className="rounded-xl border border-gray-100 dark:border-slate-700 p-3 space-y-2">
-                          <div className={`h-20 bg-gradient-to-br ${color} rounded-lg flex items-center justify-center`}>
-                            <MapPin className="h-6 w-6 text-primary/30" />
+                        <div className="h-10 w-32 rounded-full bg-secondary/20" />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {[1, 2, 3].map(i => (
+                          <div key={i} className="h-32 rounded-xl bg-white/5 border border-white/5 p-4 space-y-3">
+                            <div className="h-10 w-10 rounded-full bg-primary/20" />
+                            <div className="h-3 w-full bg-muted rounded-full" />
+                            <div className="h-3 w-2/3 bg-muted rounded-full" />
                           </div>
-                          <div className="h-2.5 w-3/4 bg-gray-200 dark:bg-slate-700 rounded-full" />
-                          <div className="h-2 w-1/2 bg-gray-100 dark:bg-slate-800 rounded-full" />
-                          <div className="h-6 w-full bg-primary/10 rounded-lg" />
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-                {/* Fade out bottom */}
-                <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white dark:from-slate-950 to-transparent pointer-events-none" />
+                </GlassCard>
               </div>
             </div>
           </div>
         </section>
 
         {/* ─── Stats bar ────────────────────────────────── */}
-        <section className="py-14 border-y border-gray-100 dark:border-gray-800 bg-white dark:bg-slate-950">
+        <section className="py-10 border-y border-white/5 bg-background/40 backdrop-blur-md">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
               {[
                 { value: "500+", label: "Sự kiện thành công", icon: Building2 },
-                { value: "Tự động", label: "Quản lý Vendor & RSVPs", icon: Clock },
-                { value: "50+", label: "Đối tác cung cấp dịch vụ", icon: MapPin },
-                { value: "4.9/5", label: "Đánh giá hài lòng", icon: Star },
+                { value: "100%", label: "Tự động hóa", icon: Zap },
+                { value: "50+", label: "Đối tác cao cấp", icon: Crown },
+                { value: "4.9/5", label: "Hài lòng", icon: Star },
               ].map(({ value, label, icon: Icon }) => (
-                <div key={label} className="flex flex-col items-center gap-1.5">
-                  <Icon className="h-5 w-5 text-slate-400 mb-1" />
-                  <div className="text-3xl font-extrabold bg-gradient-to-r from-slate-700 to-slate-900 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                <div key={label} className="flex flex-col items-center gap-2 group">
+                  <div className="p-3 rounded-2xl bg-white/5 text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div className="text-4xl font-heading font-black text-foreground">
                     {value}
                   </div>
-                  <div className="text-sm text-gray-500 font-medium">{label}</div>
+                  <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">{label}</div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ─── How it works ─────────────────────────────── */}
-        <section className="w-full py-20 bg-slate-50 dark:bg-slate-900/40">
+        {/* ─── Bento Features ─────────────────────────────── */}
+        <section id="features" className="w-full py-32">
           <div className="container px-4 md:px-6 mx-auto">
-            <div className="text-center mb-14">
-              <div className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm font-semibold mb-3 uppercase tracking-wider">
-                Quy trình tối ưu
-              </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3 tracking-tight">Tổ chức sự kiện chuyên nghiệp với BondAI</h2>
-              <p className="text-gray-500 max-w-md mx-auto">Kiểm soát mọi thứ từ ngân sách đến vendors chỉ trong một nền tảng</p>
+            <div className="text-center mb-20">
+              <h2 className="text-4xl md:text-6xl font-heading font-black mb-6 tracking-tight">Tính năng Đột phá</h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Sức mạnh của trí tuệ nhân tạo kết hợp với thiết kế UI tối giản, giúp bạn quản lý mọi thứ trong nháy mắt.</p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-10 max-w-4xl mx-auto relative">
-              {/* Connector lines (desktop only) */}
-              <div className="hidden md:block absolute top-10 left-[calc(33.3%+1rem)] right-[calc(33.3%+1rem)] h-px bg-gradient-to-r from-green-200 to-emerald-200 dark:from-green-700 dark:to-emerald-700" />
+            {/* Bento Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
 
-              {[
-                {
-                  num: "1",
-                  icon: Users,
-                  title: "Khởi tạo Yêu cầu",
-                  desc: "Xác định quy mô, ngân sách và loại hình sự kiện (Hội thảo, Teambuilding, Gala).",
-                  iconBg: "bg-slate-100 dark:bg-slate-800",
-                  iconColor: "text-slate-700 dark:text-slate-300",
-                  numBg: "bg-slate-800",
-                },
-                {
-                  num: "2",
-                  icon: Sparkles,
-                  title: "Copilot Phân bổ",
-                  desc: "AI tự động thiết kế timeline, dự toán chi phí và tìm kiếm vendors phù hợp.",
-                  iconBg: "bg-emerald-50 dark:bg-emerald-900/20",
-                  iconColor: "text-emerald-600 dark:text-emerald-400",
-                  numBg: "bg-emerald-600",
-                },
-                {
-                  num: "3",
-                  icon: Heart,
-                  title: "Quản lý & Thu thập RSVP",
-                  desc: "Theo dõi số lượng tham dự, chuyến bay, phòng khách sạn hoàn toàn tự động.",
-                  iconBg: "bg-slate-100 dark:bg-slate-800",
-                  iconColor: "text-slate-700 dark:text-slate-300",
-                  numBg: "bg-slate-800",
-                },
-              ].map(({ num, icon: Icon, title, desc, iconBg, iconColor, numBg }) => (
-                <div key={num} className="flex flex-col items-center text-center group">
-                  <div className={`relative h-20 w-20 rounded-2xl ${iconBg} flex items-center justify-center mb-5 group-hover:scale-105 transition-transform shadow-sm`}>
-                    <Icon className={`h-9 w-9 ${iconColor}`} />
-                    <span className={`absolute -top-2 -right-2 h-6 w-6 rounded-full ${numBg} text-white text-xs font-black flex items-center justify-center shadow`}>
-                      {num}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold mb-2">{title}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{desc}</p>
+              {/* Feature 1 - Large */}
+              <GlassCard hoverEffect className="md:col-span-2 md:row-span-2 group flex flex-col justify-between overflow-hidden">
+                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+                  <Sparkles className="w-48 h-48 text-primary" />
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Features ─────────────────────────────────── */}
-        <section id="features" className="w-full py-20 bg-white dark:bg-slate-950">
-          <div className="container px-4 md:px-6 mx-auto">
-            <div className="text-center mb-14">
-              <div className="inline-flex items-center gap-2 text-primary text-sm font-semibold mb-3">
-                Tính năng
-              </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Tất cả những gì bạn cần</h2>
-              <p className="text-gray-500 max-w-lg mx-auto">Từ lên kế hoạch đến bình chọn, xếp phòng, xếp xe - Bonding lo hết</p>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  icon: MapPin,
-                  title: "Địa điểm chuẩn xác",
-                  desc: "Bonding tìm kiếm địa điểm phù hợp nhất với quy mô và ngân sách của bạn.",
-                  gradient: "from-blue-500 to-cyan-500",
-                  cardBg: "from-blue-50 to-cyan-50 dark:from-blue-950/40 dark:to-cyan-950/40",
-                  border: "border-blue-100/60 dark:border-blue-800/30",
-                },
-                {
-                  icon: Calendar,
-                  title: "Lịch trình chi tiết",
-                  desc: "Timeline rõ ràng từng giờ với chi phí ước tính, có thể tùy chỉnh thoải mái.",
-                  gradient: "from-violet-500 to-purple-500",
-                  cardBg: "from-violet-50 to-purple-50 dark:from-violet-950/40 dark:to-purple-950/40",
-                  border: "border-violet-100/60 dark:border-violet-800/30",
-                },
-                {
-                  icon: Users,
-                  title: "Bình chọn nhóm",
-                  desc: "Chia sẻ link để cả nhóm bình chọn địa điểm, ngày đi và thu thập RSVP.",
-                  gradient: "from-rose-500 to-pink-500",
-                  cardBg: "from-rose-50 to-pink-50 dark:from-rose-950/40 dark:to-pink-950/40",
-                  border: "border-rose-100/60 dark:border-rose-800/30",
-                },
-                {
-                  icon: Heart,
-                  title: "Lưu yêu thích",
-                  desc: "Lưu các địa điểm yêu thích để dùng nhanh khi lên kế hoạch lần sau.",
-                  gradient: "from-amber-500 to-orange-500",
-                  cardBg: "from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40",
-                  border: "border-amber-100/60 dark:border-amber-800/30",
-                },
-              ].map(({ icon: Icon, title, desc, gradient, cardBg, border }) => (
-                <div
-                  key={title}
-                  className={`flex flex-col gap-4 p-6 rounded-2xl bg-gradient-to-br ${cardBg} border ${border} hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-default`}
-                >
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-md`}>
-                    <Icon className="h-6 w-6 text-white" />
+                <div className="space-y-4 z-10 mb-10">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/20 text-primary mb-2">
+                    <Sparkles className="h-6 w-6" />
                   </div>
-                  <div>
-                    <h3 className="text-base font-bold mb-1.5">{title}</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{desc}</p>
+                  <h3 className="text-3xl font-heading font-bold">AI Copilot Phân bổ</h3>
+                  <p className="text-lg text-muted-foreground max-w-md">
+                    Bonding tự động thiết kế timeline chi tiết, dự toán ngân sách chuẩn xác và gợi ý vendor hoàn hảo nhất cho concept sự kiện của bạn.
+                  </p>
+                </div>
+
+                {/* Visual Fake Graph/UI */}
+                <div className="mt-auto bg-black/20 rounded-2xl p-4 border border-white/5 space-y-3 z-10 group-hover:-translate-y-2 transition-transform duration-500">
+                  <div className="flex gap-2">
+                    <div className="h-2 w-1/3 bg-primary rounded-full" />
+                    <div className="h-2 w-1/4 bg-secondary rounded-full" />
+                    <div className="h-2 w-1/2 bg-accent rounded-full" />
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-2 w-1/4 bg-primary rounded-full" />
+                    <div className="h-2 w-1/2 bg-secondary rounded-full" />
                   </div>
                 </div>
-              ))}
+              </GlassCard>
+
+              {/* Feature 2 - Small */}
+              <GlassCard hoverEffect className="group">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-secondary/20 text-secondary mb-2">
+                    <Users className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-2xl font-heading font-bold">Bình chọn nhóm</h3>
+                  <p className="text-muted-foreground">
+                    Gửi link khảo sát nhanh. AI tự động tổng hợp ý kiến, thống kê RSVP và chọn ngày tối ưu nhất cho cả công ty.
+                  </p>
+                </div>
+              </GlassCard>
+
+              {/* Feature 3 - Small */}
+              <GlassCard hoverEffect className="group">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-red-500/20 text-red-500 mb-2">
+                    <MapPin className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-2xl font-heading font-bold">Địa điểm chuẩn xác</h3>
+                  <p className="text-muted-foreground">
+                    Cơ sở dữ liệu hơn 1000+ địa điểm, nhà hàng, resort được cập nhật liên tục với giá cả minh bạch.
+                  </p>
+                </div>
+              </GlassCard>
+
+              {/* Feature 4 - Long */}
+              <GlassCard hoverEffect className="md:col-span-3 flex flex-col md:flex-row items-center gap-8 p-8 group">
+                <div className="flex-1 space-y-4">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-violet-500/20 text-violet-500 mb-2">
+                    <Calendar className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-3xl font-heading font-bold">Quản lý Timeline Thời gian thực</h3>
+                  <p className="text-lg text-muted-foreground max-w-2xl">
+                    Chỉnh sửa lịch trình kéo thả dễ dàng. Mọi thay đổi lập tức được đồng bộ cho cả team. Tính toán tự động tổng thời gian và thông báo rủi ro chồng chéo.
+                  </p>
+                </div>
+                <div className="w-full md:w-1/3 flex justify-end">
+                  <Button size="lg" className="rounded-full shadow-lg hover:shadow-primary/30 gap-2">
+                    Khám phá tính năng <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </GlassCard>
+
             </div>
           </div>
         </section>
 
         {/* ─── CTA Banner ───────────────────────────────── */}
-        <section className="relative w-full py-24 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700" />
-          {/* Decorative shapes */}
-          <div className="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-white/5" />
-          <div className="absolute -bottom-10 -left-10 w-52 h-52 rounded-full bg-white/5" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-white/[0.02]" />
+        <section className="relative w-full py-32 overflow-hidden">
+          <div className="container px-4 mx-auto">
+            <GlassCard className="relative p-12 md:p-20 text-center overflow-hidden border-primary/30">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/10 to-transparent" />
 
-          <div className="relative container px-4 mx-auto text-center text-white max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 text-sm font-medium mb-6">
-              Bắt đầu ngay hôm nay
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Sẵn sàng lên kế hoạch chưa?</h2>
-            <p className="text-white/70 mb-8 text-lg max-w-sm mx-auto">
-              Đăng ký miễn phí - không cần thẻ tín dụng, không ràng buộc.
-            </p>
-            <Button asChild size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold px-10 h-12 text-base shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all">
-              <Link href="/register">
-                Tạo tài khoản miễn phí <ArrowRight className="h-4 w-4 ml-1" />
-              </Link>
-            </Button>
+              <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
+                <h2 className="text-4xl md:text-6xl font-heading font-black mb-6">Sẵn sàng vươn tầm Sự Kiện?</h2>
+                <p className="text-xl text-muted-foreground mb-10">
+                  Đăng ký miễn phí ngay hôm nay. Trải nghiệm sức mạnh của thiết kế đẳng cấp và trí tuệ nhân tạo.
+                </p>
+                <Button asChild size="lg" className="h-16 px-12 rounded-full text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all shadow-xl shadow-primary/30">
+                  <Link href="/register">
+                    Tạo tài khoản miễn phí <Zap className="h-5 w-5 ml-2 fill-current" />
+                  </Link>
+                </Button>
+              </div>
+            </GlassCard>
           </div>
         </section>
 

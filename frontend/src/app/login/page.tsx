@@ -3,10 +3,12 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Compass, Loader2, Eye, EyeOff } from "lucide-react"
+import { Compass, Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
+import { AnimatedBackground } from "@/components/ui/animated-background"
+import { GlassCard } from "@/components/ui/glass-card"
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -32,34 +34,27 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left: Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 flex-col items-center justify-center p-12 text-white">
-        <Compass className="h-16 w-16 mb-6 opacity-90" />
-        <h1 className="text-4xl font-bold mb-4 text-center">Chào mừng trở lại!</h1>
-        <p className="text-lg opacity-80 text-center max-w-sm">
-          Lên kế hoạch chuyến đi hoàn hảo cho gia đình, nhóm bạn hay công ty – chỉ trong 1 phút với Bonding.
-        </p>
-      </div>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden p-4">
+      <AnimatedBackground />
 
-      {/* Right: Form */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <Compass className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">Bonding</span>
-          </div>
-          <h2 className="text-2xl font-bold mb-1">Đăng nhập</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Chưa có tài khoản?{" "}
-            <Link href="/register" className="text-primary font-medium hover:underline">
-              Đăng ký ngay
-            </Link>
-          </p>
+      {/* Back button */}
+      <Link href="/" className="absolute top-8 left-8 flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors z-20">
+        <ArrowLeft className="h-4 w-4" /> Về trang chủ
+      </Link>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
+      <div className="w-full max-w-md z-10 animate-fade-in-up">
+        <div className="flex flex-col items-center mb-8 text-center">
+          <Link href="/" className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/20 text-primary mb-6 shadow-xl shadow-primary/10 hover:scale-110 transition-transform">
+            <Compass className="h-8 w-8" />
+          </Link>
+          <h1 className="text-3xl font-heading font-bold mb-2">Chào mừng trở lại!</h1>
+          <p className="text-muted-foreground">Đăng nhập để tiếp tục lên kế hoạch.</p>
+        </div>
+
+        <GlassCard className="p-8 border-white/10 shadow-2xl">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold ml-1">Email</label>
               <Input
                 id="login-email"
                 type="email"
@@ -68,10 +63,14 @@ export default function LoginPage() {
                 onChange={e => setEmail(e.target.value)}
                 required
                 autoComplete="email"
+                className="h-12 bg-background/50 border-white/10 focus-visible:ring-primary/50"
               />
             </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Mật khẩu</label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between ml-1">
+                <label className="text-sm font-semibold">Mật khẩu</label>
+                <Link href="#" className="text-xs text-primary hover:underline font-medium">Quên mật khẩu?</Link>
+              </div>
               <div className="relative">
                 <Input
                   id="login-password"
@@ -81,30 +80,37 @@ export default function LoginPage() {
                   onChange={e => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="pr-10"
+                  className="h-12 bg-background/50 border-white/10 focus-visible:ring-primary/50 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+              <div className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
                 {error}
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            <Button type="submit" className="w-full h-12 text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all mt-4" disabled={loading}>
+              {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : null}
               Đăng nhập
             </Button>
           </form>
-        </div>
+
+          <div className="mt-8 text-center text-sm text-muted-foreground">
+            Chưa có tài khoản?{" "}
+            <Link href="/register" className="font-bold text-foreground hover:text-primary transition-colors hover:underline">
+              Đăng ký ngay
+            </Link>
+          </div>
+        </GlassCard>
       </div>
     </div>
   )

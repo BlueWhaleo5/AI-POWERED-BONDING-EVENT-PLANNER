@@ -549,39 +549,59 @@ function DraftPlanContent() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-24 px-4 flex flex-col items-center justify-center">
-        <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-        <h2 className="text-2xl font-semibold">Đang lên đề xuất kế hoạch cho bạn...</h2>
-        <p className="text-gray-500">Vui lòng chờ một lát</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5 relative">
+        <div className="fixed inset-0 -z-10 bg-background">
+          <div className="absolute top-1/4 left-1/3 w-[600px] h-[500px] bg-primary/5 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-3xl" />
+        </div>
+        <div className="relative">
+          <div className="h-20 w-20 rounded-3xl glass border border-white/10 flex items-center justify-center shadow-2xl shadow-primary/20">
+            <Loader2 className="h-10 w-10 text-primary animate-spin" />
+          </div>
+        </div>
+        <div className="text-center">
+          <h2 className="text-2xl font-heading font-black mb-2">Đang lên đề xuất kế hoạch...</h2>
+          <p className="text-muted-foreground">AI đang phân tích yêu cầu của bạn. Vui lòng chờ một lát.</p>
+        </div>
+        <div className="flex gap-1.5">
+          {[0,1,2].map(i => <div key={i} className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{animationDelay: `${i*0.15}s`}} />)}
+        </div>
       </div>
     )
   }
 
   if (error || !proposal) {
     return (
-      <div className="container mx-auto py-24 px-4 text-center">
-        <h2 className="text-2xl font-bold text-red-500 mb-2">Lỗi</h2>
-        <p>{error || "Không tìm thấy kế hoạch"}</p>
+      <div className="min-h-screen flex flex-col items-center justify-center text-center px-4">
+        <div className="h-20 w-20 rounded-3xl glass border border-red-500/20 flex items-center justify-center mb-6 shadow-xl shadow-red-500/10">
+          <span className="text-4xl">⚠️</span>
+        </div>
+        <h2 className="text-2xl font-heading font-black text-red-400 mb-2">Có lỗi xảy ra</h2>
+        <p className="text-muted-foreground">{error || "Không tìm thấy kế hoạch"}</p>
       </div>
     )
   }
 
   return (
     <>
+      {/* Ambient BG */}
+      <div className="fixed inset-0 -z-10 bg-background">
+        <div className="absolute top-0 left-1/3 w-[600px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[400px] bg-secondary/5 rounded-full blur-3xl pointer-events-none" />
+      </div>
+
       <div className="container mx-auto py-8 px-4">
+        {/* ─── Title + Actions ─── */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-semibold text-primary">Bản đề xuất</span>
-            </div>
+            <p className="text-sm font-semibold text-primary mb-1 uppercase tracking-wider">Bản đề xuất AI</p>
             {isEditing ? (
-              <Input className="text-3xl font-bold h-12 w-[400px]" value={proposal.title} onChange={(e) => setProposal({ ...proposal, title: e.target.value })} />
+              <Input className="text-3xl font-heading font-black h-12 w-[400px] bg-background/50 border-white/10" value={proposal.title} onChange={(e) => setProposal({ ...proposal, title: e.target.value })} />
             ) : (
-              <h1 className="text-3xl font-bold">{proposal.title}</h1>
+              <h1 className="text-3xl font-heading font-black">{proposal.title}</h1>
             )}
           </div>
           <div className="flex flex-col gap-3 items-end">
-            {/* Presence Bar */}
             <PresenceBar
               connected={connected}
               presence={presence}
@@ -591,70 +611,75 @@ function DraftPlanContent() {
               {canEdit && (
                 isEditing ? (
                   <>
-                    <Button variant="outline" onClick={() => setIsEditing(false)}>Hủy</Button>
-                    <Button onClick={handleSave} disabled={saving}>
+                    <Button variant="outline" onClick={() => setIsEditing(false)} className="border-white/10 hover:bg-white/10">Hủy</Button>
+                    <Button onClick={handleSave} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20">
                       {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
                     </Button>
                   </>
                 ) : (
-                  <Button variant="outline" onClick={() => setIsEditing(true)}>Chỉnh sửa</Button>
+                  <Button variant="outline" onClick={() => setIsEditing(true)} className="border-white/10 hover:bg-white/10">Chỉnh sửa</Button>
                 )
               )}
               {canEdit && (
-                <Button onClick={handleShare} className="bg-green-600 hover:bg-green-700 text-white"><Share2 className="w-4 h-4 mr-2" />Chia sẻ</Button>
+                <Button onClick={handleShare} className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20">
+                  <Share2 className="w-4 h-4 mr-2" />Chia sẻ
+                </Button>
               )}
-              <Button onClick={() => handleExport("pdf")} variant="outline"><Download className="w-4 h-4 mr-2" /> Xuất PDF</Button>
+              <Button onClick={() => handleExport("pdf")} variant="outline" className="border-white/10 hover:bg-white/10">
+                <Download className="w-4 h-4 mr-2" /> Xuất PDF
+              </Button>
             </div>
           </div>
         </div>
 
+        {/* ─── Co-editor Panel ─── */}
         {isCreator && (
-          <div className="mb-6 p-4 bg-white dark:bg-slate-950 border rounded-xl shadow-sm flex flex-wrap items-center gap-3">
+          <div className="mb-6 p-4 glass border border-white/10 rounded-2xl flex flex-wrap items-center gap-3">
             <UserPlus className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">Đồng biên tập:</span>
+            <span className="text-sm font-semibold">Đồng biên tập:</span>
             {proposalMeta?.co_editor_id ? (
-              <span className="flex items-center gap-2 text-sm bg-blue-50 text-primary px-3 py-1 rounded-full">
+              <span className="flex items-center gap-2 text-sm bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full">
                 Đã chỉ định
-                <button onClick={handleRemoveCoEditor} disabled={savingCoEditor} className="hover:text-red-500">
+                <button onClick={handleRemoveCoEditor} disabled={savingCoEditor} className="hover:text-red-400 transition-colors">
                   <X className="w-3 h-3" />
                 </button>
               </span>
             ) : (
               <>
                 <Input
-                  className="h-8 w-64"
+                  className="h-8 w-64 bg-background/50 border-white/10"
                   placeholder="Email người đồng biên tập"
                   value={coEditorEmail}
                   onChange={(e) => setCoEditorEmail(e.target.value)}
                 />
-                <Button size="sm" onClick={handleSetCoEditor} disabled={savingCoEditor || !coEditorEmail.trim()}>
+                <Button size="sm" onClick={handleSetCoEditor} disabled={savingCoEditor || !coEditorEmail.trim()} className="h-8">
                   {savingCoEditor ? <Loader2 className="w-4 h-4 animate-spin" /> : "Thêm"}
                 </Button>
               </>
             )}
-            <span className="text-xs text-gray-400">Chỉ người tạo và đồng biên tập được sửa kế hoạch này.</span>
+            <span className="text-xs text-muted-foreground">Chỉ người tạo và đồng biên tập được sửa kế hoạch này.</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 min-w-0">
-            <div className="bg-white dark:bg-slate-950 border rounded-xl shadow-sm h-full">
+            <div className="glass border border-white/10 rounded-2xl shadow-xl h-full overflow-hidden">
               <Tabs defaultValue="venues" className="w-full" onValueChange={handleTabChange}>
-                <div className="border-b px-4 py-2 bg-slate-50 dark:bg-slate-900 rounded-t-xl overflow-x-auto scrollbar-hide">
-                  <TabsList className="bg-transparent inline-flex whitespace-nowrap">
-                    <TabsTrigger value="venues" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Địa điểm</TabsTrigger>
-                    <TabsTrigger value="timeline" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Lịch trình</TabsTrigger>
-                    <TabsTrigger value="vendors" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Nhà cung cấp</TabsTrigger>
-                    <TabsTrigger value="budget" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Ngân sách</TabsTrigger>
-                    <TabsTrigger value="checklist" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">Checklist</TabsTrigger>
-                    <TabsTrigger value="suggestions" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
+                <div className="border-b border-white/5 px-4 py-2 bg-white/5 overflow-x-auto scrollbar-hide">
+                  <TabsList className="bg-transparent inline-flex whitespace-nowrap gap-1 h-auto p-1">
+                    <TabsTrigger value="venues" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">Địa điểm</TabsTrigger>
+                    <TabsTrigger value="timeline" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">Lịch trình</TabsTrigger>
+                    <TabsTrigger value="vendors" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">Nhà cung cấp</TabsTrigger>
+                    <TabsTrigger value="budget" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">Ngân sách</TabsTrigger>
+                    <TabsTrigger value="checklist" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">Checklist</TabsTrigger>
+                    <TabsTrigger value="suggestions" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">
                       Đề xuất
-                      {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-primary text-white rounded-full px-1.5">{suggestions.length}</span>}
+                      {suggestions.length > 0 && <span className="ml-1.5 text-xs bg-white text-primary rounded-full px-1.5 font-bold">{suggestions.length}</span>}
                     </TabsTrigger>
-                    <TabsTrigger value="comments" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
+                    <TabsTrigger value="comments" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg text-muted-foreground hover:text-foreground transition-all">
                       Bình luận
                     </TabsTrigger>
-                    <TabsTrigger value="votes" className="data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm bg-blue-100 text-primary font-semibold ml-4">
+                    <TabsTrigger value="votes" className="rounded-lg ml-4 data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-lg bg-secondary/10 text-secondary font-semibold transition-all">
                       Bình chọn
                     </TabsTrigger>
                   </TabsList>
@@ -791,7 +816,7 @@ function DraftPlanContent() {
 
                   {/* EXPLORER SIDEBAR */}
                   <div className="lg:col-span-1 hidden md:block">
-                    <div className="sticky top-24 bg-slate-50 dark:bg-slate-900/50 border rounded-xl p-5 shadow-sm h-[calc(100vh-120px)] flex flex-col">
+                     <div className="sticky top-24 glass border border-white/10 rounded-2xl p-5 shadow-xl h-[calc(100vh-120px)] flex flex-col">
                       <h3 className="font-semibold text-[15px] mb-3 flex items-center gap-2 flex-shrink-0">
                         <Search className="h-4 w-4 text-primary" /> Khám phá địa điểm
                       </h3>
