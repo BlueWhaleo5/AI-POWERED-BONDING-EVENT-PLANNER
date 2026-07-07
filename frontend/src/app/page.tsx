@@ -27,7 +27,7 @@ export default function LandingPage() {
                   </span>
                 </h1>
                 <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl leading-relaxed">
-                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm teambuilding đỉnh cao nhờ trí tuệ nhân tạo.
+                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm teambuilding cùng Bonding
                 </p>
               </div>
 
@@ -122,7 +122,6 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6 mx-auto">
             <div className="text-center mb-20">
               <h2 className="text-4xl md:text-6xl font-heading font-black mb-6 tracking-tight">Tính năng Đột phá</h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Sức mạnh của trí tuệ nhân tạo kết hợp với thiết kế UI tối giản, giúp bạn quản lý mọi thứ trong nháy mắt.</p>
             </div>
 
             {/* Bento Grid */}
@@ -214,7 +213,7 @@ export default function LandingPage() {
               <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
                 <h2 className="text-4xl md:text-6xl font-heading font-black mb-6">Sẵn sàng vươn tầm Sự Kiện?</h2>
                 <p className="text-xl text-muted-foreground mb-10">
-                  Đăng ký miễn phí ngay hôm nay. Trải nghiệm sức mạnh của thiết kế đẳng cấp và trí tuệ nhân tạo.
+                  Đăng ký miễn phí ngay hôm nay!
                 </p>
                 <Button asChild size="lg" className="h-16 px-12 rounded-full text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all shadow-xl shadow-primary/30">
                   <Link href="/register">
