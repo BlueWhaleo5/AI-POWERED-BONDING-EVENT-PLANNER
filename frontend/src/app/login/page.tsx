@@ -48,7 +48,7 @@ export default function LoginPage() {
             <Compass className="h-8 w-8" />
           </Link>
           <h1 className="text-3xl font-heading font-bold mb-2">Chào mừng trở lại!</h1>
-          <p className="text-muted-foreground">Đăng nhập để tiếp tục lên kế hoạch.</p>
+          <p className="text-muted-foreground">Đăng nhập để tiếp tục lên kế hoạch</p>
         </div>
 
         <GlassCard className="p-8 border-white/10 shadow-2xl">

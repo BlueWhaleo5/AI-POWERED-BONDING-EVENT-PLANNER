@@ -19,6 +19,7 @@ import {
   Heart, PlusCircle, FolderOpen, ShieldCheck, Crown
 } from "lucide-react"
 import { ModeToggle } from "@/components/mode-toggle"
+import { ChatbotBubble } from "@/components/chatbot-bubble"
 
 const EXPLORE_CATEGORIES = [
   { label: "Nghỉ dưỡng", href: "/explore?type=resort", icon: Home },
@@ -183,7 +184,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* ─── Page Content ────────────────────────────────────── */}
-      <main className="flex-1">{children}</main>
+      {/* pt-[88px]: navbar is fixed top-4 (16px) + h-16 (64px) + 8px buffer = 88px */}
+      <main className="flex-1 pt-[88px]">{children}</main>
+
+      {/* ─── ChatBot Bubble ────────────────────────────────────── */}
+      <ChatbotBubble pageContext={pathname || undefined} />
 
       {/* ─── Footer ──────────────────────────────────────────── */}
       <footer className="border-t bg-white dark:bg-slate-900 py-6 mt-auto">

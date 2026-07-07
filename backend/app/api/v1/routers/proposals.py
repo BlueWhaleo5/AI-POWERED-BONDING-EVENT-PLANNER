@@ -39,7 +39,7 @@ router = APIRouter(prefix="/proposals", tags=["Proposals"])
 
 def _require_editor(proposal: Proposal, current_user: User) -> None:
     """Only the creator or the designated co-editor may mutate a plan."""
-    if current_user.id not in (proposal.created_by, proposal.co_editor_id):
+    if current_user.id not in (proposal.created_by, proposal.co_editor_id) and current_user.email != proposal.co_editor_email:
         raise HTTPException(status_code=403, detail="Chỉ người tạo hoặc đồng biên tập mới được chỉnh sửa kế hoạch này")
 
 
@@ -161,9 +161,16 @@ async def _run_proposal_generation(proposal_id: str) -> None:
             proposal.generation_time_seconds = round(time.time() - start, 2)
             await db.commit()
         except Exception as e:
+            import traceback
+            err_detail = f"{type(e).__name__}: {str(e)}"
             proposal.status = "failed"
-            proposal.error_message = str(e)
+            proposal.error_message = err_detail
             await db.commit()
+            # Log full traceback to error.log for debugging
+            with open("error.log", "a", encoding="utf-8") as f:
+                f.write(f"=== Proposal Generation Failed (id={proposal_id}) ===\n")
+                traceback.print_exc(file=f)
+                f.write(f"Error: {err_detail}\n\n")
 
 
 @router.get("/public/{token}")
@@ -473,7 +480,7 @@ async def update_proposal(
     return proposal
 
 
-@router.post("/{proposal_id}/co-editor", response_model=ProposalResponse)
+@router.post("/{proposal_id}/co-editor")
 async def set_co_editor(
     proposal_id: uuid.UUID,
     payload: CoEditorSet,
@@ -488,18 +495,44 @@ async def set_co_editor(
     if current_user.id != proposal.created_by:
         raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được chỉ định đồng biên tập")
 
-    user_res = await db.execute(select(User).where(User.email == payload.email, User.org_id == current_user.org_id))
+    user_res = await db.execute(select(User).where(User.email == payload.email))
     co_editor = user_res.scalar_one_or_none()
+    
     if not co_editor:
-        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng với email này trong tổ chức")
+        from app.core.security import hash_password
+        import uuid
+        co_editor = User(
+            org_id=current_user.org_id,
+            email=payload.email,
+            hashed_password=hash_password(str(uuid.uuid4())),
+            full_name=payload.email,
+            role="viewer"
+        )
+        db.add(co_editor)
+        await db.flush()
 
     proposal.co_editor_id = co_editor.id
+        
     await db.commit()
     await db.refresh(proposal)
-    return proposal
+
+    # Send invitation email
+    from app.services.email import send_invitation_email
+    proposal_link = f"http://localhost:3000/plan/draft?id={proposal.id}"
+    inviter_name = current_user.full_name or current_user.email
+    send_invitation_email(payload.email, inviter_name, proposal_link)
+
+    return {
+        "id": str(proposal.id),
+        "created_by": str(proposal.created_by),
+        "co_editor_id": str(proposal.co_editor_id),
+        "co_editor_email": proposal.co_editor_email,
+        "co_editor_name": co_editor.full_name,
+        "status": proposal.status,
+    }
 
 
-@router.delete("/{proposal_id}/co-editor", response_model=ProposalResponse)
+@router.delete("/{proposal_id}/co-editor")
 async def remove_co_editor(
     proposal_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
@@ -514,9 +547,17 @@ async def remove_co_editor(
         raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được gỡ đồng biên tập")
 
     proposal.co_editor_id = None
+    proposal.co_editor_email = None
     await db.commit()
     await db.refresh(proposal)
-    return proposal
+    return {
+        "id": str(proposal.id),
+        "created_by": str(proposal.created_by),
+        "co_editor_id": None,
+        "co_editor_email": None,
+        "co_editor_name": None,
+        "status": proposal.status,
+    }
 
 
 @router.post("/{proposal_id}/share", response_model=VoteSessionResponse)

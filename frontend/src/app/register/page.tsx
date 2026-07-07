@@ -54,7 +54,7 @@ export default function RegisterPage() {
       </Link>
 
       <div className="w-full max-w-5xl z-10 animate-fade-in-up flex gap-8">
-        
+
         {/* Left Side: Value Prop (Desktop only) */}
         <div className="hidden lg:flex flex-col justify-center flex-1 pr-8">
           <Link href="/" className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/20 text-primary mb-6 shadow-xl shadow-primary/10 hover:scale-110 transition-transform">
@@ -62,12 +62,12 @@ export default function RegisterPage() {
           </Link>
           <h1 className="text-4xl lg:text-5xl font-heading font-black mb-6">Bắt đầu <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">miễn phí</span></h1>
           <p className="text-muted-foreground text-lg mb-8 max-w-md">
-            Tạo tài khoản và trải nghiệm nền tảng quản lý sự kiện thông minh nhất.
+            Tạo tài khoản và trải nghiệm nền tảng quản lý sự kiện
           </p>
-          
+
           <ul className="space-y-4">
             {[
-              "Tạo kế hoạch chuyến đi với AI trong 1 phút",
+              "Tạo kế hoạch chuyến đi với Bonding trong 1 phút",
               "Lưu địa điểm yêu thích, lên kế hoạch nhanh hơn",
               "Chia sẻ link bình chọn cho cả nhóm",
               "Tự động tính toán ngân sách & timeline"
@@ -171,10 +171,10 @@ export default function RegisterPage() {
                 {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : null}
                 Đăng ký ngay
               </Button>
-              
+
               <p className="text-[11px] text-muted-foreground text-center mt-4">
                 Bằng cách đăng ký, bạn đồng ý với{" "}
-                <Link href="#" className="underline hover:text-foreground">Điều khoản dịch vụ</Link> của chúng tôi.
+                <Link href="#" className="underline hover:text-foreground">Điều khoản dịch vụ</Link> của chúng tôi
               </p>
             </form>
 

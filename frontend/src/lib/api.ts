@@ -237,7 +237,7 @@ export async function getProposal(id: string) {
 export async function smartModifyProposal(id: string, message: string) {
   const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/smart-modify`, {
     method: "POST",
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ user_request: message }),
   });
   return res.json();
 }
@@ -370,4 +370,29 @@ export async function getPublicComments(token: string, itemRef?: string) {
   const res = await fetch(`${API_BASE_URL}/proposals/public/${token}/comments${qs}`);
   if (!res.ok) throw new Error("Không thể tải bình luận");
   return res.json();
+}
+
+// ─── ChatBot API ────────────────────────────────────────────────────────────
+
+export async function sendChatMessage(
+  message: string,
+  options?: {
+    context?: string;
+    history?: Array<{ role: "user" | "assistant"; content: string }>;
+  }
+) {
+  const res = await fetch(`${API_BASE_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      context: options?.context,
+      history: options?.history ?? [],
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Không thể kết nối AI");
+  }
+  return res.json() as Promise<{ reply: string; model_used: string }>;
 }

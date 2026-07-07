@@ -102,7 +102,7 @@ function PricingContent() {
 
   useEffect(() => {
     if (showSuccess) setToast({ type: "ok", text: "Thanh toán thành công! Tài khoản của bạn đã được nâng cấp lên Pro!" });
-    if (showCanceled) setToast({ type: "err", text: "Thanh toán đã bị huỷ. Bạn vẫn đang dùng gói Free." });
+    if (showCanceled) setToast({ type: "err", text: "Thanh toán đã bị huỷ. Bạn vẫn đang dùng gói Free" });
   }, [showSuccess, showCanceled]);
 
   // Fetch current subscription status

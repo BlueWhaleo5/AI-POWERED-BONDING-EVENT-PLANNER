@@ -31,22 +31,37 @@ def _set_auth_cookie(response: Response, token: str) -> None:
 async def register(payload: UserRegister, response: Response, db: AsyncSession = Depends(get_db)):
     # Check duplicate email
     existing = await db.execute(select(User).where(User.email == payload.email))
-    if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Email already registered")
+    existing_user = existing.scalar_one_or_none()
+    
+    if existing_user:
+        if existing_user.role == "viewer" and existing_user.full_name == existing_user.email:
+            # Upgrade temporary account to full account
+            org = Organization(name=payload.org_name)
+            db.add(org)
+            await db.flush()
+            
+            existing_user.org_id = org.id
+            existing_user.hashed_password = hash_password(payload.password)
+            existing_user.full_name = payload.full_name
+            existing_user.role = "admin"
+            user = existing_user
+        else:
+            raise HTTPException(status_code=400, detail="Email already registered")
+    else:
+        # Create org + user atomically
+        org = Organization(name=payload.org_name)
+        db.add(org)
+        await db.flush()
 
-    # Create org + user atomically
-    org = Organization(name=payload.org_name)
-    db.add(org)
-    await db.flush()
-
-    user = User(
-        org_id=org.id,
-        email=payload.email,
-        hashed_password=hash_password(payload.password),
-        full_name=payload.full_name,
-        role="admin",  # first user of org is admin
-    )
-    db.add(user)
+        user = User(
+            org_id=org.id,
+            email=payload.email,
+            hashed_password=hash_password(payload.password),
+            full_name=payload.full_name,
+            role="admin",  # first user of org is admin
+        )
+        db.add(user)
+        
     await db.commit()
     await db.refresh(user)
 

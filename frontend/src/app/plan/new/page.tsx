@@ -62,9 +62,9 @@ export default function NewPlanPage() {
       const { generateProposal } = await import("@/lib/api")
       const teamSize = parseInt(formData.pax) || 1;
       const budgetTotal = parseBudget(formData.budget, budgetType, teamSize);
-      if (teamSize > 10000) { alert("Số lượng người tham gia không được vượt quá 10.000 người."); setLoading(false); return; }
+      if (teamSize > 10000) { alert("Số lượng người tham gia không được vượt quá 10.000 người"); setLoading(false); return; }
       const budgetPerPerson = budgetTotal / teamSize;
-      if (budgetPerPerson < 500000) { alert("Ngân sách mỗi người tối thiểu phải từ 500.000 VNĐ."); setLoading(false); return; }
+      if (budgetPerPerson < 500000) { alert("Ngân sách mỗi người tối thiểu phải từ 500.000 VNĐ"); setLoading(false); return; }
       const inputMatrix = {
         budget_total: budgetTotal,
         team_size: teamSize,
@@ -78,7 +78,7 @@ export default function NewPlanPage() {
       else { alert("Failed to generate plan."); setLoading(false) }
     } catch (err: any) {
       if (err.message?.includes("FREE_PLAN_LIMIT")) { setFreeLimitHit(true) }
-      else { alert(err.message || "Error generating plan.") }
+      else { alert(err.message || "Error generating plan") }
       setLoading(false)
     }
   }
@@ -107,14 +107,14 @@ export default function NewPlanPage() {
             <br />trong 30 giây
           </h1>
           <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
-            Bonding phân tích ngân sách, số lượng và yêu cầu của bạn để thiết kế timeline chi tiết, dự toán hoàn chỉnh và gợi ý vendor tốt nhất.
+            Bonding phân tích ngân sách, số lượng và yêu cầu của bạn để thiết kế timeline chi tiết, dự toán hoàn chỉnh và gợi ý vendor tốt nhất
           </p>
           <div className="space-y-5">
             {[
-              { icon: Banknote, title: "Ngân sách tối ưu", desc: "Phân bổ chi phí thông minh theo từng hạng mục." },
-              { icon: MapPin, title: "Địa điểm chuẩn xác", desc: "Gợi ý dựa trên khu vực, quy mô và loại hình sự kiện." },
-              { icon: Clock, title: "Timeline chi tiết", desc: "Lịch trình theo giờ, không bỏ sót bất kỳ khâu nào." },
-              { icon: Users, title: "Quản lý RSVP", desc: "Theo dõi tham dự, phòng ở, phương tiện di chuyển." },
+              { icon: Banknote, title: "Ngân sách tối ưu", desc: "Phân bổ chi phí thông minh theo từng hạng mục" },
+              { icon: MapPin, title: "Địa điểm chuẩn xác", desc: "Gợi ý dựa trên khu vực, quy mô và loại hình sự kiện" },
+              { icon: Clock, title: "Timeline chi tiết", desc: "Lịch trình theo giờ, không bỏ sót bất kỳ khâu nào" },
+              { icon: Users, title: "Quản lý RSVP", desc: "Theo dõi tham dự, phòng ở, phương tiện di chuyển" },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex items-start gap-4">
                 <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -134,7 +134,7 @@ export default function NewPlanPage() {
           <GlassCard className="p-8 border-white/10 shadow-2xl">
             <div className="mb-8">
               <h2 className="text-2xl font-heading font-bold mb-1">Tạo Kế Hoạch Mới</h2>
-              <p className="text-muted-foreground text-sm">Điền các thông tin bên dưới, AI sẽ lo phần còn lại.</p>
+              <p className="text-muted-foreground text-sm">Điền các thông tin bên dưới, AI sẽ lo phần còn lại</p>
             </div>
 
             {freeLimitHit && (
@@ -142,7 +142,7 @@ export default function NewPlanPage() {
                 <Crown className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-amber-400">Đã đạt giới hạn tài khoản Free!</p>
-                  <p className="text-sm text-amber-400/70 mt-0.5">Bạn đã dùng hết kế hoạch miễn phí. Nâng cấp để tiếp tục.</p>
+                  <p className="text-sm text-amber-400/70 mt-0.5">Bạn đã dùng hết kế hoạch miễn phí. Nâng cấp hoặc xóa kế hoạch cũ để tiếp tục</p>
                   <Button asChild size="sm" className="mt-3 bg-amber-500 hover:bg-amber-600 gap-1 h-8 text-xs">
                     <Link href="/profile?tab=subscription">
                       <Crown className="h-3 w-3" /> Nâng cấp Pro
@@ -255,7 +255,7 @@ export default function NewPlanPage() {
                 {loading ? (
                   <><Loader2 className="h-5 w-5 animate-spin" /> Đang thiết kế đề xuất...</>
                 ) : (
-                  <><Sparkles className="h-5 w-5" /> Tạo Kế Hoạch với AI</>
+                  <><Sparkles className="h-5 w-5" /> Tạo kế hoạch với Bonding</>
                 )}
               </Button>
             </form>

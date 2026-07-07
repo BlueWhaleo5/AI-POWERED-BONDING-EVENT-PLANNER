@@ -54,7 +54,7 @@ function ProfileContent() {
       // Invalidate auth/me để React Query tự refresh thông tin user mới
       const { queryClient } = await import("@/lib/query-client")
       queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
-      toast({ title: "Đã lưu hồ sơ", description: "Thông tin cá nhân đã được cập nhật." })
+      toast({ title: "Đã lưu hồ sơ", description: "Thông tin cá nhân đã được cập nhật" })
     } catch (e: any) {
       toast({ title: "Lỗi", description: e.message, variant: "destructive" })
     } finally {

@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Loader2, Sparkles, MapPin, Clock, Banknote, ListChecks, ThumbsUp, MessageSquare, Send } from "lucide-react"
+import { Loader2, Sparkles, MapPin, Clock, Banknote, ListChecks, ThumbsUp, MessageSquare, Send, ExternalLink } from "lucide-react"
 import { API_BASE_URL, getPublicSuggestions, suggestVenue, toggleSuggestionVote, getPublicComments, addPublicComment } from "@/lib/api"
+import Link from "next/link"
 import { VoteNotificationBell } from "@/components/vote/VoteNotificationBell"
 import { useVoteSocket } from "@/hooks/use-vote-socket"
 
@@ -173,7 +174,7 @@ function PublicPlanViewContent() {
           <div className="flex-1 text-center space-y-2">
             <h1 className="text-3xl font-bold text-primary">{proposal?.title || "Kế hoạch chuyến đi"}</h1>
             {proposal?.executive_summary && <p className="text-gray-500 max-w-2xl mx-auto">{proposal.executive_summary}</p>}
-            <p className="text-xs text-gray-400">Bạn đang xem ở chế độ chỉ xem — không thể chỉnh sửa kế hoạch.</p>
+            <p className="text-xs text-gray-400">Bạn đang xem ở chế độ chỉ xem - không thể chỉnh sửa kế hoạch</p>
           </div>
           <div className="flex-shrink-0 mt-1 ml-4">
             <VoteNotificationBell token={token as string} realtimeNotifications={realtimeNotifications} />
@@ -208,8 +209,15 @@ function PublicPlanViewContent() {
               <TabsContent value="venues" className="mt-0 outline-none">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {proposal?.recommended_venues?.map((v: any, idx: number) => (
-                    <div key={idx} className="border rounded-xl p-4">
-                      <h3 className="font-bold text-lg mb-1">{v.venue_name}</h3>
+                    <div key={v.venue_id || idx} className="border rounded-xl p-4 hover:border-primary/40 transition-colors">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <h3 className="font-bold text-lg">{v.venue_name}</h3>
+                        {v.venue_id && /^[0-9a-f]{8}-[0-9a-f]{4}/.test(v.venue_id) && (
+                          <Link href={`/venue/${v.venue_id}`} target="_blank" className="text-primary hover:text-primary/80 flex-shrink-0" title="Xem chi tiết">
+                            <ExternalLink className="h-4 w-4" />
+                          </Link>
+                        )}
+                      </div>
                       <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
                       <div className="flex items-center text-xs text-primary font-medium">
                         <MapPin className="h-3 w-3 mr-1" /> Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
@@ -328,7 +336,7 @@ function PublicPlanViewContent() {
                   {commentsLoading ? (
                     <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
                   ) : comments.length === 0 ? (
-                    <p className="text-center py-8 text-gray-500">Chưa có bình luận trong mục này.</p>
+                    <p className="text-center py-8 text-gray-500">Chưa có bình luận trong mục này</p>
                   ) : (
                     comments.map((c: any) => (
                       <div key={c.id} className="border rounded-lg p-3 bg-white shadow-sm">

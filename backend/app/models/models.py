@@ -166,6 +166,8 @@ class Proposal(Base):
     # Second person allowed to edit this plan (content, share, allocate, delete).
     # Only the creator can set/unset this.
     co_editor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    co_editor_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
 
     # Input from HR
     input_matrix: Mapped[dict] = mapped_column(JSONB, nullable=False)

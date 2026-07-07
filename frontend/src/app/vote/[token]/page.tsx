@@ -146,21 +146,27 @@ export default function PublicVotePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                {proposal?.recommended_venues?.map((v: any, idx: number) => (
-                  <div
-                    key={idx}
-                    onClick={() => setFormData({ ...formData, venue_id: v.venue_id })}
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${formData.venue_id === v.venue_id ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
-                      }`}
-                  >
-                    <h3 className="font-bold text-lg mb-1">{v.venue_name}</h3>
-                    <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
-                    <div className="flex items-center text-xs text-primary font-medium">
-                      <MapPin className="h-3 w-3 mr-1" />
-                      Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
+                {proposal?.recommended_venues?.map((v: any, idx: number) => {
+                  const isSelected = formData.venue_id === v.venue_id
+                  return (
+                    <div
+                      key={v.venue_id || `venue-${idx}`}
+                      onClick={() => setFormData({ ...formData, venue_id: v.venue_id })}
+                      className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${isSelected ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                        }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-bold text-lg mb-1">{v.venue_name}</h3>
+                        {isSelected && <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />}
+                      </div>
+                      <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
+                      <div className="flex items-center text-xs text-primary font-medium">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </CardContent>
           </Card>

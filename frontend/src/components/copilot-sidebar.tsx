@@ -38,8 +38,8 @@ export function CopilotSidebar({ proposalId, proposal, setProposal, canEdit }: C
 
     try {
       const updatedProposal = await smartModifyProposal(proposalId, userMsg)
-      setProposal(updatedProposal.content)
-      setMessages(prev => [...prev, { role: "assistant", content: "Tôi đã cập nhật kế hoạch theo yêu cầu của bạn! Hãy kiểm tra lại các mục Lịch trình, Ngân sách hoặc Vendors nhé." }])
+      setProposal(updatedProposal.updated_proposal)
+      setMessages(prev => [...prev, { role: "assistant", content: updatedProposal.reply || "Tôi đã cập nhật kế hoạch theo yêu cầu của bạn!" }])
       toast({ title: "Thành công", description: "Đã áp dụng thay đổi từ AI Copilot." })
     } catch (err: any) {
       toast({ title: "Lỗi", description: err.message || "Lỗi khi gọi AI Copilot.", variant: "destructive" })

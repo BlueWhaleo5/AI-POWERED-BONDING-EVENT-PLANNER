@@ -641,6 +641,104 @@ async def import_city(
     return saved
 
 
+async def import_local_city(
+    city_slug: str,
+    local_dir: str,
+    limit: int = 0,
+    dry_run: bool = False,
+) -> int:
+    """Import sources for one city slug from a local directory."""
+    canonical_city = CITY_SLUG_MAP.get(city_slug)
+    if not canonical_city:
+        print(f"[SKIP] Unknown city slug: {city_slug}")
+        return 0
+
+    local_path = Path(local_dir)
+    if not local_path.exists():
+        print(f"[SKIP] Local dir not found: {local_dir}")
+        return 0
+
+    # Determine filename mapping
+    file_map = {
+        "ho-chi-minh": "ho-chi-minh.csv",
+        "da-nang": "da-nang.csv",
+        "vung-tau": "ba-ria-vung-tau.csv",
+    }
+    
+    filename = file_map.get(city_slug, f"{city_slug}.csv")
+    filepath = local_path / filename
+
+    if not filepath.exists():
+        print(f"[SKIP] File not found: {filepath}")
+        return 0
+
+    print(f"\n  Reading {filepath}  (format: csv)...")
+    with open(filepath, "rb") as f:
+        data = f.read()
+
+    all_venues: list[dict] = []
+    try:
+        for v in _iter_csv_rows(data, canonical_city):
+            all_venues.append(v)
+    except Exception as e:
+        print(f"  [ERROR] Failed to parse {filepath}: {e}")
+        return 0
+        
+    print(f"  Parsed {len(all_venues)} records from {filename}")
+
+    if not all_venues:
+        print(f"[{city_slug}] No venues parsed.")
+        return 0
+
+    # Dedup within this batch
+    before_dedup = len(all_venues)
+    all_venues = _dedup(all_venues)
+    print(f"\n  Dedup: {before_dedup} → {len(all_venues)} unique venues")
+
+    # Apply limit
+    if limit > 0 and len(all_venues) > limit:
+        all_venues = all_venues[:limit]
+        print(f"  Limit applied: keeping first {limit}")
+
+    # Apply category fallbacks
+    _apply_category_fallbacks(all_venues)
+
+    # Assign fallback images
+    no_img_count = 0
+    for v in all_venues:
+        if not v.get("image_urls"):
+            v["image_urls"] = [get_fallback_url(v.get("venue_types", []))]
+            no_img_count += 1
+    if no_img_count:
+        print(f"  Fallback images assigned to {no_img_count} image-less venues")
+
+    # Compute data quality scores
+    for v in all_venues:
+        v["data_quality_score"] = _compute_data_quality_score(v)
+
+    avg_quality = sum(v["data_quality_score"] for v in all_venues) / len(all_venues)
+    has_images  = sum(1 for v in all_venues if v.get("image_urls"))
+    has_rating  = sum(1 for v in all_venues if v.get("avg_rating"))
+    has_lat     = sum(1 for v in all_venues if v.get("latitude"))
+
+    print(f"\n  === {canonical_city} ({len(all_venues)} venues) ===")
+    print(f"  Has images  : {has_images}/{len(all_venues)}")
+    print(f"  Has rating  : {has_rating}/{len(all_venues)}")
+    print(f"  Has lat/lon : {has_lat}/{len(all_venues)}")
+    print(f"  Avg quality : {avg_quality:.2f}")
+
+    if dry_run:
+        print("  [DRY RUN] Skipping DB save.")
+        return 0
+
+    # Save to PostgreSQL
+    async with AsyncSessionLocal() as db:
+        saved = await save_venues_to_db(all_venues, db)
+
+    print(f"  Saved {saved}/{len(all_venues)} venues to PostgreSQL (embeddings queued)")
+    return saved
+
+
 async def main():
     parser = argparse.ArgumentParser(
         description="Import Google Maps Scraper datasets from MinIO into PostgreSQL + Qdrant"
@@ -664,6 +762,12 @@ async def main():
         action="store_true",
         help="Parse and show stats without writing to DB.",
     )
+    parser.add_argument(
+        "--local-dir",
+        type=str,
+        default="",
+        help="Path to local directory containing CSV files (e.g. ../data). If provided, will read from local instead of MinIO.",
+    )
     args = parser.parse_args()
 
     if sys.platform == "win32":
@@ -686,12 +790,20 @@ async def main():
         print(f"\n{'='*60}")
         print(f"CITY: {slug} ({CITY_SLUG_MAP.get(slug, '?')})")
         print("=" * 60)
-        saved = await import_city(
-            city_slug=slug,
-            client=client,
-            limit=args.limit,
-            dry_run=args.dry_run,
-        )
+        if args.local_dir:
+            saved = await import_local_city(
+                city_slug=slug,
+                local_dir=args.local_dir,
+                limit=args.limit,
+                dry_run=args.dry_run,
+            )
+        else:
+            saved = await import_city(
+                city_slug=slug,
+                client=client,
+                limit=args.limit,
+                dry_run=args.dry_run,
+            )
         total_saved += saved
 
     print(f"\n{'='*60}")

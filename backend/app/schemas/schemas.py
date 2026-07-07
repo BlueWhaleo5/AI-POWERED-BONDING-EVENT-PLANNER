@@ -157,6 +157,9 @@ class ProposalResponse(BaseModel):
     share_token: Optional[str] = None
     created_by: uuid.UUID
     co_editor_id: Optional[uuid.UUID] = None
+    co_editor_email: Optional[str] = None
+    error_message: Optional[str] = None
+    generation_time_seconds: Optional[float] = None
     created_at: datetime
     updated_at: datetime
 
@@ -194,7 +197,8 @@ class ProposalUpdate(BaseModel):
 class VoteSubmit(BaseModel):
     voter_name: str = Field(min_length=1, max_length=101)
     venue_id: Optional[uuid.UUID] = None
-    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    # rating: None is allowed (voter may skip rating); validate range only when provided
+    rating: Optional[int] = None
     voted_date: Optional[str] = None
     feedback: Optional[str] = None
     is_attending: bool = True

@@ -14,10 +14,10 @@ import {
 } from "lucide-react"
 
 const STATUS_MAP: Record<string, { label: string; icon: any; textColor: string; bg: string; bar: string; glow: string }> = {
-  done:       { label: "Hoàn thành", icon: CheckCircle2, textColor: "text-emerald-400", bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",  bar: "bg-emerald-500",  glow: "shadow-emerald-500/20" },
-  processing: { label: "Đang xử lý", icon: Loader2,     textColor: "text-blue-400",    bg: "bg-blue-500/10 text-blue-400 border-blue-500/20",          bar: "bg-blue-500",     glow: "shadow-blue-500/20" },
-  pending:    { label: "Chờ xử lý",  icon: Clock,       textColor: "text-amber-400",   bg: "bg-amber-500/10 text-amber-400 border-amber-500/20",       bar: "bg-amber-500",    glow: "shadow-amber-500/20" },
-  failed:     { label: "Thất bại",   icon: AlertCircle, textColor: "text-red-400",     bg: "bg-red-500/10 text-red-400 border-red-500/20",            bar: "bg-red-500",      glow: "shadow-red-500/20" },
+  done: { label: "Hoàn thành", icon: CheckCircle2, textColor: "text-emerald-400", bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", bar: "bg-emerald-500", glow: "shadow-emerald-500/20" },
+  processing: { label: "Đang xử lý", icon: Loader2, textColor: "text-blue-400", bg: "bg-blue-500/10 text-blue-400 border-blue-500/20", bar: "bg-blue-500", glow: "shadow-blue-500/20" },
+  pending: { label: "Chờ xử lý", icon: Clock, textColor: "text-amber-400", bg: "bg-amber-500/10 text-amber-400 border-amber-500/20", bar: "bg-amber-500", glow: "shadow-amber-500/20" },
+  failed: { label: "Thất bại", icon: AlertCircle, textColor: "text-red-400", bg: "bg-red-500/10 text-red-400 border-red-500/20", bar: "bg-red-500", glow: "shadow-red-500/20" },
 }
 
 const CARD_GRADIENTS = [
@@ -122,7 +122,7 @@ export default function DashboardPage() {
                     <span className={usedSlots >= maxSlots ? "text-red-400" : "text-foreground"}>{usedSlots}</span>
                     <span className="text-muted-foreground font-normal text-base">/{maxSlots}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground mb-2">sự kiện đã dùng</div>
+                  <div className="text-xs text-muted-foreground mb-2">sự kiện đã tạo</div>
                   <div className="h-1.5 bg-white/5 rounded-full overflow-hidden w-full">
                     <div
                       className={`h-full rounded-full transition-all ${usedSlots >= maxSlots ? "bg-red-500" : "bg-primary"}`}
@@ -161,7 +161,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <p className="font-bold text-amber-400">Bạn đã đạt giới hạn tài khoản Free</p>
-                  <p className="text-sm text-amber-400/70 mt-0.5">Nâng cấp lên gói Pro để tạo không giới hạn kế hoạch và mở khóa tính năng cao cấp.</p>
+                  <p className="text-sm text-amber-400/70 mt-0.5">Nâng cấp lên gói Pro để tạo không giới hạn kế hoạch và mở khóa tính năng cao cấp</p>
                 </div>
               </div>
               <Button asChild className="bg-amber-500 hover:bg-amber-600 gap-1.5 flex-shrink-0 rounded-full text-white">
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                 </div>
                 <h2 className="text-2xl font-heading font-black mb-3">Chưa có sự kiện nào</h2>
                 <p className="text-muted-foreground mb-7 leading-relaxed">
-                  Tạo sự kiện đầu tiên! Copilot AI sẽ giúp bạn lập kế hoạch, dự toán ngân sách và tìm vendor phù hợp.
+                  Tạo sự kiện đầu tiên! Bonding sẽ giúp bạn lập kế hoạch, dự toán ngân sách và tìm vendor phù hợp.
                 </p>
                 <Button asChild size="lg" className="gap-2 rounded-full px-8 font-bold bg-foreground text-background hover:bg-foreground/90 shadow-lg hover:shadow-xl transition-all">
                   <Link href="/plan/new">

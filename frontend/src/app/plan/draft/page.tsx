@@ -44,6 +44,7 @@ function DraftPlanContent() {
 
   // Co-editor (chỉ creator được quản lý)
   const [coEditorEmail, setCoEditorEmail] = useState("")
+  const [coEditorName, setCoEditorName] = useState("")
   const [savingCoEditor, setSavingCoEditor] = useState(false)
 
   // Đề xuất từ nhóm (qua link vote)
@@ -157,9 +158,15 @@ function DraftPlanContent() {
           setProposalInputMatrix(data.input_matrix)
           // Lưu created_by/co_editor_id để tính quyền chỉnh sửa
           setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+          if (data.co_editor_id) {
+            setCoEditorName(data.co_editor_id)
+          }
           setLoading(false)
         } else if (data.status === "failed") {
-          setError("Tạo kế hoạch thất bại. Vui lòng thử lại.")
+          const errMsg = data.error_message
+            ? `Tạo kế hoạch thất bại: ${data.error_message}`
+            : "Tạo kế hoạch thất bại. Vui lòng thử lại."
+          setError(errMsg)
           setLoading(false)
         } else {
           // Poll again in 3 seconds
@@ -235,8 +242,9 @@ function DraftPlanContent() {
     try {
       const data = await setCoEditor(proposalId, coEditorEmail.trim())
       setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+      setCoEditorName(data.co_editor_name || data.co_editor_id || "")
       setCoEditorEmail("")
-      toast({ title: "Thành công", description: "Đã thêm đồng biên tập." })
+      toast({ title: "Thành công", description: `Đã thêm "${data.co_editor_name || coEditorEmail}" làm đồng biên tập.` })
     } catch (err: any) {
       toast({ title: "Lỗi", description: err.message || "Không thể thêm đồng biên tập.", variant: "destructive" })
     } finally {
@@ -267,6 +275,7 @@ function DraftPlanContent() {
     try {
       const data = await removeCoEditor(proposalId)
       setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+      setCoEditorName("")
       toast({ title: "Thành công", description: "Đã gỡ đồng biên tập." })
     } catch (err: any) {
       toast({ title: "Lỗi", description: err.message || "Không thể gỡ đồng biên tập.", variant: "destructive" })
@@ -300,7 +309,7 @@ function DraftPlanContent() {
       }
     ]
     setProposal({ ...proposal, recommended_venues: newVenues })
-    toast({ title: "Đã áp dụng", description: `Đã thêm "${s.venue_name}" vào danh sách địa điểm. Nhớ bấm Lưu để giữ thay đổi.` })
+    toast({ title: "Đã áp dụng", description: `Đã thêm "${s.venue_name}" vào danh sách địa điểm. Nhớ bấm Lưu để giữ thay đổi` })
   }
 
   const fetchComments = useCallback(async () => {
@@ -324,7 +333,7 @@ function DraftPlanContent() {
       setNewComment("")
       await fetchComments()
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message || "Không thể gửi bình luận.", variant: "destructive" })
+      toast({ title: "Lỗi", description: err.message || "Không thể gửi bình luận", variant: "destructive" })
     } finally {
       setPostingComment(false)
     }
@@ -534,12 +543,12 @@ function DraftPlanContent() {
       setIsEditing(false)
       toast({
         title: "Thành công",
-        description: "Đã lưu thay đổi kế hoạch.",
+        description: "Đã lưu thay đổi kế hoạch",
       })
     } catch (err: any) {
       toast({
         title: "Lỗi",
-        description: err.message || "Không thể lưu kế hoạch.",
+        description: err.message || "Không thể lưu kế hoạch",
         variant: "destructive"
       })
     } finally {
@@ -561,10 +570,10 @@ function DraftPlanContent() {
         </div>
         <div className="text-center">
           <h2 className="text-2xl font-heading font-black mb-2">Đang lên đề xuất kế hoạch...</h2>
-          <p className="text-muted-foreground">AI đang phân tích yêu cầu của bạn. Vui lòng chờ một lát.</p>
+          <p className="text-muted-foreground">Bonding đang phân tích yêu cầu của bạn. Vui lòng chờ một lát</p>
         </div>
         <div className="flex gap-1.5">
-          {[0,1,2].map(i => <div key={i} className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{animationDelay: `${i*0.15}s`}} />)}
+          {[0, 1, 2].map(i => <div key={i} className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />)}
         </div>
       </div>
     )
@@ -594,7 +603,7 @@ function DraftPlanContent() {
         {/* ─── Title + Actions ─── */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <p className="text-sm font-semibold text-primary mb-1 uppercase tracking-wider">Bản đề xuất AI</p>
+            <p className="text-sm font-semibold text-primary mb-1 uppercase tracking-wider">Bản đề xuất</p>
             {isEditing ? (
               <Input className="text-3xl font-heading font-black h-12 w-[400px] bg-background/50 border-white/10" value={proposal.title} onChange={(e) => setProposal({ ...proposal, title: e.target.value })} />
             ) : (
@@ -639,8 +648,8 @@ function DraftPlanContent() {
             <span className="text-sm font-semibold">Đồng biên tập:</span>
             {proposalMeta?.co_editor_id ? (
               <span className="flex items-center gap-2 text-sm bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full">
-                Đã chỉ định
-                <button onClick={handleRemoveCoEditor} disabled={savingCoEditor} className="hover:text-red-400 transition-colors">
+                <span className="font-medium">{coEditorName || "Đồng biên tập"}</span>
+                <button onClick={handleRemoveCoEditor} disabled={savingCoEditor} className="hover:text-red-400 transition-colors" title="Gỡ đồng biên tập">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -686,637 +695,637 @@ function DraftPlanContent() {
                 </div>
 
                 <div className="p-4">
-              {/* VENUES */}
-              <TabsContent value="venues" className="mt-0 outline-none">
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                      <TableRow>
-                        <TableHead className="w-[250px]">Tên địa điểm</TableHead>
-                        <TableHead>Lý do đề xuất</TableHead>
-                        <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
-                        <TableHead>Điểm nổi bật</TableHead>
-                        {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {proposal.recommended_venues.map((venue: any, idx: number) => (
-                        <TableRow key={idx}>
-                          <TableCell>
-                            {isEditing ? (
-                              <Input value={venue.venue_name} onChange={(e) => handleVenueChange(idx, 'venue_name', e.target.value)} />
-                            ) : (
-                              <Link href={`/venue/${venue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
-                                {venue.venue_name}
-                              </Link>
-                            )}
-                          </TableCell>
-                          <TableCell>{isEditing ? <Input value={venue.why_recommended} onChange={(e) => handleVenueChange(idx, 'why_recommended', e.target.value)} /> : venue.why_recommended}</TableCell>
-                          <TableCell>{isEditing ? <Input type="number" value={venue.estimated_cost} onChange={(e) => handleVenueChange(idx, 'estimated_cost', Number(e.target.value))} /> : venue.estimated_cost?.toLocaleString()}</TableCell>
-                          <TableCell>{isEditing ? <Input value={venue.highlights.join(", ")} onChange={(e) => handleVenueChange(idx, 'highlights', e.target.value.split(", "))} /> : venue.highlights.join(", ")}</TableCell>
-                          {isEditing && (
-                            <TableCell className="text-center">
-                              <Button variant="destructive" size="sm" onClick={() => removeVenue(idx)}>Xóa</Button>
-                            </TableCell>
-                          )}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                {isEditing && (
-                  <div className="mt-4">
-                    <Button variant="outline" onClick={addVenue}>+ Thêm địa điểm đề xuất</Button>
-                  </div>
-                )}
-              </TabsContent>
+                  {/* VENUES */}
+                  <TabsContent value="venues" className="mt-0 outline-none">
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                          <TableRow>
+                            <TableHead className="w-[250px]">Tên địa điểm</TableHead>
+                            <TableHead>Lý do đề xuất</TableHead>
+                            <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
+                            <TableHead>Điểm nổi bật</TableHead>
+                            {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {proposal.recommended_venues.map((venue: any, idx: number) => (
+                            <TableRow key={idx}>
+                              <TableCell>
+                                {isEditing ? (
+                                  <Input value={venue.venue_name} onChange={(e) => handleVenueChange(idx, 'venue_name', e.target.value)} />
+                                ) : (
+                                  <Link href={`/venue/${venue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
+                                    {venue.venue_name}
+                                  </Link>
+                                )}
+                              </TableCell>
+                              <TableCell>{isEditing ? <Input value={venue.why_recommended} onChange={(e) => handleVenueChange(idx, 'why_recommended', e.target.value)} /> : venue.why_recommended}</TableCell>
+                              <TableCell>{isEditing ? <Input type="number" value={venue.estimated_cost} onChange={(e) => handleVenueChange(idx, 'estimated_cost', Number(e.target.value))} /> : venue.estimated_cost?.toLocaleString()}</TableCell>
+                              <TableCell>{isEditing ? <Input value={venue.highlights.join(", ")} onChange={(e) => handleVenueChange(idx, 'highlights', e.target.value.split(", "))} /> : venue.highlights.join(", ")}</TableCell>
+                              {isEditing && (
+                                <TableCell className="text-center">
+                                  <Button variant="destructive" size="sm" onClick={() => removeVenue(idx)}>Xóa</Button>
+                                </TableCell>
+                              )}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    {isEditing && (
+                      <div className="mt-4">
+                        <Button variant="outline" onClick={addVenue}>+ Thêm địa điểm đề xuất</Button>
+                      </div>
+                    )}
+                  </TabsContent>
 
-              {/* TIMELINE */}
-              <TabsContent value="timeline" className="mt-0 outline-none">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <div className="lg:col-span-2">
-                    {proposal.schedule.map((day: any, dIdx: number) => (
-                      <div key={dIdx} className="mb-8">
-                        <div className="flex items-center justify-between mb-4">
-                          <h3 className="font-semibold text-lg text-primary">Ngày {day.day}</h3>
-                          {isEditing && (
-                            <Button variant="destructive" size="sm" onClick={() => removeTimelineDay(dIdx)}>Xóa Ngày</Button>
-                          )}
-                        </div>
-                        <div className="rounded-md border">
-                          <Table>
-                            <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                              <TableRow>
-                                <TableHead className="w-[120px]">Thời gian</TableHead>
-                                <TableHead>Hoạt động</TableHead>
-                                <TableHead>Địa điểm</TableHead>
-                                <TableHead className="w-[120px]">Thời lượng</TableHead>
-                                <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
-                                {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {day.timeline.map((item: any, iIdx: number) => (
-                                <TableRow key={iIdx}>
-                                  <TableCell>{isEditing ? <Input value={item.time} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'time', e.target.value)} /> : item.time}</TableCell>
-                                  <TableCell>
-                                    {isEditing ? (
-                                      <Input value={item.activity} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'activity', e.target.value)} />
-                                    ) : (
-                                      <button
-                                        onClick={() => (item.description || item.tips) ? setSelectedActivity({ ...item, dayLabel: `Ngày ${day.day}` }) : null}
-                                        className={`text-left font-medium text-sm ${item.description || item.tips ? 'text-primary hover:underline cursor-pointer' : 'cursor-default'}`}
-                                      >
-                                        {item.activity}
-                                        {(item.description || item.tips) && <Info className="inline h-3 w-3 ml-1 opacity-60" />}
-                                      </button>
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {isEditing ? (
-                                      <Input value={item.venue_name || ""} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'venue_name', e.target.value)} />
-                                    ) : (
-                                      (() => {
-                                        const matchingVenue = proposal.recommended_venues.find((v: any) => v.venue_name === item.venue_name);
-                                        return matchingVenue ? (
-                                          <Link href={`/venue/${matchingVenue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
-                                            {item.venue_name}
-                                          </Link>
+                  {/* TIMELINE */}
+                  <TabsContent value="timeline" className="mt-0 outline-none">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                      <div className="lg:col-span-2">
+                        {proposal.schedule.map((day: any, dIdx: number) => (
+                          <div key={dIdx} className="mb-8">
+                            <div className="flex items-center justify-between mb-4">
+                              <h3 className="font-semibold text-lg text-primary">Ngày {day.day}</h3>
+                              {isEditing && (
+                                <Button variant="destructive" size="sm" onClick={() => removeTimelineDay(dIdx)}>Xóa Ngày</Button>
+                              )}
+                            </div>
+                            <div className="rounded-md border">
+                              <Table>
+                                <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                                  <TableRow>
+                                    <TableHead className="w-[120px]">Thời gian</TableHead>
+                                    <TableHead>Hoạt động</TableHead>
+                                    <TableHead>Địa điểm</TableHead>
+                                    <TableHead className="w-[120px]">Thời lượng</TableHead>
+                                    <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
+                                    {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {day.timeline.map((item: any, iIdx: number) => (
+                                    <TableRow key={iIdx}>
+                                      <TableCell>{isEditing ? <Input value={item.time} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'time', e.target.value)} /> : item.time}</TableCell>
+                                      <TableCell>
+                                        {isEditing ? (
+                                          <Input value={item.activity} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'activity', e.target.value)} />
                                         ) : (
-                                          item.venue_name || "-"
-                                        );
-                                      })()
-                                    )}
-                                  </TableCell>
-                                  <TableCell>{isEditing ? <Input type="number" value={item.duration_minutes} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'duration_minutes', Number(e.target.value))} /> : `${item.duration_minutes} phút`}</TableCell>
-                                  <TableCell>{isEditing ? <Input type="number" value={item.estimated_cost} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'estimated_cost', Number(e.target.value))} /> : item.estimated_cost?.toLocaleString()}</TableCell>
-                                  {isEditing && (
-                                    <TableCell className="text-center">
-                                      <Button variant="destructive" size="sm" onClick={() => removeTimelineItem(dIdx, iIdx)}>Xóa</Button>
-                                    </TableCell>
-                                  )}
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </div>
+                                          <button
+                                            onClick={() => (item.description || item.tips) ? setSelectedActivity({ ...item, dayLabel: `Ngày ${day.day}` }) : null}
+                                            className={`text-left font-medium text-sm ${item.description || item.tips ? 'text-primary hover:underline cursor-pointer' : 'cursor-default'}`}
+                                          >
+                                            {item.activity}
+                                            {(item.description || item.tips) && <Info className="inline h-3 w-3 ml-1 opacity-60" />}
+                                          </button>
+                                        )}
+                                      </TableCell>
+                                      <TableCell>
+                                        {isEditing ? (
+                                          <Input value={item.venue_name || ""} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'venue_name', e.target.value)} />
+                                        ) : (
+                                          (() => {
+                                            const matchingVenue = proposal.recommended_venues.find((v: any) => v.venue_name === item.venue_name);
+                                            return matchingVenue ? (
+                                              <Link href={`/venue/${matchingVenue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
+                                                {item.venue_name}
+                                              </Link>
+                                            ) : (
+                                              item.venue_name || "-"
+                                            );
+                                          })()
+                                        )}
+                                      </TableCell>
+                                      <TableCell>{isEditing ? <Input type="number" value={item.duration_minutes} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'duration_minutes', Number(e.target.value))} /> : `${item.duration_minutes} phút`}</TableCell>
+                                      <TableCell>{isEditing ? <Input type="number" value={item.estimated_cost} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'estimated_cost', Number(e.target.value))} /> : item.estimated_cost?.toLocaleString()}</TableCell>
+                                      {isEditing && (
+                                        <TableCell className="text-center">
+                                          <Button variant="destructive" size="sm" onClick={() => removeTimelineItem(dIdx, iIdx)}>Xóa</Button>
+                                        </TableCell>
+                                      )}
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                            {isEditing && (
+                              <div className="mt-4">
+                                <Button variant="outline" onClick={() => addTimelineItem(dIdx)}>+ Thêm hoạt động</Button>
+                              </div>
+                            )}
+                          </div>
+                        ))}
                         {isEditing && (
-                          <div className="mt-4">
-                            <Button variant="outline" onClick={() => addTimelineItem(dIdx)}>+ Thêm hoạt động</Button>
+                          <div className="mt-4 border-t pt-4">
+                            <Button onClick={addTimelineDay}>+ Thêm Ngày Mới</Button>
                           </div>
                         )}
                       </div>
-                    ))}
-                    {isEditing && (
-                      <div className="mt-4 border-t pt-4">
-                        <Button onClick={addTimelineDay}>+ Thêm Ngày Mới</Button>
-                      </div>
-                    )}
-                  </div>
 
-                  {/* EXPLORER SIDEBAR */}
-                  <div className="lg:col-span-1 hidden md:block">
-                     <div className="sticky top-24 glass border border-white/10 rounded-2xl p-5 shadow-xl h-[calc(100vh-120px)] flex flex-col">
-                      <h3 className="font-semibold text-[15px] mb-3 flex items-center gap-2 flex-shrink-0">
-                        <Search className="h-4 w-4 text-primary" /> Khám phá địa điểm
-                      </h3>
+                      {/* EXPLORER SIDEBAR */}
+                      <div className="lg:col-span-1 hidden md:block">
+                        <div className="sticky top-24 glass border border-white/10 rounded-2xl p-5 shadow-xl h-[calc(100vh-120px)] flex flex-col">
+                          <h3 className="font-semibold text-[15px] mb-3 flex items-center gap-2 flex-shrink-0">
+                            <Search className="h-4 w-4 text-primary" /> Khám phá địa điểm
+                          </h3>
 
-                      <div className="flex-shrink-0 space-y-3 mb-4">
-                        <div className="relative">
-                          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-                          <Input
-                            placeholder="Tìm quán ăn, nơi vui chơi..."
-                            className="pl-9 bg-white"
-                            value={explorerQuery}
-                            onChange={(e) => setExplorerQuery(e.target.value)}
-                          />
-                        </div>
-                        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                          {["Tất cả", "Nghỉ dưỡng", "Ăn uống", "Vui chơi", "Giải trí", "Dịch vụ"].map(cat => (
-                            <button
-                              key={cat}
-                              onClick={() => setExplorerCategory(cat)}
-                              className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors ${explorerCategory === cat
-                                ? "bg-primary text-primary-foreground shadow-sm"
-                                : "bg-white border text-gray-600 hover:bg-gray-100"
-                                }`}
-                            >
-                              {cat}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex-1 overflow-y-auto space-y-3 pr-1 scrollbar-thin">
-                        {explorerLoading ? (
-                          <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                            <Loader2 className="h-6 w-6 animate-spin mb-2" />
-                            <span className="text-xs">Đang tìm kiếm...</span>
-                          </div>
-                        ) : explorerVenues.length > 0 ? (
-                          explorerVenues.map((item: any, idx: number) => {
-                            const venue = item.venue || item;
-                            return (
-                              <div key={idx} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30 group">
-                                <div className="flex items-start justify-between gap-2 mb-1">
-                                  <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
-                                  <button
-                                    onClick={() => handleCopyVenueName(venue.name)}
-                                    className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
-                                    title="Copy tên địa điểm"
-                                  >
-                                    <Copy className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-
-                                {venue.price_per_person > 0 && (
-                                  <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
-                                    <Banknote className="h-3 w-3" />
-                                    ~{venue.price_per_person.toLocaleString()} VNĐ
-                                  </div>
-                                )}
-
-                                <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.address}</p>
-
-                                <div className="flex flex-wrap gap-1">
-                                  {venue.venue_types?.slice(0, 2).map((t: string, i: number) => (
-                                    <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
-                                      {t}
-                                    </span>
-                                  ))}
-                                  {venue.avg_rating && (
-                                    <span className="text-[9px] font-medium bg-yellow-50 text-yellow-700 px-1.5 py-0.5 rounded">
-                                      ★ {venue.avg_rating}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            )
-                          })
-                        ) : (
-                          <div className="text-center py-8">
-                            <p className="text-xs text-gray-500 mb-4 px-2">Không tìm thấy địa điểm nào với từ khóa này. Dưới đây là các đề xuất ban đầu:</p>
-                            <div className="space-y-3 text-left">
-                              {proposal.recommended_venues.map((venue: any, idx: number) => (
-                                <div key={`rec-${idx}`} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30">
-                                  <div className="flex items-start justify-between gap-2 mb-1">
-                                    <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.venue_name}</div>
-                                    <button
-                                      onClick={() => handleCopyVenueName(venue.venue_name)}
-                                      className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
-                                      title="Copy tên địa điểm"
-                                    >
-                                      <Copy className="h-3.5 w-3.5" />
-                                    </button>
-                                  </div>
-                                  {venue.estimated_cost > 0 && (
-                                    <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
-                                      <Banknote className="h-3 w-3" />
-                                      ~{venue.estimated_cost.toLocaleString()} VNĐ
-                                    </div>
-                                  )}
-                                  <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.why_recommended}</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {venue.highlights.slice(0, 2).map((h: string, i: number) => (
-                                      <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
-                                        {h}
-                                      </span>
-                                    ))}
-                                    {venue.highlights.length > 2 && (
-                                      <span className="text-[9px] font-medium bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
-                                        +{venue.highlights.length - 2}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
+                          <div className="flex-shrink-0 space-y-3 mb-4">
+                            <div className="relative">
+                              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                              <Input
+                                placeholder="Tìm quán ăn, nơi vui chơi..."
+                                className="pl-9 bg-white"
+                                value={explorerQuery}
+                                onChange={(e) => setExplorerQuery(e.target.value)}
+                              />
+                            </div>
+                            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                              {["Tất cả", "Nghỉ dưỡng", "Ăn uống", "Vui chơi", "Giải trí", "Dịch vụ"].map(cat => (
+                                <button
+                                  key={cat}
+                                  onClick={() => setExplorerCategory(cat)}
+                                  className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors ${explorerCategory === cat
+                                    ? "bg-primary text-primary-foreground shadow-sm"
+                                    : "bg-white border text-gray-600 hover:bg-gray-100"
+                                    }`}
+                                >
+                                  {cat}
+                                </button>
                               ))}
                             </div>
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </TabsContent>
 
-              {/* VENDORS */}
-              <TabsContent value="vendors" className="mt-0 outline-none">
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                      <TableRow>
-                        <TableHead className="w-[300px]">Loại Vendor / Tên dịch vụ</TableHead>
-                        <TableHead className="w-[200px]">Chi phí ước tính (VNĐ)</TableHead>
-                        <TableHead>Ghi chú / Yêu cầu</TableHead>
-                        {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {proposal.estimated_vendors && proposal.estimated_vendors.map((vendor: any, idx: number) => (
-                        <TableRow key={idx}>
-                          <TableCell>
-                            {isEditing ? (
-                              <Input value={vendor.type} onChange={(e) => handleVendorChange(idx, 'type', e.target.value)} placeholder="Ví dụ: Xe 45 chỗ" />
-                            ) : (
-                              <span className="font-medium text-slate-800 dark:text-slate-200">{vendor.type}</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {isEditing ? (
-                              <Input type="number" value={vendor.estimated_cost} onChange={(e) => handleVendorChange(idx, 'estimated_cost', Number(e.target.value))} />
-                            ) : (
-                              <span className="text-green-600 font-medium">{vendor.estimated_cost?.toLocaleString()}</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {isEditing ? (
-                              <Input value={vendor.notes} onChange={(e) => handleVendorChange(idx, 'notes', e.target.value)} placeholder="Yêu cầu chi tiết..." />
-                            ) : (
-                              <span className="text-slate-600 dark:text-slate-400">{vendor.notes}</span>
-                            )}
-                          </TableCell>
-                          {isEditing && (
-                            <TableCell className="text-center">
-                              <Button variant="destructive" size="sm" onClick={() => removeVendor(idx)}>Xóa</Button>
-                            </TableCell>
-                          )}
-                        </TableRow>
-                      ))}
-                      {(!proposal.estimated_vendors || proposal.estimated_vendors.length === 0) && !isEditing && (
-                        <TableRow>
-                          <TableCell colSpan={3} className="text-center py-8 text-slate-500">
-                            Không có nhà cung cấp nào được yêu cầu.
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-                {isEditing && (
-                  <div className="mt-4">
-                    <Button variant="outline" onClick={addVendor}>
-                      <Briefcase className="w-4 h-4 mr-2" /> Thêm Vendor
-                    </Button>
-                  </div>
-                )}
-              </TabsContent>
+                          <div className="flex-1 overflow-y-auto space-y-3 pr-1 scrollbar-thin">
+                            {explorerLoading ? (
+                              <div className="flex flex-col items-center justify-center py-8 text-gray-400">
+                                <Loader2 className="h-6 w-6 animate-spin mb-2" />
+                                <span className="text-xs">Đang tìm kiếm...</span>
+                              </div>
+                            ) : explorerVenues.length > 0 ? (
+                              explorerVenues.map((item: any, idx: number) => {
+                                const venue = item.venue || item;
+                                return (
+                                  <div key={idx} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30 group">
+                                    <div className="flex items-start justify-between gap-2 mb-1">
+                                      <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
+                                      <button
+                                        onClick={() => handleCopyVenueName(venue.name)}
+                                        className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
+                                        title="Copy tên địa điểm"
+                                      >
+                                        <Copy className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
 
-              {/* BUDGET */}
-              <TabsContent value="budget" className="mt-0 outline-none">
-                <div className="rounded-md border max-w-2xl">
-                  <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                      <TableRow>
-                        <TableHead>Hạng mục</TableHead>
-                        <TableHead className="w-[200px] text-right">Thành tiền (VNĐ)</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <TableRow><TableCell>Chi phí thuê địa điểm</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.venue_rental} onChange={(e) => handleBudgetChange('venue_rental', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.venue_rental?.toLocaleString()}</span>}</TableCell></TableRow>
-                      <TableRow><TableCell>Ăn uống</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.catering} onChange={(e) => handleBudgetChange('catering', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.catering?.toLocaleString()}</span>}</TableCell></TableRow>
-                      <TableRow><TableCell>Hoạt động</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.activities} onChange={(e) => handleBudgetChange('activities', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.activities?.toLocaleString()}</span>}</TableCell></TableRow>
-                      <TableRow><TableCell>Di chuyển</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.transportation} onChange={(e) => handleBudgetChange('transportation', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.transportation?.toLocaleString()}</span>}</TableCell></TableRow>
-                      <TableRow><TableCell>Dự phòng</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.contingency} onChange={(e) => handleBudgetChange('contingency', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.contingency?.toLocaleString()}</span>}</TableCell></TableRow>
-                      <TableRow className="bg-blue-50 dark:bg-blue-900/20"><TableCell className="font-bold text-primary">Tổng cộng</TableCell><TableCell className="text-right font-bold text-primary">{proposal.budget_breakdown.total.toLocaleString()}</TableCell></TableRow>
-                    </TableBody>
-                  </Table>
-                </div>
-              </TabsContent>
+                                    {venue.price_per_person > 0 && (
+                                      <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
+                                        <Banknote className="h-3 w-3" />
+                                        ~{venue.price_per_person.toLocaleString()} VNĐ
+                                      </div>
+                                    )}
 
-              {/* CHECKLIST */}
-              <TabsContent value="checklist" className="mt-0 outline-none">
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                      <TableRow>
-                        <TableHead className="w-[200px]">Thời gian</TableHead>
-                        <TableHead>Đầu việc cần làm</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {proposal.checklist.map((section: any, idx: number) => (
-                        <TableRow key={idx}>
-                          <TableCell className="font-medium align-top pt-4">{section.timeframe}</TableCell>
-                          <TableCell>
-                            <ul className="space-y-2 py-2">
-                              {section.tasks.map((task: string, tIdx: number) => (
-                                <li key={tIdx} className="flex items-center gap-2">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" disabled={isEditing} />
-                                  {isEditing ? (
-                                    <>
-                                      <Input value={task} className="border-transparent hover:border-input focus:border-input bg-transparent h-8" onChange={(e) => handleChecklistChange(idx, tIdx, e.target.value)} />
-                                      <Button variant="destructive" size="sm" onClick={() => removeChecklistTask(idx, tIdx)}>Xóa</Button>
-                                    </>
-                                  ) : (
-                                    <span className="flex-1 px-3 py-1.5 text-sm">{task}</span>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                            {isEditing && (
-                              <div className="mt-2">
-                                <Button variant="outline" size="sm" onClick={() => addChecklistTask(idx)}>+ Thêm công việc</Button>
+                                    <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.address}</p>
+
+                                    <div className="flex flex-wrap gap-1">
+                                      {venue.venue_types?.slice(0, 2).map((t: string, i: number) => (
+                                        <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
+                                          {t}
+                                        </span>
+                                      ))}
+                                      {venue.avg_rating && (
+                                        <span className="text-[9px] font-medium bg-yellow-50 text-yellow-700 px-1.5 py-0.5 rounded">
+                                          ★ {venue.avg_rating}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                )
+                              })
+                            ) : (
+                              <div className="text-center py-8">
+                                <p className="text-xs text-gray-500 mb-4 px-2">Không tìm thấy địa điểm nào với từ khóa này. Dưới đây là các đề xuất ban đầu:</p>
+                                <div className="space-y-3 text-left">
+                                  {proposal.recommended_venues.map((venue: any, idx: number) => (
+                                    <div key={`rec-${idx}`} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30">
+                                      <div className="flex items-start justify-between gap-2 mb-1">
+                                        <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.venue_name}</div>
+                                        <button
+                                          onClick={() => handleCopyVenueName(venue.venue_name)}
+                                          className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
+                                          title="Copy tên địa điểm"
+                                        >
+                                          <Copy className="h-3.5 w-3.5" />
+                                        </button>
+                                      </div>
+                                      {venue.estimated_cost > 0 && (
+                                        <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
+                                          <Banknote className="h-3 w-3" />
+                                          ~{venue.estimated_cost.toLocaleString()} VNĐ
+                                        </div>
+                                      )}
+                                      <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.why_recommended}</p>
+                                      <div className="flex flex-wrap gap-1">
+                                        {venue.highlights.slice(0, 2).map((h: string, i: number) => (
+                                          <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
+                                            {h}
+                                          </span>
+                                        ))}
+                                        {venue.highlights.length > 2 && (
+                                          <span className="text-[9px] font-medium bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
+                                            +{venue.highlights.length - 2}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </TabsContent>
-
-              {/* VENUE SUGGESTIONS FROM GROUP */}
-              <TabsContent value="suggestions" className="mt-0 outline-none">
-                <p className="text-sm text-gray-500 mb-4">Các địa điểm được thành viên đề xuất qua link vote, xếp theo số lượt bình chọn.</p>
-                {suggestionsLoading ? (
-                  <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-                ) : suggestions.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500 border rounded-lg bg-slate-50">Chưa có đề xuất nào từ nhóm.</div>
-                ) : (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {suggestions.map((s: any) => (
-                      <div key={s.id} className="border rounded-xl p-4 bg-white shadow-sm">
-                        <div className="flex justify-between items-start gap-2">
-                          <div>
-                            <h4 className="font-bold">{s.venue_name}</h4>
-                            <p className="text-xs text-gray-500">Đề xuất bởi {s.suggested_by_name}</p>
                           </div>
-                          <span className="flex items-center gap-1 text-sm font-semibold text-primary bg-blue-50 px-2 py-1 rounded-full">
-                            <ThumbsUp className="w-3 h-3" /> {s.vote_count}
-                          </span>
                         </div>
-                        {s.note && <p className="text-sm text-gray-600 mt-2">{s.note}</p>}
-                        {canEdit && (
-                          <Button size="sm" variant="outline" className="mt-3" onClick={() => applySuggestion(s)}>
-                            Áp dụng vào kế hoạch
-                          </Button>
-                        )}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
+                    </div>
+                  </TabsContent>
 
-              {/* COMMENTS PER ITEM */}
-              <TabsContent value="comments" className="mt-0 outline-none">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-sm font-medium">Mục:</span>
-                  <select
-                    className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
-                    value={commentItemRef}
-                    onChange={(e) => setCommentItemRef(e.target.value)}
-                  >
-                    <option value="general">Chung</option>
-                    <option value="venues">Địa điểm</option>
-                    <option value="timeline">Lịch trình</option>
-                    <option value="budget">Ngân sách</option>
-                    <option value="checklist">Checklist</option>
-                  </select>
-                </div>
-
-                <div className="space-y-3 mb-4 max-h-96 overflow-y-auto">
-                  {commentsLoading ? (
-                    <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
-                  ) : comments.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500 border rounded-lg bg-slate-50">Chưa có bình luận trong mục này.</div>
-                  ) : (
-                    comments.map((c: any) => (
-                      <div key={c.id} className="border rounded-lg p-3 bg-white shadow-sm">
-                        <div className="flex justify-between text-xs text-gray-500 mb-1">
-                          <span className="font-semibold text-gray-700">{c.author_name}</span>
-                          <span>{new Date(c.created_at).toLocaleString("vi-VN")}</span>
-                        </div>
-                        <p className="text-sm">{c.content}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Viết bình luận..."
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") handleAddComment() }}
-                  />
-                  <Button onClick={handleAddComment} disabled={postingComment || !newComment.trim()}>
-                    {postingComment ? <Loader2 className="w-4 h-4 animate-spin" /> : "Gửi"}
-                  </Button>
-                </div>
-              </TabsContent>
-
-              {/* VOTES & RSVP */}
-              <TabsContent value="votes" className="mt-0 outline-none">
-                <div className="mb-6 space-y-4">
-                  {canEdit && (
-                    <div className="grid md:grid-cols-2 gap-4 mb-6">
-                      <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex flex-col justify-between">
-                        <div>
-                          <h3 className="font-bold text-sm mb-2 text-green-800">Chia sẻ Link Bình Chọn</h3>
-                          <p className="text-xs text-green-700 mb-4">Nhấn nút 'Chia sẻ' ở thanh công cụ phía trên để tạo link bình chọn, sau đó copy gửi cho nhân viên.</p>
-                        </div>
-                        {shareUrl && (
-                          <div className="flex gap-2">
-                            <Input value={shareUrl} readOnly className="bg-white" />
-                            <Button onClick={() => navigator.clipboard.writeText(shareUrl)}>Copy</Button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col justify-between">
-                        <div>
-                          <h3 className="font-bold text-sm mb-2 text-blue-800">Hình ảnh Bảng Size Áo</h3>
-                          <p className="text-xs text-blue-700 mb-4">Tải lên bảng size để nhân viên tham khảo. Ảnh sẽ hiển thị trong form bình chọn của nhân viên.</p>
-                          {proposal?.tshirt_chart && (
-                            <img src={proposal.tshirt_chart} alt="Bảng size áo" className="mb-4 max-h-32 rounded border object-contain bg-white" />
+                  {/* VENDORS */}
+                  <TabsContent value="vendors" className="mt-0 outline-none">
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                          <TableRow>
+                            <TableHead className="w-[300px]">Loại Vendor / Tên dịch vụ</TableHead>
+                            <TableHead className="w-[200px]">Chi phí ước tính (VNĐ)</TableHead>
+                            <TableHead>Ghi chú / Yêu cầu</TableHead>
+                            {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {proposal.estimated_vendors && proposal.estimated_vendors.map((vendor: any, idx: number) => (
+                            <TableRow key={idx}>
+                              <TableCell>
+                                {isEditing ? (
+                                  <Input value={vendor.type} onChange={(e) => handleVendorChange(idx, 'type', e.target.value)} placeholder="Ví dụ: Xe 45 chỗ" />
+                                ) : (
+                                  <span className="font-medium text-slate-800 dark:text-slate-200">{vendor.type}</span>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {isEditing ? (
+                                  <Input type="number" value={vendor.estimated_cost} onChange={(e) => handleVendorChange(idx, 'estimated_cost', Number(e.target.value))} />
+                                ) : (
+                                  <span className="text-green-600 font-medium">{vendor.estimated_cost?.toLocaleString()}</span>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {isEditing ? (
+                                  <Input value={vendor.notes} onChange={(e) => handleVendorChange(idx, 'notes', e.target.value)} placeholder="Yêu cầu chi tiết..." />
+                                ) : (
+                                  <span className="text-slate-600 dark:text-slate-400">{vendor.notes}</span>
+                                )}
+                              </TableCell>
+                              {isEditing && (
+                                <TableCell className="text-center">
+                                  <Button variant="destructive" size="sm" onClick={() => removeVendor(idx)}>Xóa</Button>
+                                </TableCell>
+                              )}
+                            </TableRow>
+                          ))}
+                          {(!proposal.estimated_vendors || proposal.estimated_vendors.length === 0) && !isEditing && (
+                            <TableRow>
+                              <TableCell colSpan={3} className="text-center py-8 text-slate-500">
+                                Không có nhà cung cấp nào được yêu cầu.
+                              </TableCell>
+                            </TableRow>
                           )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Input 
-                            type="file" 
-                            accept="image/*" 
-                            className="bg-white cursor-pointer" 
-                            onChange={handleUploadChart} 
-                            disabled={uploadingChart}
-                          />
-                          {uploadingChart && <Loader2 className="w-4 h-4 animate-spin text-blue-600" />}
-                        </div>
-                      </div>
+                        </TableBody>
+                      </Table>
                     </div>
-                  )}
-                  <div className="flex justify-between items-center bg-slate-50 p-4 rounded-lg border">
-                    <div>
-                      <h3 className="font-bold text-lg">Tổng số người phản hồi</h3>
-                      <p className="text-3xl font-bold text-primary">{votesData.total_responses}</p>
-                    </div>
-                    {canEdit && (
-                      <div className="flex flex-col items-end gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-600">Sức chứa xe bus:</span>
-                          <Input 
-                            type="number" 
-                            min="1" 
-                            value={busCapacity} 
-                            onChange={(e) => setBusCapacity(parseInt(e.target.value) || 45)} 
-                            className="w-20"
-                          />
-                        </div>
-                        <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
-                          Xếp Phòng & Xe
+                    {isEditing && (
+                      <div className="mt-4">
+                        <Button variant="outline" onClick={addVendor}>
+                          <Briefcase className="w-4 h-4 mr-2" /> Thêm Vendor
                         </Button>
                       </div>
                     )}
-                  </div>
-                </div>
+                  </TabsContent>
 
-                {allocationResult && (
-                  <div className="mb-8 space-y-6">
-                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                      <h3 className="font-bold text-lg text-primary flex items-center mb-2"> Kết Quả Xếp Chỗ</h3>
-                      <p className="text-sm text-gray-700">{allocationResult.summary}</p>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-6">
-                      {/* Rooms */}
-                      <div>
-                        <h4 className="font-bold flex items-center mb-4"><BedDouble className="w-4 h-4 mr-2 text-primary" /> Danh sách Khách sạn</h4>
-                        <div className="space-y-3">
-                          {allocationResult.rooms?.map((room: any, idx: number) => (
-                            <div key={idx} className="p-3 border rounded-lg bg-white shadow-sm">
-                              <div className="flex justify-between border-b pb-2 mb-2">
-                                <span className="font-semibold">{room.room_name}</span>
-                                <span className="text-sm text-gray-500">{room.type}</span>
-                              </div>
-                              <ul className="text-sm space-y-1">
-                                {room.occupants?.map((occ: string, i: number) => <li key={i}>• {occ}</li>)}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Buses */}
-                      <div>
-                        <h4 className="font-bold flex items-center mb-4"><Bus className="w-4 h-4 mr-2 text-primary" /> Danh sách Xe Bus</h4>
-                        <div className="space-y-3">
-                          {allocationResult.buses?.map((bus: any, idx: number) => (
-                            <div key={idx} className="p-3 border rounded-lg bg-white shadow-sm">
-                              <div className="flex justify-between border-b pb-2 mb-2">
-                                <span className="font-semibold">{bus.bus_name}</span>
-                                <span className="text-sm text-gray-500">{bus.type}</span>
-                              </div>
-                              <ul className="text-sm space-y-1">
-                                {bus.occupants?.map((occ: string, i: number) => <li key={i}>• {occ}</li>)}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
-                      <TableRow>
-                        <TableHead>Họ Tên</TableHead>
-                        <TableHead>Tham gia</TableHead>
-                        <TableHead>Giới tính</TableHead>
-                        <TableHead>Địa điểm đã chọn</TableHead>
-                        <TableHead>Ngày đã chọn</TableHead>
-                        <TableHead>Yêu cầu đặc biệt</TableHead>
-                        <TableHead>Size Áo</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {votesData.votes?.length > 0 ? votesData.votes.map((v: any, idx: number) => {
-                        let venueName = proposal.recommended_venues.find((rv: any) => rv.venue_id === v.venue_id)?.venue_name;
-                        if (!venueName && v.feedback && v.feedback.includes("[Đã chọn địa điểm tuỳ chỉnh:")) {
-                          const match = v.feedback.match(/\[Đã chọn địa điểm tuỳ chỉnh:\s(.*?)\]/);
-                          if (match) venueName = match[1];
-                        }
-                        venueName = venueName || "Chưa chọn";
-
-                        return (
-                          <TableRow key={idx}>
-                            <TableCell className="font-medium">{v.voter_name}</TableCell>
-                            <TableCell>
-                              {v.is_attending ? <span className="text-green-600 font-bold">Có</span> : <span className="text-red-500 font-bold">Không</span>}
-                            </TableCell>
-                            <TableCell>{v.gender || "-"}</TableCell>
-                            <TableCell>{venueName}</TableCell>
-                            <TableCell>{v.voted_date || "-"}</TableCell>
-                            <TableCell>{v.dietary_restrictions || "-"}</TableCell>
-                            <TableCell>{v.shirt_size || "-"}</TableCell>
+                  {/* BUDGET */}
+                  <TabsContent value="budget" className="mt-0 outline-none">
+                    <div className="rounded-md border max-w-2xl">
+                      <Table>
+                        <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                          <TableRow>
+                            <TableHead>Hạng mục</TableHead>
+                            <TableHead className="w-[200px] text-right">Thành tiền (VNĐ)</TableHead>
                           </TableRow>
-                        )
-                      }) : (
-                        <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8 text-gray-500">Chưa có ai phản hồi. Hãy tạo link chia sẻ</TableCell>
-                        </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          <TableRow><TableCell>Chi phí thuê địa điểm</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.venue_rental} onChange={(e) => handleBudgetChange('venue_rental', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.venue_rental?.toLocaleString()}</span>}</TableCell></TableRow>
+                          <TableRow><TableCell>Ăn uống</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.catering} onChange={(e) => handleBudgetChange('catering', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.catering?.toLocaleString()}</span>}</TableCell></TableRow>
+                          <TableRow><TableCell>Hoạt động</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.activities} onChange={(e) => handleBudgetChange('activities', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.activities?.toLocaleString()}</span>}</TableCell></TableRow>
+                          <TableRow><TableCell>Di chuyển</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.transportation} onChange={(e) => handleBudgetChange('transportation', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.transportation?.toLocaleString()}</span>}</TableCell></TableRow>
+                          <TableRow><TableCell>Dự phòng</TableCell><TableCell className="text-right">{isEditing ? <Input type="number" value={proposal.budget_breakdown.contingency} onChange={(e) => handleBudgetChange('contingency', Number(e.target.value))} className="text-right" /> : <span className="font-medium">{proposal.budget_breakdown.contingency?.toLocaleString()}</span>}</TableCell></TableRow>
+                          <TableRow className="bg-blue-50 dark:bg-blue-900/20"><TableCell className="font-bold text-primary">Tổng cộng</TableCell><TableCell className="text-right font-bold text-primary">{proposal.budget_breakdown.total.toLocaleString()}</TableCell></TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
+
+                  {/* CHECKLIST */}
+                  <TabsContent value="checklist" className="mt-0 outline-none">
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                          <TableRow>
+                            <TableHead className="w-[200px]">Thời gian</TableHead>
+                            <TableHead>Đầu việc cần làm</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {proposal.checklist.map((section: any, idx: number) => (
+                            <TableRow key={idx}>
+                              <TableCell className="font-medium align-top pt-4">{section.timeframe}</TableCell>
+                              <TableCell>
+                                <ul className="space-y-2 py-2">
+                                  {section.tasks.map((task: string, tIdx: number) => (
+                                    <li key={tIdx} className="flex items-center gap-2">
+                                      <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" disabled={isEditing} />
+                                      {isEditing ? (
+                                        <>
+                                          <Input value={task} className="border-transparent hover:border-input focus:border-input bg-transparent h-8" onChange={(e) => handleChecklistChange(idx, tIdx, e.target.value)} />
+                                          <Button variant="destructive" size="sm" onClick={() => removeChecklistTask(idx, tIdx)}>Xóa</Button>
+                                        </>
+                                      ) : (
+                                        <span className="flex-1 px-3 py-1.5 text-sm">{task}</span>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                                {isEditing && (
+                                  <div className="mt-2">
+                                    <Button variant="outline" size="sm" onClick={() => addChecklistTask(idx)}>+ Thêm công việc</Button>
+                                  </div>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
+
+                  {/* VENUE SUGGESTIONS FROM GROUP */}
+                  <TabsContent value="suggestions" className="mt-0 outline-none">
+                    <p className="text-sm text-gray-500 mb-4">Các địa điểm được thành viên đề xuất qua link vote, xếp theo số lượt bình chọn</p>
+                    {suggestionsLoading ? (
+                      <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                    ) : suggestions.length === 0 ? (
+                      <div className="text-center py-12 text-gray-500 border rounded-lg bg-slate-50">Chưa có đề xuất nào từ nhóm</div>
+                    ) : (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {suggestions.map((s: any) => (
+                          <div key={s.id} className="border rounded-xl p-4 bg-white shadow-sm">
+                            <div className="flex justify-between items-start gap-2">
+                              <div>
+                                <h4 className="font-bold">{s.venue_name}</h4>
+                                <p className="text-xs text-gray-500">Đề xuất bởi {s.suggested_by_name}</p>
+                              </div>
+                              <span className="flex items-center gap-1 text-sm font-semibold text-primary bg-blue-50 px-2 py-1 rounded-full">
+                                <ThumbsUp className="w-3 h-3" /> {s.vote_count}
+                              </span>
+                            </div>
+                            {s.note && <p className="text-sm text-gray-600 mt-2">{s.note}</p>}
+                            {canEdit && (
+                              <Button size="sm" variant="outline" className="mt-3" onClick={() => applySuggestion(s)}>
+                                Áp dụng vào kế hoạch
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </TabsContent>
+
+                  {/* COMMENTS PER ITEM */}
+                  <TabsContent value="comments" className="mt-0 outline-none">
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="text-sm font-medium">Mục:</span>
+                      <select
+                        className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
+                        value={commentItemRef}
+                        onChange={(e) => setCommentItemRef(e.target.value)}
+                      >
+                        <option value="general">Chung</option>
+                        <option value="venues">Địa điểm</option>
+                        <option value="timeline">Lịch trình</option>
+                        <option value="budget">Ngân sách</option>
+                        <option value="checklist">Checklist</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-3 mb-4 max-h-96 overflow-y-auto">
+                      {commentsLoading ? (
+                        <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
+                      ) : comments.length === 0 ? (
+                        <div className="text-center py-8 text-gray-500 border rounded-lg bg-slate-50">Chưa có bình luận trong mục này</div>
+                      ) : (
+                        comments.map((c: any) => (
+                          <div key={c.id} className="border rounded-lg p-3 bg-white shadow-sm">
+                            <div className="flex justify-between text-xs text-gray-500 mb-1">
+                              <span className="font-semibold text-gray-700">{c.author_name}</span>
+                              <span>{new Date(c.created_at).toLocaleString("vi-VN")}</span>
+                            </div>
+                            <p className="text-sm">{c.content}</p>
+                          </div>
+                        ))
                       )}
-                    </TableBody>
-                  </Table>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Viết bình luận..."
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleAddComment() }}
+                      />
+                      <Button onClick={handleAddComment} disabled={postingComment || !newComment.trim()}>
+                        {postingComment ? <Loader2 className="w-4 h-4 animate-spin" /> : "Gửi"}
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  {/* VOTES & RSVP */}
+                  <TabsContent value="votes" className="mt-0 outline-none">
+                    <div className="mb-6 space-y-4">
+                      {canEdit && (
+                        <div className="grid md:grid-cols-2 gap-4 mb-6">
+                          <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex flex-col justify-between">
+                            <div>
+                              <h3 className="font-bold text-sm mb-2 text-green-800">Chia sẻ Link Bình Chọn</h3>
+                              <p className="text-xs text-green-700 mb-4">Nhấn nút 'Chia sẻ' ở thanh công cụ phía trên để tạo link bình chọn, sau đó copy gửi cho nhân viên</p>
+                            </div>
+                            {shareUrl && (
+                              <div className="flex gap-2">
+                                <Input value={shareUrl} readOnly className="bg-white" />
+                                <Button onClick={() => navigator.clipboard.writeText(shareUrl)}>Copy</Button>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col justify-between">
+                            <div>
+                              <h3 className="font-bold text-sm mb-2 text-blue-800">Hình ảnh Bảng Size Áo</h3>
+                              <p className="text-xs text-blue-700 mb-4">Tải lên bảng size để nhân viên tham khảo. Ảnh sẽ hiển thị trong form bình chọn của nhân viên</p>
+                              {proposal?.tshirt_chart && (
+                                <img src={proposal.tshirt_chart} alt="Bảng size áo" className="mb-4 max-h-32 rounded border object-contain bg-white" />
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                type="file"
+                                accept="image/*"
+                                className="bg-white cursor-pointer"
+                                onChange={handleUploadChart}
+                                disabled={uploadingChart}
+                              />
+                              {uploadingChart && <Loader2 className="w-4 h-4 animate-spin text-blue-600" />}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center bg-slate-50 p-4 rounded-lg border">
+                        <div>
+                          <h3 className="font-bold text-lg">Tổng số người phản hồi</h3>
+                          <p className="text-3xl font-bold text-primary">{votesData.total_responses}</p>
+                        </div>
+                        {canEdit && (
+                          <div className="flex flex-col items-end gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm text-gray-600">Sức chứa xe bus:</span>
+                              <Input
+                                type="number"
+                                min="1"
+                                value={busCapacity}
+                                onChange={(e) => setBusCapacity(parseInt(e.target.value) || 45)}
+                                className="w-20"
+                              />
+                            </div>
+                            <Button onClick={handleAllocation} disabled={allocating || votesData.total_responses === 0}>
+                              Xếp Phòng & Xe
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {allocationResult && (
+                      <div className="mb-8 space-y-6">
+                        <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                          <h3 className="font-bold text-lg text-primary flex items-center mb-2"> Kết Quả Xếp Chỗ</h3>
+                          <p className="text-sm text-gray-700">{allocationResult.summary}</p>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-6">
+                          {/* Rooms */}
+                          <div>
+                            <h4 className="font-bold flex items-center mb-4"><BedDouble className="w-4 h-4 mr-2 text-primary" /> Danh sách Khách sạn</h4>
+                            <div className="space-y-3">
+                              {allocationResult.rooms?.map((room: any, idx: number) => (
+                                <div key={idx} className="p-3 border rounded-lg bg-white shadow-sm">
+                                  <div className="flex justify-between border-b pb-2 mb-2">
+                                    <span className="font-semibold">{room.room_name}</span>
+                                    <span className="text-sm text-gray-500">{room.type}</span>
+                                  </div>
+                                  <ul className="text-sm space-y-1">
+                                    {room.occupants?.map((occ: string, i: number) => <li key={i}>• {occ}</li>)}
+                                  </ul>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Buses */}
+                          <div>
+                            <h4 className="font-bold flex items-center mb-4"><Bus className="w-4 h-4 mr-2 text-primary" /> Danh sách Xe Bus</h4>
+                            <div className="space-y-3">
+                              {allocationResult.buses?.map((bus: any, idx: number) => (
+                                <div key={idx} className="p-3 border rounded-lg bg-white shadow-sm">
+                                  <div className="flex justify-between border-b pb-2 mb-2">
+                                    <span className="font-semibold">{bus.bus_name}</span>
+                                    <span className="text-sm text-gray-500">{bus.type}</span>
+                                  </div>
+                                  <ul className="text-sm space-y-1">
+                                    {bus.occupants?.map((occ: string, i: number) => <li key={i}>• {occ}</li>)}
+                                  </ul>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="rounded-md border">
+                      <Table>
+                        <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                          <TableRow>
+                            <TableHead>Họ Tên</TableHead>
+                            <TableHead>Tham gia</TableHead>
+                            <TableHead>Giới tính</TableHead>
+                            <TableHead>Địa điểm đã chọn</TableHead>
+                            <TableHead>Ngày đã chọn</TableHead>
+                            <TableHead>Yêu cầu đặc biệt</TableHead>
+                            <TableHead>Size Áo</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {votesData.votes?.length > 0 ? votesData.votes.map((v: any, idx: number) => {
+                            let venueName = proposal.recommended_venues.find((rv: any) => rv.venue_id === v.venue_id)?.venue_name;
+                            if (!venueName && v.feedback && v.feedback.includes("[Đã chọn địa điểm tuỳ chỉnh:")) {
+                              const match = v.feedback.match(/\[Đã chọn địa điểm tuỳ chỉnh:\s(.*?)\]/);
+                              if (match) venueName = match[1];
+                            }
+                            venueName = venueName || "Chưa chọn";
+
+                            return (
+                              <TableRow key={idx}>
+                                <TableCell className="font-medium">{v.voter_name}</TableCell>
+                                <TableCell>
+                                  {v.is_attending ? <span className="text-green-600 font-bold">Có</span> : <span className="text-red-500 font-bold">Không</span>}
+                                </TableCell>
+                                <TableCell>{v.gender || "-"}</TableCell>
+                                <TableCell>{venueName}</TableCell>
+                                <TableCell>{v.voted_date || "-"}</TableCell>
+                                <TableCell>{v.dietary_restrictions || "-"}</TableCell>
+                                <TableCell>{v.shirt_size || "-"}</TableCell>
+                              </TableRow>
+                            )
+                          }) : (
+                            <TableRow>
+                              <TableCell colSpan={7} className="text-center py-8 text-gray-500">Chưa có ai phản hồi. Hãy tạo link chia sẻ</TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
                 </div>
-              </TabsContent>
+              </Tabs>
             </div>
-          </Tabs>
+          </div>
+
+          {/* Copilot Sidebar (Desktop) */}
+          <div className="lg:col-span-1 hidden lg:block h-full">
+            <CopilotSidebar
+              proposalId={proposalId as string}
+              proposal={proposal}
+              setProposal={setProposal}
+              canEdit={canEdit}
+            />
+          </div>
         </div>
       </div>
-      
-      {/* Copilot Sidebar (Desktop) */}
-      <div className="lg:col-span-1 hidden lg:block h-full">
-        <CopilotSidebar 
-          proposalId={proposalId as string} 
-          proposal={proposal} 
-          setProposal={setProposal} 
-          canEdit={canEdit} 
-        />
-      </div>
-    </div>
-  </div>
 
       {/* ─── Activity Detail Modal ─────────────────────────── */}
       <Dialog open={!!selectedActivity} onOpenChange={open => !open && setSelectedActivity(null)}>
