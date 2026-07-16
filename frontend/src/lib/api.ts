@@ -32,6 +32,7 @@ async function apiFetch(url: string, options: RequestInit = {}) {
   const fetchOptions: RequestInit = {
     ...options,
     credentials: "include",
+    cache: "no-store",
   };
   if (Object.keys(reqHeaders).length > 0) {
     fetchOptions.headers = reqHeaders;
@@ -231,6 +232,13 @@ export async function updateProposal(id: string, content: any) {
 
 export async function getProposal(id: string) {
   const res = await apiFetch(`${API_BASE_URL}/proposals/${id}`);
+  return res.json();
+}
+
+export async function summarizeProposalVotes(id: string) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/summarize-votes`, {
+    method: "POST",
+  });
   return res.json();
 }
 

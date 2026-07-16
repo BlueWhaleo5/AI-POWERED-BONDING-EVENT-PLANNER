@@ -122,14 +122,9 @@ async def upsert_venue_to_qdrant(venue: Venue) -> None:
         # GeoRadius/GeoBoundingBox filters (e.g. "within 5km of here").
         payload["geo"] = GeoPoint(lat=venue.latitude, lon=venue.longitude).model_dump()
 
-    # Route to this province's shard — every search is already scoped by
-    # `city`, so co-locating its vectors keeps ANN search fast at scale.
-    await ensure_shard_key(venue.city)
-
     await client.upsert(
         collection_name=settings.QDRANT_COLLECTION_NAME,
         points=[{"id": str(venue.id), "vector": vector, "payload": payload}],
-        shard_key_selector=venue.city,
     )
 
 
@@ -150,44 +145,45 @@ async def search_venues(
     if request.max_price_per_person:
         query_text += f" ngân sách tối đa {request.max_price_per_person}k/người"
 
-    query_vector = await embed_text(query_text)
+    try:
+        query_vector = await embed_text(query_text)
 
-    # Build Qdrant filters. `city` is also enforced via shard_key_selector
-    # below (so the ANN search only ever touches that province's shard); we
-    # keep the payload condition too as a safety net against any future point
-    # that ends up mis-sharded.
-    must_conditions = [FieldCondition(key="city", match=MatchValue(value=city))]
-    if request.max_price_per_person:
-        must_conditions.append(
-            FieldCondition(key="price_per_person", range=Range(lte=request.max_price_per_person))
+        must_conditions = [FieldCondition(key="city", match=MatchValue(value=city))]
+        if request.max_price_per_person:
+            must_conditions.append(
+                FieldCondition(key="price_per_person", range=Range(lte=request.max_price_per_person))
+            )
+        if request.venue_types:
+            must_conditions.append(
+                FieldCondition(key="venue_types", match=MatchAny(any=request.venue_types))
+            )
+
+        search_filter = Filter(must=must_conditions)
+        ann_limit = max(request.limit * 4, 20)
+
+        results = await client.search(
+            collection_name=settings.QDRANT_COLLECTION_NAME,
+            query_vector=query_vector,
+            limit=ann_limit,
+            query_filter=search_filter,
+            with_payload=True,
         )
-    if request.venue_types:
-        must_conditions.append(
-            FieldCondition(key="venue_types", match=MatchAny(any=request.venue_types))
-        )
-
-    search_filter = Filter(must=must_conditions)
-
-    # Overfetch top-20 for reranking (Cohere works best with a candidate set)
-    ann_limit = max(request.limit * 4, 20)
-
-    # Make sure the shard for this province exists (no-op if it already does),
-    # then route the ANN search straight to it.
-    await ensure_shard_key(city)
-
-    results = await client.search(
-        collection_name=settings.QDRANT_COLLECTION_NAME,
-        query_vector=query_vector,
-        limit=ann_limit,  # Over-fetch for reranking + capacity filtering
-        query_filter=search_filter,
-        with_payload=True,
-        shard_key_selector=city,
-    )
+    except Exception as e:
+        logger.error(f"Semantic search failed (e.g. rate limit): {e}. Falling back to DB.")
+        results = None
 
     # If Qdrant is empty or returns no results (e.g. data not synced yet), fallback to DB
     if not results:
         logger.warning(f"Qdrant returned 0 results for '{query_text}'. Falling back to DB.")
-        db_stmt = select(Venue).where(Venue.city == city).limit(request.limit)
+        conditions = [Venue.city == city]
+        if request.max_price_per_person:
+            conditions.append(Venue.price_per_person <= request.max_price_per_person)
+        if request.venue_types:
+            conditions.append(Venue.venue_types.op("&&")(request.venue_types))
+        if request.amenities:
+            conditions.append(Venue.amenities.op("&&")(request.amenities))
+            
+        db_stmt = select(Venue).where(*conditions).limit(request.limit)
         fallback_res = await db.execute(db_stmt)
         fallback_venues = fallback_res.scalars().all()
         return [

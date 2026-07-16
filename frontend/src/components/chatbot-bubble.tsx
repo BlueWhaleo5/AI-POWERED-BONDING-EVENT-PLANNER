@@ -15,32 +15,45 @@ const WELCOME_MSG: Message = {
 }
 
 function renderMarkdown(text: string) {
-  // Simple inline markdown: **bold**, *italic*, bullet lists
+  // Simple inline markdown: **bold**, *italic*, bullet lists, links
   return text
     .split("\n")
     .map((line, i) => {
       if (line.startsWith("• ") || line.startsWith("- ")) {
         return (
           <li key={i} className="ml-3 text-[13px] leading-relaxed">
-            {parseBold(line.slice(2))}
+            {parseInline(line.slice(2))}
           </li>
         )
       }
       return (
-        <p key={i} className="text-[13px] leading-relaxed">
-          {parseBold(line)}
+        <p key={i} className="text-[13px] leading-relaxed min-h-[1em]">
+          {parseInline(line)}
         </p>
       )
     })
 }
 
-function parseBold(text: string) {
+function parseInline(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={i}>{part.slice(2, -2)}</strong>
+      return <strong key={`b-${i}`}>{part.slice(2, -2)}</strong>
     }
-    return part
+    
+    // Parse links in the remaining text
+    const linkParts = part.split(/(\[[^\]]+\]\([^)]+\))/g)
+    return linkParts.map((lPart, j) => {
+      const match = lPart.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+      if (match) {
+        return (
+          <a key={`l-${i}-${j}`} href={match[2]} className="text-primary hover:underline font-semibold">
+            {match[1]}
+          </a>
+        )
+      }
+      return <span key={`s-${i}-${j}`}>{lPart}</span>
+    })
   })
 }
 

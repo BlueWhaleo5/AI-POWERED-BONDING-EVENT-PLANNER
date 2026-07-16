@@ -219,8 +219,48 @@ function PublicPlanViewContent() {
                         )}
                       </div>
                       <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
+
+                      {v.ota_supported && (
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          {v.ota_available === undefined ? (
+                            <>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                Tự liên hệ đặt
+                              </span>
+                              {v.google_search_link && (
+                                <a href={v.google_search_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 transition-colors shadow-sm border border-slate-300">
+                                  Tìm trên Google <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              )}
+                            </>
+                          ) : v.ota_available ? (
+                            <>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Còn phòng
+                              </span>
+                              {v.ota_price && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                  Giá: {v.ota_price.toLocaleString()}đ/đêm
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-rose-100 text-rose-800 border border-rose-200">
+                                Hết phòng trên Booking
+                              </span>
+                              {v.google_search_link && (
+                                <a href={v.google_search_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 transition-colors shadow-sm border border-slate-300">
+                                  Liên hệ trực tiếp (Google) <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex items-center text-xs text-primary font-medium">
-                        <MapPin className="h-3 w-3 mr-1" /> Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
+                        <MapPin className="h-3 w-3 mr-1" /> Dự toán: {v.estimated_cost?.toLocaleString()} VNĐ
                       </div>
                     </div>
                   ))}

@@ -71,7 +71,14 @@ class Settings(BaseSettings):
 
     ENABLE_AI_ENRICHMENT: bool = True
 
-
+    # ─── OTA Integration (LiteAPI / TravelPayouts) ─────────────────────────────
+    # LiteAPI (Nuitée Connect) — hotel search + real-time pricing
+    # Free for core booking flow. Register: https://dashboard.liteapi.travel
+    # Sandbox key starts with "sand_", production key starts with "sand_" → swap
+    # when going live.
+    LITEAPI_KEY: str = ""
+    # TravelPayouts affiliate marker (for commission tracking on booking links)
+    TRAVELPAYOUTS_MARKER: str = ""
 
     EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 

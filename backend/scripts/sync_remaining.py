@@ -100,7 +100,6 @@ async def main():
         await client.upsert(
             collection_name=settings.QDRANT_COLLECTION_NAME,
             points=[{"id": str(venue.id), "vector": vector, "payload": payload}],
-            shard_key_selector=venue.city,
         )
         upserted += 1
         print(f"  [{upserted}/{len(remaining)}] OK: {venue.name} ({venue.city})", flush=True)

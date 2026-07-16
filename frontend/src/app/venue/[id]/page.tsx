@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import { getVenue } from "@/lib/api"
-import { MapPin, Star, Phone, Globe, Info, Loader2, CheckCircle2 } from "lucide-react"
+import { MapPin, Star, Phone, Globe, Info, Loader2, CheckCircle2, Mail } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
@@ -66,8 +66,9 @@ export default function VenueDashboardPage() {
     "Wifi miễn phí", "Hồ bơi ngoài trời", "Nhà hàng", "Phòng họp", "Bãi đậu xe", "Dịch vụ Spa"
   ]
 
-  const contactPhone = venue.data_sources?.osm?.tags?.phone || "090 123 4567 (Demo)"
-  const website = venue.data_sources?.osm?.tags?.website || "https://bonding.com"
+  const contactPhone = venue.data_sources?.phone || venue.data_sources?.osm?.tags?.phone || "090 123 4567 (Demo)"
+  const website = venue.data_sources?.website || venue.data_sources?.osm?.tags?.website || "https://bonding.com"
+  const email = venue.data_sources?.email || venue.data_sources?.osm?.tags?.email || ""
 
   return (
     <>
@@ -124,6 +125,71 @@ export default function VenueDashboardPage() {
               </CardContent>
             </Card>
 
+            {/* Reviews Card */}
+            {venue.data_sources?.user_reviews && venue.data_sources.user_reviews.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-2xl flex items-center gap-2">
+                    <Star className="text-amber-500 fill-amber-500 w-6 h-6" /> Đánh giá từ khách hàng ({venue.data_sources.user_reviews.length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Summary row */}
+                  <div className="flex items-center gap-6 bg-slate-100/50 dark:bg-white/5 rounded-2xl p-5 border border-slate-200/50 dark:border-white/5">
+                    <div className="text-center border-r border-slate-200 dark:border-white/10 pr-6">
+                      <div className="text-4xl font-bold text-slate-800 dark:text-slate-100">{venue.avg_rating ? venue.avg_rating.toFixed(1) : "4.8"}</div>
+                      <div className="text-xs text-slate-500 mt-1">trên 5 điểm</div>
+                    </div>
+                    <div className="flex flex-col justify-center">
+                      <div className="flex items-center text-amber-500 gap-0.5">
+                        {Array.from({ length: 5 }).map((_, idx) => {
+                          const starRating = Math.round(venue.avg_rating || 4.8);
+                          return (
+                            <Star
+                              key={idx}
+                              className={`w-5 h-5 ${
+                                idx < starRating ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 font-medium">
+                        Dựa trên nhận xét thực tế từ khách du lịch & người dùng
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Reviews List */}
+                  <div className="divide-y divide-slate-100 dark:divide-white/5 space-y-4">
+                    {venue.data_sources.user_reviews.map((rev: any, idx: number) => (
+                      <div key={idx} className={`${idx > 0 ? "pt-4" : ""}`}>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="font-bold text-slate-800 dark:text-slate-200 text-base">{rev.Name || rev.name || "Khách ẩn danh"}</span>
+                          <div className="flex items-center text-amber-500 gap-0.5">
+                            {Array.from({ length: 5 }).map((_, sIdx) => {
+                              const ratingVal = Number(rev.Rating || rev.rating || 5);
+                              return (
+                                <Star
+                                  key={sIdx}
+                                  className={`w-3.5 h-3.5 ${
+                                    sIdx < ratingVal ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
+                                  }`}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line">
+                          {rev.Description || rev.description || "Không có nhận xét chi tiết."}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Gallery */}
             <div className="grid grid-cols-2 gap-4">
               {images.slice(1).map((img: string, idx: number) => (
@@ -165,6 +231,19 @@ export default function VenueDashboardPage() {
                     </a>
                   </div>
                 </div>
+                {email && (
+                  <div className="flex items-center gap-3">
+                    <div className="bg-primary/10 p-3 rounded-full text-primary">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Email</p>
+                      <a href={`mailto:${email}`} className="font-medium text-primary hover:underline truncate w-48 block">
+                        {email}
+                      </a>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 

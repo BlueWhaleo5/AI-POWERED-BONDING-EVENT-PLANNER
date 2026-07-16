@@ -3,18 +3,21 @@ Sync all venues from PostgreSQL → Qdrant (create embeddings).
 
 Usage:
     cd backend
-    python scripts/sync_qdrant.py              # sync all venues
-    python scripts/sync_qdrant.py --city "Vung Tau"  # sync one city
-    python scripts/sync_qdrant.py --dry-run    # preview only, no upsert
+    python scripts/sync_qdrant.py                   # sync all venues (skip existing)
+    python scripts/sync_qdrant.py --city "Vung Tau" # sync one city
+    python scripts/sync_qdrant.py --dry-run         # preview only, no upsert
+    python scripts/sync_qdrant.py --clear           # xóa collection cũ rồi sync lại toàn bộ
+    python scripts/sync_qdrant.py --clear --city "Ho Chi Minh City"  # clear + sync 1 thành phố
 
 What it does:
-  1. Reads all (or filtered) venues from PostgreSQL
-  2. Builds a rich text description per venue
-  3. Embeds via Gemini text-embedding-004 (FREE)
-  4. Upserts the vector + payload into Qdrant
+  1. [--clear] Xóa collection Qdrant cũ và tạo lại (nên dùng sau replace_venues_from_csv.py)
+  2. Reads all (or filtered) venues from PostgreSQL
+  3. Builds a rich text description per venue
+  4. Embeds via Gemini gemini-embedding-001 (FREE)
+  5. Upserts the vector + payload into Qdrant
 
 Rate limits:
-  Gemini embedding-004: 1500 req/min on free tier — we add a small delay
+  Gemini embedding-001: 1500 req/min on free tier — we add a small delay
   per batch to stay safely within limits.
 """
 
@@ -23,6 +26,11 @@ import asyncio
 import sys
 import time
 from pathlib import Path
+
+
+class DailyQuotaExceeded(Exception):
+    """Raised when the Gemini free-tier daily quota is exhausted."""
+    pass
 
 ROOT = Path(__file__).resolve().parents[1]  # backend/
 sys.path.insert(0, str(ROOT))
@@ -33,7 +41,7 @@ from qdrant_client.models import GeoPoint
 
 from app.core.config import get_settings
 from app.db.session import AsyncSessionLocal
-from app.db.qdrant import get_qdrant_client, ensure_collection, ensure_shard_key
+from app.db.qdrant import get_qdrant_client, ensure_collection, ensure_shard_key, _known_shard_keys
 from app.models.models import Venue
 
 settings = get_settings()
@@ -66,7 +74,11 @@ def _build_description(venue: Venue) -> str:
 
 
 def _embed_batch(texts: list[str]) -> list[list[float]]:
-    """Embed multiple texts using Gemini, with retry on 429 rate limit."""
+    """Embed multiple texts using Gemini, with retry on per-minute 429.
+
+    Raises DailyQuotaExceeded if the free-tier daily cap is hit so the
+    caller can exit gracefully and resume tomorrow.
+    """
     import time, re
     for attempt in range(MAX_RETRIES):
         try:
@@ -79,7 +91,13 @@ def _embed_batch(texts: list[str]) -> list[list[float]]:
         except Exception as e:
             err_str = str(e)
             if "429" in err_str or "quota" in err_str.lower():
-                # Try to parse retry_delay from error message
+                # Detect DAILY quota (quota_id contains 'PerDay')
+                if "PerDay" in err_str or "per_day" in err_str.lower():
+                    raise DailyQuotaExceeded(
+                        "Gemini free-tier daily quota (1,000 req/day) exhausted. "
+                        "Re-run this script tomorrow — it will resume from where it left off."
+                    )
+                # Per-minute rate limit → retry with back-off
                 delay = 65  # default: wait 65s to reset 1-min window
                 match = re.search(r"retry in (\d+)", err_str)
                 if match:
@@ -94,11 +112,66 @@ def _embed_batch(texts: list[str]) -> list[list[float]]:
     raise RuntimeError("Max retries exceeded")
 
 
-async def sync_venues(city_filter: str | None = None, dry_run: bool = False):
+async def clear_collection() -> None:
+    """Xóa và tạo lại collection Qdrant từ đầu (delete + recreate).
+
+    Dùng delete_collection thay vì scroll+delete để xử lý đúng khi
+    collection bị corrupt hoặc có schema cũ (e.g. custom sharding).
+    """
+    client = get_qdrant_client()
+    settings_obj = get_settings()
+    collection_name = settings_obj.QDRANT_COLLECTION_NAME
+
+    existing = await client.get_collections()
+    names = [c.name for c in existing.collections]
+
+    if collection_name in names:
+        print(f"[CLEAR] Đang xóa collection '{collection_name}'...")
+        try:
+            await client.delete_collection(collection_name)
+            print(f"[CLEAR] ✓ Đã xóa collection '{collection_name}'.")
+        except Exception as e:
+            print(f"[CLEAR] ⚠️  delete_collection thất bại ({e}), thử scroll+delete...")
+            # Fallback: scroll + delete từng batch
+            deleted = 0
+            offset = None
+            while True:
+                scroll_result, next_offset = await client.scroll(
+                    collection_name=collection_name,
+                    limit=1000,
+                    offset=offset,
+                    with_payload=False,
+                    with_vectors=False,
+                )
+                if not scroll_result:
+                    break
+                ids = [p.id for p in scroll_result]
+                await client.delete(collection_name=collection_name, points_selector=ids)
+                deleted += len(ids)
+                if next_offset is None:
+                    break
+                offset = next_offset
+            print(f"[CLEAR] ✓ Fallback: đã xóa {deleted:,} points.")
+    else:
+        print(f"[CLEAR] Collection '{collection_name}' chưa tồn tại.")
+
+    # Tạo lại collection sạch
+    await ensure_collection()
+    print(f"[CLEAR] ✓ Collection '{collection_name}' đã được tạo lại.\n")
+
+    # Reset shard key cache
+    _known_shard_keys.clear()
+
+
+
+async def sync_venues(city_filter: str | None = None, dry_run: bool = False, clear: bool = False):
     client = get_qdrant_client()
 
-    # Ensure collection exists
-    await ensure_collection()
+    # Xóa và tạo lại collection nếu --clear
+    if clear:
+        await clear_collection()
+    else:
+        await ensure_collection()
 
     async with AsyncSessionLocal() as db:
         stmt = select(Venue)
@@ -166,6 +239,18 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False):
 
         try:
             vectors = _embed_batch(descriptions)
+        except DailyQuotaExceeded as e:
+            print(f"\n🛑 DAILY QUOTA EXHAUSTED: {e}")
+            elapsed = time.time() - t_start
+            print(f"\n{'='*60}")
+            print(f"  Upserted so far : {upserted}/{total}")
+            print(f"  Failed so far   : {failed}")
+            print(f"  Time elapsed    : {elapsed:.1f}s")
+            print(f"  Remaining       : {total - upserted - failed}")
+            print(f"{'='*60}")
+            print("💡 Re-run tomorrow: python scripts/sync_qdrant.py")
+            print("   (Already-synced venues will be skipped automatically)")
+            return
         except Exception as e:
             print(f"❌ Embedding failed: {e}")
             failed += len(missing_batch)
@@ -197,23 +282,27 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False):
                 "payload": payload,
             })
 
-        try:
-            # Group by city for shard-key routing
-            by_city: dict[str, list] = {}
-            for p, v in zip(points, missing_batch):
-                by_city.setdefault(v.city, []).append(p)
-
-            for city, city_points in by_city.items():
+        # Upsert with retry on transient 500 errors
+        upsert_ok = False
+        for upsert_attempt in range(5):
+            try:
                 await client.upsert(
                     collection_name=settings.QDRANT_COLLECTION_NAME,
-                    points=city_points,
-                    shard_key_selector=city,
+                    points=points,
                 )
-            upserted += len(batch)
-            print(f"✅ ({upserted}/{total} done)")
-        except Exception as e:
-            print(f"❌ Qdrant upsert failed: {e}")
-            failed += len(batch)
+                upserted += len(batch)
+                print(f"✅ ({upserted}/{total} done)")
+                upsert_ok = True
+                break
+            except Exception as e:
+                err_str = str(e)
+                if upsert_attempt < 4:
+                    delay = 5 * (2 ** upsert_attempt)  # 5, 10, 20, 40s
+                    print(f"⚠️  Upsert attempt {upsert_attempt+1}/5 failed, retrying in {delay}s: {err_str[:120]}")
+                    await asyncio.sleep(delay)
+                else:
+                    print(f"❌ Qdrant upsert failed after 5 attempts: {e}")
+                    failed += len(batch)
 
         # Rate-limit delay between batches
         if batch_start + BATCH_SIZE < total:
@@ -232,9 +321,19 @@ async def main():
     parser = argparse.ArgumentParser(description="Sync PostgreSQL venues → Qdrant")
     parser.add_argument("--city", default=None, help="Filter to a single city (e.g. 'Vung Tau')")
     parser.add_argument("--dry-run", action="store_true", help="Preview only, no API calls")
+    parser.add_argument(
+        "--clear",
+        action="store_true",
+        help="Xóa toàn bộ collection Qdrant cũ và tạo lại trước khi sync. "
+             "Dùng sau khi chạy replace_venues_from_csv.py để đảm bảo Qdrant đồng bộ với Supabase.",
+    )
     args = parser.parse_args()
 
-    await sync_venues(city_filter=args.city, dry_run=args.dry_run)
+    if args.clear and args.dry_run:
+        print("[WARN] --clear bị bỏ qua khi dùng --dry-run.")
+        args.clear = False
+
+    await sync_venues(city_filter=args.city, dry_run=args.dry_run, clear=args.clear)
 
 
 if __name__ == "__main__":

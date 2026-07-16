@@ -84,6 +84,7 @@ class User(Base):
     # UI Preferences: {"theme": "dark", "language": "vi", "font_size": "medium"}
     settings: Mapped[dict] = mapped_column(JSONB, default=dict)
     export_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_export_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     organization: Mapped["Organization"] = relationship("Organization", back_populates="users")
@@ -133,6 +134,10 @@ class Venue(Base):
     data_quality_score: Mapped[float] = mapped_column(Float, default=0.5)
     last_scraped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_partner: Mapped[bool] = mapped_column(default=False)  # verified partner venues
+
+    # OTA Mapping (populated lazily on first venue→hotel match via LiteAPI)
+    liteapi_hotel_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    ota_last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

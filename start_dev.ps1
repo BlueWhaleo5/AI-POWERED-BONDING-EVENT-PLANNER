@@ -60,22 +60,11 @@ if (-not (Test-Path ".\venv\Scripts\pip.exe")) {
 }
 
 
-# 4. Optional Seeding
-Write-Host ""
-Write-Host "Do you want to seed initial venue data from OpenStreetMap? (Y/N) - Choose Y if you haven't seeded yet (first time only, might take a while)" -ForegroundColor Yellow
-$seedChoice = Read-Host
-if ($seedChoice -eq 'Y' -or $seedChoice -eq 'y') {
-    Write-Host "Running seed script (requires Supabase & Qdrant to be configured)..." -ForegroundColor Blue
-    & ".\venv\Scripts\python.exe" scripts/seed_venues.py
-}
-cd $PSScriptRoot
-Write-Host ""
-
-# 5. Start Backend FastAPI
+# 4. Start Backend FastAPI
 Write-Host "[4/5] Starting Backend FastAPI in a new window..." -ForegroundColor Yellow
 Start-Process powershell -WorkingDirectory $backendDir -ArgumentList "-NoExit", "-Command", "`$OutputEncoding = [System.Text.Encoding]::UTF8; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Host '--- BONDAI BACKEND API SERVER ---' -ForegroundColor Cyan; .\venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000"
 
-# 6. Setup and Start Frontend
+# 5. Setup and Start Frontend
 Write-Host "[5/5] Starting Frontend Next.js in a new window..." -ForegroundColor Yellow
 $frontendDir = Join-Path $PSScriptRoot "frontend"
 

@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase } from "lucide-react"
-import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart } from "@/lib/api"
+import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase, ArrowRight } from "lucide-react"
+import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart, summarizeProposalVotes } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
@@ -38,6 +38,8 @@ function DraftPlanContent() {
   const [shareUrl, setShareUrl] = useState("")
   const [allocating, setAllocating] = useState(false)
   const [allocationResult, setAllocationResult] = useState<any>(null)
+  const [aiSummary, setAiSummary] = useState<string>("")
+  const [summarizing, setSummarizing] = useState<boolean>(false)
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [selectedActivity, setSelectedActivity] = useState<any>(null)
@@ -205,8 +207,8 @@ function DraftPlanContent() {
       a.href = url
       a.download = `proposal_${proposalId}.${format}`
       a.click()
-    } catch (err) {
-      alert(`Export to ${format} failed.`)
+    } catch (err: any) {
+      alert(err.message || `Export to ${format} failed.`)
     }
   }
 
@@ -233,6 +235,19 @@ function DraftPlanContent() {
       alert(err.message)
     } finally {
       setAllocating(false)
+    }
+  }
+
+  const handleSummarizeVotes = async () => {
+    if (!proposalId) return
+    setSummarizing(true)
+    try {
+      const res = await summarizeProposalVotes(proposalId)
+      setAiSummary(res.summary)
+    } catch (err: any) {
+      alert(err.message || "Không thể cô đọng kết quả")
+    } finally {
+      setSummarizing(false)
     }
   }
 
@@ -539,12 +554,28 @@ function DraftPlanContent() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      await updateProposal(proposalId as string, proposal)
+      const res = await updateProposal(proposalId as string, proposal)
+      if (res && res.content) {
+        setProposal(res.content)
+      }
       setIsEditing(false)
-      toast({
-        title: "Thành công",
-        description: "Đã lưu thay đổi kế hoạch",
-      })
+
+      const hasUnavailable = res.content?.recommended_venues?.some(
+        (v: any) => v.ota_available === false
+      )
+
+      if (hasUnavailable) {
+        toast({
+          title: "Lưu ý khách sạn",
+          description: "Có khách sạn trong danh sách hiện đã hết phòng! Bạn nên xem xét chọn khách sạn khác.",
+          variant: "destructive"
+        })
+      } else {
+        toast({
+          title: "Thành công",
+          description: "Đã lưu thay đổi kế hoạch",
+        })
+      }
     } catch (err: any) {
       toast({
         title: "Lỗi",
@@ -620,13 +651,13 @@ function DraftPlanContent() {
               {canEdit && (
                 isEditing ? (
                   <>
-                    <Button variant="outline" onClick={() => setIsEditing(false)} className="border-white/10 hover:bg-white/10">Hủy</Button>
+                    <Button variant="outline" onClick={() => setIsEditing(false)} className="dark:border-white/10 dark:hover:bg-white/10">Hủy</Button>
                     <Button onClick={handleSave} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20">
                       {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />} Lưu
                     </Button>
                   </>
                 ) : (
-                  <Button variant="outline" onClick={() => setIsEditing(true)} className="border-white/10 hover:bg-white/10">Chỉnh sửa</Button>
+                  <Button variant="outline" onClick={() => setIsEditing(true)} className="dark:border-white/10 dark:hover:bg-white/10">Chỉnh sửa</Button>
                 )
               )}
               {canEdit && (
@@ -634,9 +665,14 @@ function DraftPlanContent() {
                   <Share2 className="w-4 h-4 mr-2" />Chia sẻ
                 </Button>
               )}
-              <Button onClick={() => handleExport("pdf")} variant="outline" className="border-white/10 hover:bg-white/10">
-                <Download className="w-4 h-4 mr-2" /> Xuất PDF
-              </Button>
+              <div className="flex flex-col items-end">
+                <Button onClick={() => handleExport("pdf")} variant="outline" className="dark:border-white/10 dark:hover:bg-white/10">
+                  <Download className="w-4 h-4 mr-2" /> Xuất PDF
+                </Button>
+                {user && user.export_count !== undefined && (
+                  <span className="text-[13px] text-muted-foreground mt-1 mr-1">Đã xuất: {user.export_count} lần</span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -703,7 +739,7 @@ function DraftPlanContent() {
                           <TableRow>
                             <TableHead className="w-[250px]">Tên địa điểm</TableHead>
                             <TableHead>Lý do đề xuất</TableHead>
-                            <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
+                            <TableHead className="w-[150px]">Chi phí</TableHead>
                             <TableHead>Điểm nổi bật</TableHead>
                             {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
                           </TableRow>
@@ -712,16 +748,62 @@ function DraftPlanContent() {
                           {proposal.recommended_venues.map((venue: any, idx: number) => (
                             <TableRow key={idx}>
                               <TableCell>
-                                {isEditing ? (
-                                  <Input value={venue.venue_name} onChange={(e) => handleVenueChange(idx, 'venue_name', e.target.value)} />
-                                ) : (
-                                  <Link href={`/venue/${venue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
-                                    {venue.venue_name}
-                                  </Link>
-                                )}
+                                <div className="space-y-1">
+                                  {isEditing ? (
+                                    <Input value={venue.venue_name} onChange={(e) => handleVenueChange(idx, 'venue_name', e.target.value)} />
+                                  ) : (
+                                    <Link href={`/venue/${venue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium block">
+                                      {venue.venue_name}
+                                    </Link>
+                                  )}
+
+                                  {venue.ota_supported && (
+                                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                      {venue.ota_available === undefined ? (
+                                        <>
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                            Tự liên hệ đặt
+                                          </span>
+                                          {venue.google_search_link && (
+                                            <a href={venue.google_search_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 transition-colors shadow-sm border border-slate-300">
+                                              Tìm trên Google <Search className="w-3 h-3" />
+                                            </a>
+                                          )}
+                                        </>
+                                      ) : venue.ota_available ? (
+                                        <>
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            Còn phòng
+                                          </span>
+                                          {venue.ota_price && (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                              Giá: {venue.ota_price.toLocaleString()}đ/đêm
+                                            </span>
+                                          )}
+                                          {venue.booking_link && (
+                                            <a href={venue.booking_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-[#003580] hover:bg-[#00224f] transition-colors shadow-sm">
+                                              Đặt qua Booking.com <ArrowRight className="w-3 h-3" />
+                                            </a>
+                                          )}
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-rose-100 text-rose-800 border border-rose-200">
+                                            Hết phòng trên Booking
+                                          </span>
+                                          {venue.google_search_link && (
+                                            <a href={venue.google_search_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 transition-colors shadow-sm border border-slate-300">
+                                              Liên hệ trực tiếp (Google) <Search className="w-3 h-3" />
+                                            </a>
+                                          )}
+                                        </>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
                               </TableCell>
                               <TableCell>{isEditing ? <Input value={venue.why_recommended} onChange={(e) => handleVenueChange(idx, 'why_recommended', e.target.value)} /> : venue.why_recommended}</TableCell>
-                              <TableCell>{isEditing ? <Input type="number" value={venue.estimated_cost} onChange={(e) => handleVenueChange(idx, 'estimated_cost', Number(e.target.value))} /> : venue.estimated_cost?.toLocaleString()}</TableCell>
+                              <TableCell>{isEditing ? <Input value={venue.price_note || venue.estimated_cost} onChange={(e) => handleVenueChange(idx, 'price_note', e.target.value)} /> : (venue.price_note || (venue.estimated_cost ? venue.estimated_cost.toLocaleString() + ' VNĐ' : '-'))}</TableCell>
                               <TableCell>{isEditing ? <Input value={venue.highlights.join(", ")} onChange={(e) => handleVenueChange(idx, 'highlights', e.target.value.split(", "))} /> : venue.highlights.join(", ")}</TableCell>
                               {isEditing && (
                                 <TableCell className="text-center">
@@ -760,7 +842,7 @@ function DraftPlanContent() {
                                     <TableHead>Hoạt động</TableHead>
                                     <TableHead>Địa điểm</TableHead>
                                     <TableHead className="w-[120px]">Thời lượng</TableHead>
-                                    <TableHead className="w-[150px]">Chi phí (VNĐ)</TableHead>
+                                    <TableHead className="w-[150px]">Chi phí</TableHead>
                                     {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
                                   </TableRow>
                                 </TableHeader>
@@ -798,7 +880,7 @@ function DraftPlanContent() {
                                         )}
                                       </TableCell>
                                       <TableCell>{isEditing ? <Input type="number" value={item.duration_minutes} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'duration_minutes', Number(e.target.value))} /> : `${item.duration_minutes} phút`}</TableCell>
-                                      <TableCell>{isEditing ? <Input type="number" value={item.estimated_cost} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'estimated_cost', Number(e.target.value))} /> : item.estimated_cost?.toLocaleString()}</TableCell>
+                                      <TableCell>{isEditing ? <Input value={item.price_note || item.estimated_cost} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'price_note', e.target.value)} /> : (item.price_note || (item.estimated_cost ? item.estimated_cost.toLocaleString() + ' VNĐ' : '-'))}</TableCell>
                                       {isEditing && (
                                         <TableCell className="text-center">
                                           <Button variant="destructive" size="sm" onClick={() => removeTimelineItem(dIdx, iIdx)}>Xóa</Button>
@@ -921,7 +1003,7 @@ function DraftPlanContent() {
                                       {venue.estimated_cost > 0 && (
                                         <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
                                           <Banknote className="h-3 w-3" />
-                                          ~{venue.estimated_cost.toLocaleString()} VNĐ
+                                          ~{venue.price_note || venue.estimated_cost.toLocaleString() + ' VNĐ'}
                                         </div>
                                       )}
                                       <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.why_recommended}</p>
@@ -1175,7 +1257,7 @@ function DraftPlanContent() {
 
                           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col justify-between">
                             <div>
-                              <h3 className="font-bold text-sm mb-2 text-blue-800">Hình ảnh Bảng Size Áo</h3>
+                              <h3 className="font-bold text-sm mb-2 text-blue-800">Hình ảnh Bảng Size Áo (Optional)</h3>
                               <p className="text-xs text-blue-700 mb-4">Tải lên bảng size để nhân viên tham khảo. Ảnh sẽ hiển thị trong form bình chọn của nhân viên</p>
                               {proposal?.tshirt_chart && (
                                 <img src={proposal.tshirt_chart} alt="Bảng size áo" className="mb-4 max-h-32 rounded border object-contain bg-white" />
@@ -1202,7 +1284,7 @@ function DraftPlanContent() {
                         {canEdit && (
                           <div className="flex flex-col items-end gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm text-gray-600">Sức chứa xe bus:</span>
+                              <span className="text-sm text-gray-600">Sức chứa phương tiện:</span>
                               <Input
                                 type="number"
                                 min="1"
@@ -1266,6 +1348,22 @@ function DraftPlanContent() {
                       </div>
                     )}
 
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex gap-2">
+                        {aiSummary ? (
+                          <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl max-w-3xl mb-4 text-sm whitespace-pre-wrap">
+                            <h4 className="font-bold flex items-center mb-2"> Tổng hợp kết quả khảo sát</h4>
+                            {aiSummary}
+                          </div>
+                        ) : (
+                          <Button onClick={handleSummarizeVotes} disabled={summarizing} variant="outline" className="border-primary/20 hover:bg-primary/5 text-primary">
+                            {summarizing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                            Cô đọng kết quả (AI)
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="rounded-md border">
                       <Table>
                         <TableHeader className="bg-slate-50 dark:bg-slate-900">
@@ -1280,7 +1378,7 @@ function DraftPlanContent() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {votesData.votes?.length > 0 ? votesData.votes.map((v: any, idx: number) => {
+                          {votesData.votes?.length > 0 ? [...new Map(votesData.votes.map((v: any) => [v.voter_name, v])).values()].map((v: any, idx: number) => {
                             let venueName = proposal.recommended_venues.find((rv: any) => rv.venue_id === v.venue_id)?.venue_name;
                             if (!venueName && v.feedback && v.feedback.includes("[Đã chọn địa điểm tuỳ chỉnh:")) {
                               const match = v.feedback.match(/\[Đã chọn địa điểm tuỳ chỉnh:\s(.*?)\]/);

@@ -122,6 +122,8 @@ class InputMatrix(BaseModel):
     budget_total: float = Field(description="Tổng ngân sách (VNĐ)")
     team_size: int = Field(ge=1, le=10000, description="Số lượng người tham gia")
     event_date: Optional[str] = None  # ISO date string
+    check_in_date: Optional[str] = None  # ISO: "2025-09-15"
+    check_out_date: Optional[str] = None # ISO: "2025-09-17"
     duration_days: int = Field(default=1, ge=1, le=7)
     city: str = "Ho Chi Minh City"
     event_type: str = Field(default="teambuilding", description="Loại sự kiện (teambuilding, conference, gala, etc.)")

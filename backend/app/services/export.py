@@ -102,10 +102,11 @@ def export_to_xlsx(proposal: dict) -> io.BytesIO:
     ws_venues = setup_sheet("Địa điểm", ["Tên địa điểm", "Lý do đề xuất", "Chi phí dự kiến", "Điểm nổi bật"], [25, 40, 20, 50])
     for venue in proposal.get("recommended_venues", []):
         highlights = "\n".join([f"- {hl}" for hl in venue.get('highlights', [])])
+        cost_str = venue.get('price_note') or f"{venue.get('estimated_cost', 0):,.0f} VNĐ"
         add_row(ws_venues, [
             venue.get('venue_name', ''),
             venue.get('why_recommended', ''),
-            f"{venue.get('estimated_cost', 0):,.0f} VNĐ",
+            cost_str,
             highlights
         ])
 
@@ -113,13 +114,14 @@ def export_to_xlsx(proposal: dict) -> io.BytesIO:
     ws_timeline = setup_sheet("Lịch trình", ["Ngày", "Thời gian", "Hoạt động", "Địa điểm", "Thời lượng", "Chi phí dự kiến"], [10, 15, 40, 25, 15, 20])
     for day in proposal.get("schedule", []):
         for item in day.get("timeline", []):
+            cost_str = item.get('price_note') or f"{item.get('estimated_cost', 0):,.0f} VNĐ"
             add_row(ws_timeline, [
                 f"Ngày {day.get('day')}",
                 item.get("time", ""),
                 item.get("activity", ""),
                 item.get("venue_name", ""),
                 f"{item.get('duration_minutes', 0)} phút",
-                f"{item.get('estimated_cost', 0):,.0f} VNĐ"
+                cost_str
             ])
 
     # 3. Sheet Hoạt động

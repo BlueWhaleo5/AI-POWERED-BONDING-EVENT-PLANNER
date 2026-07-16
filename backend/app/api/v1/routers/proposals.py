@@ -1,9 +1,9 @@
 """
 Proposals API Router
-POST /proposals/generate — create & generate proposal (async)
-GET  /proposals/{id}     — get proposal status + content
-POST /proposals/{id}/share — create public voting link
-GET  /proposals/public/{token} — public view (no auth)
+POST /proposals/generate â€” create & generate proposal (async)
+GET  /proposals/{id}     â€” get proposal status + content
+POST /proposals/{id}/share â€” create public voting link
+GET  /proposals/public/{token} â€” public view (no auth)
 """
 import uuid
 import secrets
@@ -28,7 +28,7 @@ from app.schemas.schemas import (
     VoteSessionNotificationResponse,
 )
 from app.core.security import get_current_user
-from app.services.ai.orchestrator import generate_proposal
+from app.services.ai.orchestrator import generate_proposal, summarize_votes
 from app.ws.workspace import sio
 from app.services.venue.search import search_venues, VenueSearchRequest
 from app.services.export import export_to_pdf, export_to_xlsx
@@ -40,7 +40,7 @@ router = APIRouter(prefix="/proposals", tags=["Proposals"])
 def _require_editor(proposal: Proposal, current_user: User) -> None:
     """Only the creator or the designated co-editor may mutate a plan."""
     if current_user.id not in (proposal.created_by, proposal.co_editor_id) and current_user.email != proposal.co_editor_email:
-        raise HTTPException(status_code=403, detail="Chỉ người tạo hoặc đồng biên tập mới được chỉnh sửa kế hoạch này")
+        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o hoáº·c Ä‘á»“ng biÃªn táº­p má»›i Ä‘Æ°á»£c chá»‰nh sá»­a káº¿ hoáº¡ch nÃ y")
 
 
 async def _get_session_or_404(token: str, db: AsyncSession) -> VoteSession:
@@ -87,7 +87,7 @@ async def generate(
         # if total_count >= 5:
         #     raise HTTPException(
         #         status_code=403,
-        #         detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được lưu trữ tối đa 5 kế hoạch. Vui lòng xóa kế hoạch cũ hoặc nâng cấp gói Pro."
+        #         detail="FREE_PLAN_LIMIT: TÃ i khoáº£n Free chá»‰ Ä‘Æ°á»£c lÆ°u trá»¯ tá»‘i Ä‘a 5 káº¿ hoáº¡ch. Vui lÃ²ng xÃ³a káº¿ hoáº¡ch cÅ© hoáº·c nÃ¢ng cáº¥p gÃ³i Pro."
         #     )
         # 
         # # Check monthly generations
@@ -103,7 +103,7 @@ async def generate(
         # if monthly_count >= 2:
         #     raise HTTPException(
         #         status_code=403,
-        #         detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 2 kế hoạch mới mỗi tháng. Vui lòng nâng cấp lên gói Pro để tạo không giới hạn."
+        #         detail="FREE_PLAN_LIMIT: TÃ i khoáº£n Free chá»‰ Ä‘Æ°á»£c táº¡o tá»‘i Ä‘a 2 káº¿ hoáº¡ch má»›i má»—i thÃ¡ng. Vui lÃ²ng nÃ¢ng cáº¥p lÃªn gÃ³i Pro Ä‘á»ƒ táº¡o khÃ´ng giá»›i háº¡n."
         #     )
 
     proposal = Proposal(
@@ -122,6 +122,15 @@ async def generate(
     asyncio.create_task(_run_proposal_generation(str(proposal.id)))
 
     return proposal
+
+
+async def _check_venue_availability(venue_id: uuid.UUID, event_date: str) -> bool:
+    """Mock API to check venue availability cho một ngày cụ thể."""
+    import hashlib
+    # Giả lập logic kiểm tra API: sử dụng hash để tạo kết quả nhất quán
+    hasher = hashlib.md5(f"{venue_id}-{event_date}".encode())
+    # 80% khả năng còn phòng
+    return int(hasher.hexdigest(), 16) % 100 < 80
 
 
 async def _run_proposal_generation(proposal_id: str) -> None:
@@ -148,13 +157,91 @@ async def _run_proposal_generation(proposal_id: str) -> None:
                 query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
                 city=im.get("city", "Ho Chi Minh City"),
                 capacity=im.get("team_size"),
-                limit=5,
+                limit=15,  # Tăng limit để dự phòng trường hợp có địa điểm hết phòng
             )
-            venues = await search_venues(search_req, db)
+            raw_venues = await search_venues(search_req, db)
+            
+            # Kiểm tra tình trạng phòng (Availability Check)
+            event_date = im.get("event_date")
+            duration_days = im.get("duration_days") or 1
+            checkin, checkout = None, None
+            if event_date:
+                try:
+                    checkin = event_date
+                    dt = datetime.strptime(event_date, "%Y-%m-%d")
+                    checkout = (dt + timedelta(days=duration_days)).strftime("%Y-%m-%d")
+                except ValueError:
+                    pass
+
+            from app.services.ota import match_venue_to_hotel, get_hotel_rates
+            import logging
+            logger = logging.getLogger(__name__)
+
+            # Check favorite hotel name from requirements (e.g. "Ưu tiên địa điểm: Hải Triều Hotel Đà Nẵng")
+            fav_hotel_name = None
+            reqs = im.get("soft_requirements") or ""
+            if "Ưu tiên địa điểm:" in reqs:
+                fav_hotel_name = reqs.split("Ưu tiên địa điểm:")[-1].strip()
+
+            fav_hotel_unavailable = False
+            venues = []
+
+            for v in raw_venues:
+                venue_obj = v.venue
+                is_hotel = any(kw in vt.lower() for vt in (venue_obj.venue_types or []) for kw in ["hotel", "resort", "homestay"])
+                
+                # Check local mock availability first
+                if event_date:
+                    local_avail = await _check_venue_availability(venue_obj.id, event_date)
+                    if not local_avail:
+                        if fav_hotel_name and fav_hotel_name.lower() in venue_obj.name.lower():
+                            fav_hotel_unavailable = True
+                        continue
+
+                # For hotels, check real-time LiteAPI availability
+                if is_hotel and checkin and checkout:
+                    try:
+                        liteapi_id = venue_obj.liteapi_hotel_id
+                        if not liteapi_id:
+                            match = await match_venue_to_hotel(venue_obj.name, venue_obj.latitude, venue_obj.longitude)
+                            if match:
+                                # Cache it
+                                venue_obj.liteapi_hotel_id = match.hotel_id
+                                venue_obj.ota_last_synced_at = datetime.utcnow()
+                                await db.commit()
+                                liteapi_id = match.hotel_id
+                        
+                        if liteapi_id:
+                            rates = await get_hotel_rates([liteapi_id], checkin, checkout, adults=2)
+                            if not rates or not rates[0].available:
+                                # Fully booked! Filter it out.
+                                if fav_hotel_name and fav_hotel_name.lower() in venue_obj.name.lower():
+                                    fav_hotel_unavailable = True
+                                continue
+                    except Exception as e:
+                        logger.warning(f"Error checking real-time availability for {venue_obj.name}: {e}")
+
+                venues.append(v)
+                if len(venues) >= 5:
+                    break
+            
+            # Fallback nếu tất cả đều hết phòng
+            if not venues and raw_venues:
+                venues = raw_venues[:5]
+
             venues_dicts = [v.venue.model_dump() for v in venues]
 
             input_obj = InputMatrix(**im)
             content = await _gen(input_obj, venues_dicts)
+
+            # Prepend warning to executive_summary if favorite hotel is unavailable
+            if fav_hotel_unavailable and fav_hotel_name:
+                orig_summary = content.get("executive_summary") or ""
+                warning = f"(Lưu ý: Khách sạn '{fav_hotel_name}' bạn yêu thích hiện đã hết phòng trong thời gian này. Hệ thống đã tự động chọn đề xuất một khách sạn khác phù hợp hơn). "
+                content["executive_summary"] = warning + orig_summary
+
+            from app.services.ota import enrich_proposal_ota
+            content = await enrich_proposal_ota(content, im, db)
 
             proposal.content = content
             proposal.status = "done"
@@ -474,7 +561,9 @@ async def update_proposal(
     if proposal.status != "done":
         raise HTTPException(status_code=400, detail="Can only edit completed proposals")
 
-    proposal.content = payload.content
+    from app.services.ota import enrich_proposal_ota
+    enriched_content = await enrich_proposal_ota(payload.content, proposal.input_matrix, db)
+    proposal.content = enriched_content
     await db.commit()
     await db.refresh(proposal)
     return proposal
@@ -493,7 +582,7 @@ async def set_co_editor(
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
     if current_user.id != proposal.created_by:
-        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được chỉ định đồng biên tập")
+        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o káº¿ hoáº¡ch má»›i Ä‘Æ°á»£c chá»‰ Ä‘á»‹nh Ä‘á»“ng biÃªn táº­p")
 
     user_res = await db.execute(select(User).where(User.email == payload.email))
     co_editor = user_res.scalar_one_or_none()
@@ -544,7 +633,7 @@ async def remove_co_editor(
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
     if current_user.id != proposal.created_by:
-        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được gỡ đồng biên tập")
+        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o káº¿ hoáº¡ch má»›i Ä‘Æ°á»£c gá»¡ Ä‘á»“ng biÃªn táº­p")
 
     proposal.co_editor_id = None
     proposal.co_editor_email = None
@@ -694,7 +783,7 @@ async def list_proposal_comments(
     return [
         CommentResponse(
             id=c.id, item_ref=c.item_ref, content=c.content,
-            author_name=authors_by_id.get(c.user_id, c.guest_name or "Ẩn danh"),
+            author_name=authors_by_id.get(c.user_id, c.guest_name or "áº¨n danh"),
             created_at=c.created_at,
         ) for c in comments
     ]
@@ -727,7 +816,7 @@ async def add_proposal_comment(
         notification = VoteSessionNotification(
             session_id=session.id,
             notification_type="new_comment",
-            message=f"{author_name} vừa thêm một bình luận",
+            message=f"{author_name} vá»«a thÃªm má»™t bÃ¬nh luáº­n",
             meta_data={"author_name": author_name}
         )
         db.add(notification)
@@ -781,7 +870,7 @@ async def run_smart_allocation(
     )
     attendees = []
     for r in responses_res.scalars().all():
-        gender_str = f" (Giới tính: {r.gender})" if r.gender else ""
+        gender_str = f" (Giá»›i tÃ­nh: {r.gender})" if r.gender else ""
         attendees.append(f"{r.voter_name}{gender_str}")
 
     if not attendees:
@@ -837,6 +926,12 @@ async def export_proposal(
     if not proposal.content or proposal.status != "done":
         raise HTTPException(status_code=400, detail="Proposal content not ready for export")
 
+    # Check and reset monthly limits
+    now = datetime.now(timezone.utc)
+    if current_user.last_export_date:
+        if (now.year > current_user.last_export_date.year) or (now.year == current_user.last_export_date.year and now.month > current_user.last_export_date.month):
+            current_user.export_count = 0
+
     # Enforce export limits for free users
     from app.models.models import Organization
     org = await db.get(Organization, current_user.org_id)
@@ -844,16 +939,22 @@ async def export_proposal(
         if current_user.export_count >= 5:
             raise HTTPException(
                 status_code=403, 
-                detail="FREE_PLAN_LIMIT: Bạn đã đạt giới hạn 5 lần xuất file (PDF/Excel) cho tài khoản Free. Vui lòng nâng cấp lên gói Pro."
+                detail="FREE_PLAN_LIMIT: Bạn đã đạt giới hạn 5 lần xuất file (PDF/Excel) cho tài khoản Free trong tháng này. Vui lòng nâng cấp lên gói Pro hoặc đợi đến tháng sau."
             )
         
         # Increment export count
         current_user.export_count += 1
+        current_user.last_export_date = now
         db.add(current_user)
         await db.commit()
 
     if format.lower() == "pdf":
-        file_stream = await export_to_pdf(proposal.content)
+        try:
+            file_stream = await export_to_pdf(proposal.content)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            raise HTTPException(status_code=500, detail=f"Export to pdf failed on server: {str(e)}")
         return StreamingResponse(
             file_stream, 
             media_type="application/pdf", 
@@ -879,7 +980,7 @@ async def smart_modify_proposal(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Sửa đổi kế hoạch bằng AI Copilot."""
+    """Sá»­a Ä‘á»•i káº¿ hoáº¡ch báº±ng AI Copilot."""
     result = await db.execute(
         select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
     )
@@ -889,7 +990,7 @@ async def smart_modify_proposal(
     _require_editor(proposal, current_user)
 
     if not proposal.content or proposal.status != "done":
-        raise HTTPException(status_code=400, detail="Chỉ có thể sửa đổi khi kế hoạch đã tạo xong")
+        raise HTTPException(status_code=400, detail="Chá»‰ cÃ³ thá»ƒ sá»­a Ä‘á»•i khi káº¿ hoáº¡ch Ä‘Ã£ táº¡o xong")
 
     from app.services.ai.orchestrator import modify_proposal_smart
     result_data = await modify_proposal_smart(proposal.content, req.user_request)
@@ -920,3 +1021,44 @@ async def delete_proposal(
     await db.delete(proposal)
     await db.commit()
     return {"message": "Proposal deleted successfully"}
+
+@router.post("/{proposal_id}/summarize-votes")
+async def summarize_proposal_votes(
+    proposal_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Summarize votes using AI for a given proposal"""
+    # Verify owner/co-editor
+    proposal_result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+    proposal = proposal_result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
+
+    # Get votes
+    session_result = await db.execute(select(VoteSession).where(VoteSession.proposal_id == proposal_id))
+    vote_session = session_result.scalars().first()
+    if not vote_session:
+        raise HTTPException(status_code=404, detail="No vote session found")
+
+    # Get responses
+    from sqlalchemy.orm import selectinload
+    session_with_data_result = await db.execute(
+        select(VoteSession).where(VoteSession.id == vote_session.id).options(selectinload(VoteSession.responses))
+    )
+    full_session = session_with_data_result.scalar_one()
+
+    vote_data = []
+    for resp in full_session.responses:
+        vote_data.append({
+            "voter_name": resp.voter_name,
+            "voted_date": resp.voted_date,
+            "feedback": resp.feedback,
+            "venue_id": str(resp.venue_id) if resp.venue_id else None
+        })
+
+    from app.services.ai.orchestrator import summarize_votes
+    summary = await summarize_votes(proposal.content, vote_data)
+    return {"summary": summary}
+

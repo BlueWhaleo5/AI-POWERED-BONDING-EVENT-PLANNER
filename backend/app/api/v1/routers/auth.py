@@ -115,4 +115,5 @@ async def me(current_user: User = Depends(__import__("app.core.security", fromli
         "full_name": current_user.full_name,
         "role": current_user.role,
         "org_id": str(current_user.org_id),
+        "export_count": current_user.export_count,
     }

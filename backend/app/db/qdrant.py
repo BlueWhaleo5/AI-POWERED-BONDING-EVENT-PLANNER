@@ -2,7 +2,6 @@ from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import (
     Distance,
     VectorParams,
-    ShardingMethod,
     PayloadSchemaType,
 )
 from app.core.config import get_settings
@@ -42,8 +41,6 @@ async def ensure_collection():
                 size=EMBEDDING_DIM,
                 distance=Distance.COSINE,
             ),
-            shard_number=settings.QDRANT_SHARD_NUMBER,
-            sharding_method=ShardingMethod.CUSTOM,
         )
         print(f"Created Qdrant collection: {settings.QDRANT_COLLECTION_NAME}")
     else:
@@ -79,17 +76,5 @@ _known_shard_keys: set[str] = set()
 
 
 async def ensure_shard_key(city: str) -> None:
-    """Make sure a custom shard key exists for `city` before upserting/searching."""
-    if not city or city in _known_shard_keys:
-        return
-    client = get_qdrant_client()
-    try:
-        await client.create_shard_key(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
-            shard_key=city,
-        )
-    except Exception:
-        # Already exists (or backend doesn't support custom shard keys, e.g.
-        # single-node dev setups) — safe to ignore either way.
-        pass
-    _known_shard_keys.add(city)
+    """No-op: custom sharding not used on Qdrant Cloud free tier (single-node)."""
+    pass

@@ -117,7 +117,7 @@
     <div class="venue">
         <div class="venue-title">{{ loop.index }}. {{ venue.venue_name }}</div>
         <p><strong>Lý do đề xuất:</strong> {{ venue.why_recommended }}</p>
-        <p><strong>Chi phí dự kiến:</strong> {{ "{:,.0f}".format(venue.estimated_cost) }} VNĐ</p>
+        <p><strong>Chi phí dự kiến:</strong> {{ venue.price_note if venue.price_note else "{:,.0f}".format(venue.estimated_cost) + " VNĐ" }}</p>
         <p><strong>Điểm nổi bật:</strong></p>
         <ul>
             {% for highlight in venue.highlights %}
@@ -148,7 +148,7 @@
                     <td>{{ item.activity }}</td>
                     <td>{{ item.venue_name or "-" }}</td>
                     <td>{{ item.duration_minutes }} phút</td>
-                    <td>{{ "{:,.0f}".format(item.estimated_cost) }} VNĐ</td>
+                    <td>{{ item.price_note if item.price_note else "{:,.0f}".format(item.estimated_cost) + " VNĐ" }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

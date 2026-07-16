@@ -38,10 +38,11 @@ LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC
 4. **Chi tiết Timeline (Tối thiểu 5 hoạt động/ngày)**: Mỗi ngày BẮT BUỘC có ít nhất 5-6 mốc thời gian, kể cả thời gian giải lao.
    - **Ngày đầu tiên**: Buổi sáng di chuyển, chiều làm sự kiện/teambuilding.
    - **Ngày cuối cùng**: Check-out lúc 12:00.
-   Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày hoặc TEABREAK.
+   - Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày hoặc TEABREAK.
+   - BẮT BUỘC: Mảng `schedule` phải có số phần tử (ngày) chính xác bằng `duration_days` được yêu cầu ({duration_days} ngày). Ví dụ: nếu duration_days = 3 thì mảng schedule phải chứa chính xác 3 phần tử tương ứng với day: 1, day: 2, và day: 3.
 5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: (Nếu là teambuilding biển) Khu nghỉ dưỡng đã bao gồm bãi biển.
 6. **Bắt buộc dùng Tên Riêng cho Nhà hàng / Địa điểm**: Nếu danh sách gợi ý thiếu, hãy TỰ ĐIỀN TÊN MỘT NHÀ HÀNG/ĐỊA ĐIỂM CÓ THẬT.
-7. **Chi phí chuẩn xác**: Ở phần "estimated_cost" của mỗi hoạt động, TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người. Nếu hoạt động tự do/nghỉ ngơi/miễn phí, chi phí = 0.
+7. **Chi phí chuẩn xác**: Ở phần "estimated_cost", TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người (tổng chi phí là số nguyên). ĐỒNG THỜI cung cấp thêm "price_note" (chuỗi) diễn giải chi tiết khoảng giá và đơn vị, ví dụ: "500k - 1tr VNĐ / người" hoặc "2tr VNĐ / đêm". Nếu địa điểm không có giá hoặc bạn không có thông tin về giá của họ, BẮT BUỘC ghi price_note = "Báo giá" thay vì "Miễn phí". Chỉ ghi "Miễn phí" cho các địa điểm công cộng như bãi biển công cộng hoặc công viên công cộng thực sự miễn phí vé vào cổng.
 8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
 
 Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
@@ -54,6 +55,7 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
       "venue_name": "Tên địa điểm (Resort / Nhà hàng / Khu vui chơi)",
       "why_recommended": "Lý do (ghi rõ là nơi lưu trú hay nơi ăn uống/vui chơi)",
       "estimated_cost": 0,
+      "price_note": "Khoảng giá và đơn vị",
       "highlights": ["điểm nổi bật 1", "điểm nổi bật 2"]
     }}
   ],
@@ -61,7 +63,7 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
     {{
       "day": 1,
       "timeline": [
-        {{"time": "08:00", "activity": "...", "description": "...", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "tips": ["...", "..."]}}
+        {{"time": "08:00", "activity": "...", "description": "...", "venue_name": "Tên địa điểm cụ thể", "duration_minutes": 60, "estimated_cost": 0, "price_note": "...", "tips": ["...", "..."]}}
       ]
     }}
   ],
@@ -74,11 +76,11 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
     "contingency": 0,
     "total": 0
   }},
-  "estimated_vendors": [
-    {{"type": "Ví dụ: Xe 45 chỗ / MC / Loa đài", "estimated_cost": 0, "notes": "..."}}
+  "vendors_needed": [
+    {{"type": "Ví dụ: Xe 45 chỗ / MC / Loa đài", "estimated_cost": 0, "price_note": "...", "notes": "..."}}
   ],
   "activity_suggestions": [
-    {{"name": "...", "description": "...", "duration_minutes": 60, "suitable_for": "..."}}
+    {{"name": "...", "description": "...", "duration_minutes": 120, "estimated_cost": 0, "price_note": "...", "suitable_for": "..."}}
   ],
   "checklist": [
     {{"timeframe": "7 ngày trước", "tasks": ["..."]}},
@@ -141,6 +143,7 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
     schedule = proposal.get("schedule", [])
     timeline_catering = 0
     timeline_activities = 0
+    timeline_venue_rental = 0
 
     def is_catering(activity_name: str) -> bool:
         name = (activity_name or "").lower()
@@ -150,6 +153,11 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
         words = name.split()
         unaccented = ["an", "uong", "bua", "sang", "trua", "toi", "tiec", "nuong"]
         return any(kw in words for kw in unaccented)
+
+    def is_accommodation(activity_name: str) -> bool:
+        name = (activity_name or "").lower()
+        keywords = ["check-in", "check in", "check out", "check-out", "khách sạn", "khach san", "resort", "hotel", "homestay", "nghỉ", "nghi"]
+        return any(kw in name for kw in keywords)
 
     for day in schedule:
         for item in day.get("timeline", []):
@@ -161,12 +169,24 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
             cost = item["estimated_cost"]
             if is_catering(item.get("activity", "")):
                 timeline_catering += cost
+            elif is_accommodation(item.get("activity", "")):
+                timeline_venue_rental += cost
             else:
                 timeline_activities += cost
 
     # Align budget breakdown catering & activities to timeline sums
     bb["catering"] = timeline_catering
     bb["activities"] = timeline_activities
+    
+    # Fallback to recommended_venues if timeline has no accommodation cost
+    if timeline_venue_rental == 0:
+        for v in proposal.get("recommended_venues", []):
+            is_hotel = v.get("ota_supported") or any(kw in v.get("why_recommended", "").lower() for kw in ["lưu trú", "luu tru", "nghỉ", "nghi", "khách sạn", "khach san", "hotel", "resort", "homestay"])
+            if is_hotel:
+                timeline_venue_rental = int(v.get("estimated_cost") or 0)
+                break
+                
+    bb["venue_rental"] = timeline_venue_rental * max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
 
     non_contingency_sum = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]
     
@@ -184,11 +204,14 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
 
         catering_items = []
         activity_items = []
+        accommodation_items = []
         for day in schedule:
             for item in day.get("timeline", []):
                 item["estimated_cost"] = int(round(item["estimated_cost"] * scale_factor, -3))
                 if is_catering(item.get("activity", "")):
                     catering_items.append(item)
+                elif is_accommodation(item.get("activity", "")):
+                    accommodation_items.append(item)
                 else:
                     activity_items.append(item)
                     
@@ -199,6 +222,12 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
         sum_act = sum(item["estimated_cost"] for item in activity_items)
         if activity_items and sum_act != bb["activities"]:
             activity_items[-1]["estimated_cost"] += (bb["activities"] - sum_act)
+            
+        # Align accommodation item to daily rate (bb["venue_rental"] / duration_days)
+        duration_days = max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
+        daily_rental = int(bb["venue_rental"] / duration_days)
+        for item in accommodation_items:
+            item["estimated_cost"] = daily_rental
             
     bb["contingency"] = int(budget_total - (bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]))
     bb["total"] = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"] + bb["contingency"]
@@ -293,12 +322,27 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     start = time.time()
 
-    # Format venues summary for the prompt (dùng max_venues_per_proposal từ dynamic settings)
-    venues_summary = "\n".join([
-        f"- ID: {v['id']} | Tên: {v['name']} ({', '.join(v.get('venue_types', [])) if v.get('venue_types') else 'Địa điểm'}) "
-        f"| Giá: {v['price_per_person'] or '0'} VNĐ/người | Tiện ích: {', '.join(v.get('amenities', [])[:3]) if v.get('amenities') else 'Đầy đủ tiện nghi'}"
-        for v in venues[:ds.max_venues_per_proposal]
-    ]) or "Chưa tìm được địa điểm phù hợp từ hệ thống. Hãy tự gợi ý địa điểm thực tế tốt nhất."
+    # Format venues summary for the prompt with smart price fallbacks (dùng max_venues_per_proposal từ dynamic settings)
+    formatted_venues = []
+    for v in venues[:ds.max_venues_per_proposal]:
+        price_val = v.get('price_per_person')
+        v_types = [vt.lower() for vt in v.get('venue_types', [])]
+        
+        # Smart fallback price for LLM context so it doesn't think restaurants/hotels are free
+        if not price_val or price_val == 0:
+            if any(kw in "".join(v_types) for kw in ["restaurant", "cafe", "food", "dining"]):
+                price_val = 150000  # Default 150k per person
+            elif any(kw in "".join(v_types) for kw in ["hotel", "resort", "homestay"]):
+                price_val = 1000000  # Default 1M per night
+            else:
+                price_val = 0
+                
+        price_desc = f"{price_val:,.0f} VNĐ" if price_val > 0 else "Báo giá"
+        formatted_venues.append(
+            f"- ID: {v['id']} | Tên: {v['name']} ({', '.join(v.get('venue_types', [])) if v.get('venue_types') else 'Địa điểm'}) "
+            f"| Giá: {price_desc} | Tiện ích: {', '.join(v.get('amenities', [])[:3]) if v.get('amenities') else 'Đầy đủ tiện nghi'}"
+        )
+    venues_summary = "\n".join(formatted_venues) or "Chưa tìm được địa điểm phù hợp từ hệ thống. Hãy tự gợi ý địa điểm thực tế tốt nhất."
 
     user_prompt = PROPOSAL_TEMPLATE.format(
         event_type=input_matrix.event_type,
@@ -512,3 +556,20 @@ TRẢ VỀ JSON DUY NHẤT có cấu trúc sau:
 
     raise RuntimeError("Failed to process smart modification.")
 
+
+async def summarize_votes(proposal: dict, vote_data: list) -> str:
+    """Summarize votes using LLM"""
+    from langchain_core.messages import HumanMessage, SystemMessage
+    llm = _get_primary_llm()
+    system_prompt = "Bạn là trợ lý AI phân tích kết quả bình chọn (vote) đi chơi của một nhóm. Hãy xem dữ liệu vote và Kế hoạch đi chơi, sau đó viết một đoạn text ngắn gọn (hỗ trợ markdown) tóm tắt: Ngày nào được chọn nhiều nhất? Địa điểm nào được quan tâm nhất? Mọi người có yêu cầu/bình luận gì đặc biệt không? Đừng quá máy móc, hãy viết thật tự nhiên."
+    user_prompt = f"Kế hoạch:\n{proposal}\n\nDữ liệu Vote:\n{vote_data}"
+    
+    try:
+        response = await llm.ainvoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+        return response.content
+    except Exception as e:
+        if _is_rate_limit_error(e):
+            fallback_llm = _get_fallback_llm()
+            response = await fallback_llm.ainvoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+            return response.content
+        raise

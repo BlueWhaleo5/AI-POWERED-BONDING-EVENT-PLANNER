@@ -23,7 +23,8 @@ export default function NewPlanPage() {
     pax: "",
     duration: "1",
     location: "",
-    requirements: ""
+    requirements: "",
+    eventDate: ""
   })
   const [favorites, setFavorites] = useState<any[]>([])
 
@@ -32,6 +33,22 @@ export default function NewPlanPage() {
       getMyFavorites().then(setFavorites).catch(() => { })
     }
   }, [user])
+
+  useEffect(() => {
+    // Read from URL parameters to pre-fill the form
+    const searchParams = new URLSearchParams(window.location.search);
+    const newFormData: any = {};
+    if (searchParams.has("budget")) newFormData.budget = searchParams.get("budget");
+    if (searchParams.has("pax")) newFormData.pax = searchParams.get("pax");
+    if (searchParams.has("duration")) newFormData.duration = searchParams.get("duration");
+    if (searchParams.has("location")) newFormData.location = searchParams.get("location");
+    if (searchParams.has("date")) newFormData.eventDate = searchParams.get("date");
+    if (searchParams.has("requirements")) newFormData.requirements = searchParams.get("requirements");
+    
+    if (Object.keys(newFormData).length > 0) {
+      setFormData(prev => ({ ...prev, ...newFormData }));
+    }
+  }, []);
 
   const appendFavoriteToRequirements = (venueName: string) => {
     setFormData(prev => ({
@@ -70,6 +87,7 @@ export default function NewPlanPage() {
         team_size: teamSize,
         duration_days: parseInt(formData.duration) || 1,
         city: formData.location || "Ho Chi Minh City",
+        event_date: formData.eventDate || undefined,
         objectives: ["Gắn kết đội ngũ"],
         soft_requirements: formData.requirements
       }
@@ -207,14 +225,24 @@ export default function NewPlanPage() {
                 </div>
               </div>
 
-              {/* Location */}
-              <div className="space-y-1.5">
-                <Label htmlFor="location" className="font-semibold text-sm">Khu vực / Tỉnh thành</Label>
-                <Input
-                  id="location" name="location" placeholder="VD: Quận 1, TP.HCM hoặc Vũng Tàu"
-                  required value={formData.location} onChange={handleChange}
-                  className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
-                />
+              {/* Location & Date */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="location" className="font-semibold text-sm">Khu vực / Tỉnh</Label>
+                  <Input
+                    id="location" name="location" placeholder="VD: Quận 1, TP.HCM..."
+                    required value={formData.location} onChange={handleChange}
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="eventDate" className="font-semibold text-sm">Ngày đi</Label>
+                  <Input
+                    id="eventDate" name="eventDate" type="date" required
+                    value={formData.eventDate} onChange={handleChange}
+                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                  />
+                </div>
               </div>
 
               {/* Requirements */}
