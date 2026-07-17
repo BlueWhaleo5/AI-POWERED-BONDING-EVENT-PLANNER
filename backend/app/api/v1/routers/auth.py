@@ -7,6 +7,7 @@ from app.db.session import get_db
 from app.models.models import User, Organization
 from app.schemas.schemas import UserRegister, UserLogin, TokenResponse
 from app.core.security import hash_password, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from app.core.config import get_settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -16,12 +17,13 @@ _COOKIE_MAX_AGE = ACCESS_TOKEN_EXPIRE_MINUTES * 60  # seconds
 
 def _set_auth_cookie(response: Response, token: str) -> None:
     """Ghi JWT vào HTTP-Only cookie."""
+    is_production = get_settings().APP_ENV == "production"
     response.set_cookie(
         key=_COOKIE_NAME,
         value=token,
-        httponly=True,       # Không thể đọc bằng JavaScript — ngăn XSS
-        secure=False,        # Đổi thành True khi deploy HTTPS
-        samesite="lax",      # Ngăn CSRF trong khi vẫn hoạt động cross-site navigation
+        httponly=True,             # Không thể đọc bằng JavaScript — ngăn XSS
+        secure=is_production,      # True khi deploy HTTPS, False cho localhost dev (HTTP)
+        samesite="lax",            # Ngăn CSRF trong khi vẫn hoạt động cross-site navigation
         max_age=_COOKIE_MAX_AGE,
         path="/",
     )

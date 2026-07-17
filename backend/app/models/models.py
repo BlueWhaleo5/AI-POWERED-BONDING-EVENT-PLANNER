@@ -74,6 +74,11 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(SAEnum(UserRole), default=UserRole.hr)
+    # Platform-wide superadmin (Admin Dashboard: /admin/*). Distinct from `role`,
+    # which is an org-scoped permission (e.g. UserRole.admin = owner of THEIR
+    # org, can manage co-editors) — it must never be treated as platform access.
+    # Defaults to False; grant manually in the DB for trusted operators only.
+    is_platform_admin: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Extended profile
     phone: Mapped[str | None] = mapped_column(String(20))
     city: Mapped[str | None] = mapped_column(String(100))

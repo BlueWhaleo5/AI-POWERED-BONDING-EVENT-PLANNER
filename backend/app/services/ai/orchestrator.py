@@ -43,6 +43,7 @@ LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC
 5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: (Nếu là teambuilding biển) Khu nghỉ dưỡng đã bao gồm bãi biển.
 6. **Bắt buộc dùng Tên Riêng cho Nhà hàng / Địa điểm**: Nếu danh sách gợi ý thiếu, hãy TỰ ĐIỀN TÊN MỘT NHÀ HÀNG/ĐỊA ĐIỂM CÓ THẬT.
 7. **Chi phí chuẩn xác**: Ở phần "estimated_cost", TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người (tổng chi phí là số nguyên). ĐỒNG THỜI cung cấp thêm "price_note" (chuỗi) diễn giải chi tiết khoảng giá và đơn vị, ví dụ: "500k - 1tr VNĐ / người" hoặc "2tr VNĐ / đêm". Nếu địa điểm không có giá hoặc bạn không có thông tin về giá của họ, BẮT BUỘC ghi price_note = "Báo giá" thay vì "Miễn phí". Chỉ ghi "Miễn phí" cho các địa điểm công cộng như bãi biển công cộng hoặc công viên công cộng thực sự miễn phí vé vào cổng.
+7b. **Chi phí lưu trú (QUAN TRỌNG)**: Với hoạt động "Check-in"/"Nhận phòng" trong timeline VÀ với địa điểm lưu trú trong "recommended_venues", "estimated_cost" PHẢI là chi phí của MỘT (1) ĐÊM duy nhất (giá phòng/đêm nhân số người), KHÔNG được tính gộp cho toàn bộ số đêm ở — hệ thống sẽ tự nhân với số đêm khi tổng hợp ngân sách.
 8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
 
 Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
@@ -141,6 +142,82 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
             bb[k] = int(bb[k])
 
     schedule = proposal.get("schedule", [])
+    
+    # 1. Clean up schedule costs based on user rules:
+    # - Only "check-in" or "nhận phòng" hotel activity has the hotel rate.
+    # - Other hotel activities have 0 cost.
+    # - Transportation has the estimated vehicle rental cost, and others are 0.
+    
+    accommodation_name = ""
+    for v in proposal.get("recommended_venues", []):
+        is_hotel = v.get("ota_supported") or any(kw in v.get("why_recommended", "").lower() for kw in ["lưu trú", "luu tru", "nghỉ", "nghi", "khách sạn", "khach san", "hotel", "resort", "homestay"])
+        if is_hotel:
+            accommodation_name = v.get("venue_name", "")
+            break
+            
+    team_size = max(int(proposal.get("input_matrix", {}).get("team_size") or 1), 1)
+    duration_days = max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
+    
+    def estimate_transport_cost(size: int, days: int) -> tuple[str, int]:
+        if size <= 4:
+            v_type = "Xe 4-7 chỗ"
+            base = 1500000
+        elif size <= 7:
+            v_type = "Xe 7 chỗ"
+            base = 2000000
+        elif size <= 16:
+            v_type = "Xe 16 chỗ"
+            base = 3500000
+        elif size <= 29:
+            v_type = "Xe 29 chỗ"
+            base = 6000000
+        elif size <= 45:
+            v_type = "Xe 45 chỗ"
+            base = 9000000
+        else:
+            coaches = (size // 45) + (1 if size % 45 > 0 else 0)
+            v_type = f"{coaches} xe 45 chỗ"
+            base = coaches * 9000000
+            
+        if days > 1:
+            total = int(base + (days - 1) * 1500000)
+        else:
+            total = base
+        return v_type, total
+
+    vehicle_type, transport_cost = estimate_transport_cost(team_size, duration_days)
+    found_transport = False
+    
+    for day in schedule:
+        for item in day.get("timeline", []):
+            if "estimated_cost" not in item or item["estimated_cost"] is None:
+                item["estimated_cost"] = 0
+            else:
+                item["estimated_cost"] = int(item["estimated_cost"])
+            
+            activity = item.get("activity", "").lower()
+            v_name = item.get("venue_name", "")
+            
+            # Rule for Transportation
+            if any(kw in activity for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
+                if not found_transport:
+                    item["estimated_cost"] = transport_cost
+                    item["price_note"] = f"Thuê {vehicle_type}"
+                    found_transport = True
+                else:
+                    item["estimated_cost"] = 0
+                    item["price_note"] = "Bao gồm trong xe đưa đón"
+                    
+            # Rule for Hotel activities
+            elif accommodation_name and (v_name == accommodation_name or accommodation_name.lower() in activity):
+                if any(kw in activity for kw in ["check-in", "check in", "nhận phòng", "nhan phong"]):
+                    # Keep hotel cost as is
+                    pass
+                else:
+                    # Other activities at the hotel should have 0 cost
+                    item["estimated_cost"] = 0
+                    item["price_note"] = "Bao gồm trong phòng"
+
     timeline_catering = 0
     timeline_activities = 0
     timeline_venue_rental = 0
@@ -156,28 +233,32 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
 
     def is_accommodation(activity_name: str) -> bool:
         name = (activity_name or "").lower()
-        keywords = ["check-in", "check in", "check out", "check-out", "khách sạn", "khach san", "resort", "hotel", "homestay", "nghỉ", "nghi"]
+        keywords = ["check-in", "check in", "nhận phòng", "nhan phong"]
         return any(kw in name for kw in keywords)
 
     for day in schedule:
         for item in day.get("timeline", []):
-            if "estimated_cost" not in item or item["estimated_cost"] is None:
-                item["estimated_cost"] = 0
-            else:
-                item["estimated_cost"] = int(item["estimated_cost"])
-            
             cost = item["estimated_cost"]
-            if is_catering(item.get("activity", "")):
+            activity = item.get("activity", "")
+            if is_catering(activity):
                 timeline_catering += cost
-            elif is_accommodation(item.get("activity", "")):
+            elif is_accommodation(activity):
                 timeline_venue_rental += cost
             else:
-                timeline_activities += cost
+                # Do not count transport items under activities
+                if any(kw in activity.lower() for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
+                    pass
+                else:
+                    timeline_activities += cost
 
     # Align budget breakdown catering & activities to timeline sums
     bb["catering"] = timeline_catering
     bb["activities"] = timeline_activities
-    
+    # Transportation is deterministically computed above (estimate_transport_cost)
+    # and force-written into the timeline item — sync the breakdown to match
+    # instead of leaving whatever figure the LLM originally guessed.
+    bb["transportation"] = transport_cost
+
     # Fallback to recommended_venues if timeline has no accommodation cost
     if timeline_venue_rental == 0:
         for v in proposal.get("recommended_venues", []):
@@ -186,49 +267,72 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
                 timeline_venue_rental = int(v.get("estimated_cost") or 0)
                 break
                 
-    bb["venue_rental"] = timeline_venue_rental * max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
+    bb["venue_rental"] = timeline_venue_rental * max(max(int(proposal.get("input_matrix", {}).get("duration_days") or 1) - 1, 1), 1)
 
     non_contingency_sum = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]
-    
-    # Target contingency (never let it exceed the whole budget)
-    min_contingency = min(max(int(budget_total * 0.05), 1000000), int(budget_total))
-    target_non_contingency = max(int(budget_total - min_contingency), 0)
 
-    if non_contingency_sum > target_non_contingency and non_contingency_sum > 0:
-        scale_factor = target_non_contingency / non_contingency_sum
-        
+    # Contingency must stay a genuine buffer, not a dumping ground: at least
+    # 5% but never more than 20% of the total budget. If the schedule badly
+    # under-allocates (e.g. LLM left activities/vendors at 0), scale the real
+    # categories UP to fill the budget instead of stuffing the shortfall into
+    # "contingency" — a plan that's 80%+ "buffer" reads as broken, not smart.
+    min_contingency = min(max(int(budget_total * 0.05), 1000000), int(budget_total))
+    max_contingency = min(max(int(budget_total * 0.20), min_contingency), int(budget_total))
+    target_high = max(int(budget_total - min_contingency), 0)
+    target_low = max(int(budget_total - max_contingency), 0)
+
+    scale_factor = None
+    if non_contingency_sum > target_high and non_contingency_sum > 0:
+        scale_factor = target_high / non_contingency_sum
+    elif non_contingency_sum < target_low and non_contingency_sum > 0:
+        scale_factor = target_low / non_contingency_sum
+
+    if scale_factor is not None:
         bb["venue_rental"] = int(round(bb["venue_rental"] * scale_factor, -3))
         bb["catering"] = int(round(bb["catering"] * scale_factor, -3))
         bb["activities"] = int(round(bb["activities"] * scale_factor, -3))
         bb["transportation"] = int(round(bb["transportation"] * scale_factor, -3))
 
+        def is_transport(activity_name: str) -> bool:
+            name = (activity_name or "").lower()
+            return any(kw in name for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"])
+
         catering_items = []
         activity_items = []
         accommodation_items = []
+        transport_items = []
         for day in schedule:
             for item in day.get("timeline", []):
                 item["estimated_cost"] = int(round(item["estimated_cost"] * scale_factor, -3))
-                if is_catering(item.get("activity", "")):
+                if is_transport(item.get("activity", "")):
+                    # Must NOT fall into activity_items — it's rebalanced
+                    # against bb["transportation"], not bb["activities"].
+                    transport_items.append(item)
+                elif is_catering(item.get("activity", "")):
                     catering_items.append(item)
                 elif is_accommodation(item.get("activity", "")):
                     accommodation_items.append(item)
                 else:
                     activity_items.append(item)
-                    
+
         sum_cat = sum(item["estimated_cost"] for item in catering_items)
         if catering_items and sum_cat != bb["catering"]:
             catering_items[-1]["estimated_cost"] += (bb["catering"] - sum_cat)
-            
+
         sum_act = sum(item["estimated_cost"] for item in activity_items)
         if activity_items and sum_act != bb["activities"]:
             activity_items[-1]["estimated_cost"] += (bb["activities"] - sum_act)
-            
+
+        sum_transport = sum(item["estimated_cost"] for item in transport_items)
+        if transport_items and sum_transport != bb["transportation"]:
+            transport_items[-1]["estimated_cost"] += (bb["transportation"] - sum_transport)
+
         # Align accommodation item to daily rate (bb["venue_rental"] / duration_days)
         duration_days = max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
         daily_rental = int(bb["venue_rental"] / duration_days)
         for item in accommodation_items:
             item["estimated_cost"] = daily_rental
-            
+
     bb["contingency"] = int(budget_total - (bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]))
     bb["total"] = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"] + bb["contingency"]
 
@@ -328,16 +432,16 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
         price_val = v.get('price_per_person')
         v_types = [vt.lower() for vt in v.get('venue_types', [])]
         
-        # Smart fallback price for LLM context so it doesn't think restaurants/hotels are free
-        if not price_val or price_val == 0:
+        if price_val and price_val > 0:
+            price_desc = f"{price_val:,.0f} VNĐ/người"
+        else:
+            # Smart range fallback for LLM context so it doesn't think restaurants/hotels are free
             if any(kw in "".join(v_types) for kw in ["restaurant", "cafe", "food", "dining"]):
-                price_val = 150000  # Default 150k per person
+                price_desc = "150.000 - 350.000 VNĐ/người"
             elif any(kw in "".join(v_types) for kw in ["hotel", "resort", "homestay"]):
-                price_val = 1000000  # Default 1M per night
+                price_desc = "1.000.000 - 2.500.000 VNĐ/đêm"
             else:
-                price_val = 0
-                
-        price_desc = f"{price_val:,.0f} VNĐ" if price_val > 0 else "Báo giá"
+                price_desc = "Báo giá"
         formatted_venues.append(
             f"- ID: {v['id']} | Tên: {v['name']} ({', '.join(v.get('venue_types', [])) if v.get('venue_types') else 'Địa điểm'}) "
             f"| Giá: {price_desc} | Tiện ích: {', '.join(v.get('amenities', [])[:3]) if v.get('amenities') else 'Đầy đủ tiện nghi'}"

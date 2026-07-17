@@ -738,9 +738,8 @@ function DraftPlanContent() {
                         <TableHeader className="bg-slate-50 dark:bg-slate-900">
                           <TableRow>
                             <TableHead className="w-[250px]">Tên địa điểm</TableHead>
-                            <TableHead>Lý do đề xuất</TableHead>
                             <TableHead className="w-[150px]">Chi phí</TableHead>
-                            <TableHead>Điểm nổi bật</TableHead>
+                            <TableHead>Địa chỉ</TableHead>
                             {isEditing && <TableHead className="w-[100px] text-center">Hành động</TableHead>}
                           </TableRow>
                         </TableHeader>
@@ -776,8 +775,11 @@ function DraftPlanContent() {
                                             Còn phòng
                                           </span>
                                           {venue.ota_price && (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                              Giá: {venue.ota_price.toLocaleString()}đ/đêm
+                                            <span 
+                                              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 cursor-help"
+                                              title="Đây là giá bán lẻ tham khảo trên OTA. Khi đặt đoàn đông (MICE), bạn nên liên hệ trực tiếp khách sạn để thương lượng giá chiết khấu tốt hơn."
+                                            >
+                                              Giá: {venue.ota_price.toLocaleString()}đ/đêm (*)
                                             </span>
                                           )}
                                           {venue.booking_link && (
@@ -802,9 +804,8 @@ function DraftPlanContent() {
                                   )}
                                 </div>
                               </TableCell>
-                              <TableCell>{isEditing ? <Input value={venue.why_recommended} onChange={(e) => handleVenueChange(idx, 'why_recommended', e.target.value)} /> : venue.why_recommended}</TableCell>
                               <TableCell>{isEditing ? <Input value={venue.price_note || venue.estimated_cost} onChange={(e) => handleVenueChange(idx, 'price_note', e.target.value)} /> : (venue.price_note || (venue.estimated_cost ? venue.estimated_cost.toLocaleString() + ' VNĐ' : '-'))}</TableCell>
-                              <TableCell>{isEditing ? <Input value={venue.highlights.join(", ")} onChange={(e) => handleVenueChange(idx, 'highlights', e.target.value.split(", "))} /> : venue.highlights.join(", ")}</TableCell>
+                              <TableCell>{isEditing ? <Input value={venue.address || ''} onChange={(e) => handleVenueChange(idx, 'address', e.target.value)} /> : (venue.address || 'Đang cập nhật')}</TableCell>
                               {isEditing && (
                                 <TableCell className="text-center">
                                   <Button variant="destructive" size="sm" onClick={() => removeVenue(idx)}>Xóa</Button>
@@ -814,6 +815,9 @@ function DraftPlanContent() {
                           ))}
                         </TableBody>
                       </Table>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground italic mt-3">
+                      (*) Lưu ý: Giá hiển thị ở trên là giá bán lẻ tham khảo trên OTA. Khi tổ chức sự kiện cho đoàn đông, liên hệ trực tiếp khách sạn (qua nút Google) thường sẽ nhận được báo giá đoàn (MICE) hoặc các gói combo chiết khấu ưu đãi tốt hơn rất nhiều.
                     </div>
                     {isEditing && (
                       <div className="mt-4">

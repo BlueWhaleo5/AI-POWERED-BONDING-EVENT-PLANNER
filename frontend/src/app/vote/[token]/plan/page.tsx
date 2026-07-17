@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, Suspense } from "react"
+import { useState, useEffect, useCallback, useRef, Suspense } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -64,29 +64,41 @@ function PublicPlanViewContent() {
     return () => { mounted = false }
   }, [token])
 
+  // Bumped on every fetch start so a slower, now-stale response can't
+  // overwrite state set by a newer one (e.g. a burst of realtime
+  // notifications firing several overlapping refetches).
+  const suggestionsSeqRef = useRef(0)
+  const commentsSeqRef = useRef(0)
+
   const fetchSuggestions = useCallback(async () => {
     if (!token) return
+    const seq = ++suggestionsSeqRef.current
     setSuggestionsLoading(true)
     try {
       const data = await getPublicSuggestions(token as string)
+      if (seq !== suggestionsSeqRef.current) return
       setSuggestions(Array.isArray(data) ? data : [])
     } catch (err) {
+      if (seq !== suggestionsSeqRef.current) return
       setSuggestions([])
     } finally {
-      setSuggestionsLoading(false)
+      if (seq === suggestionsSeqRef.current) setSuggestionsLoading(false)
     }
   }, [token])
 
   const fetchComments = useCallback(async () => {
     if (!token) return
+    const seq = ++commentsSeqRef.current
     setCommentsLoading(true)
     try {
       const data = await getPublicComments(token as string, commentItemRef)
+      if (seq !== commentsSeqRef.current) return
       setComments(Array.isArray(data) ? data : [])
     } catch (err) {
+      if (seq !== commentsSeqRef.current) return
       setComments([])
     } finally {
-      setCommentsLoading(false)
+      if (seq === commentsSeqRef.current) setCommentsLoading(false)
     }
   }, [token, commentItemRef])
 
@@ -218,7 +230,13 @@ function PublicPlanViewContent() {
                           </Link>
                         )}
                       </div>
-                      <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>
+                      {v.why_recommended && <p className="text-sm text-gray-500 mb-2">{v.why_recommended}</p>}
+                      {v.address && (
+                        <div className="flex items-start text-xs text-gray-500 mb-2 gap-1">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                          <span>{v.address}</span>
+                        </div>
+                      )}
 
                       {v.ota_supported && (
                         <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -239,8 +257,11 @@ function PublicPlanViewContent() {
                                 Còn phòng
                               </span>
                               {v.ota_price && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                  Giá: {v.ota_price.toLocaleString()}đ/đêm
+                                <span
+                                  className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 cursor-help"
+                                  title="Đây là giá bán lẻ tham khảo trên OTA. Khi đặt đoàn đông (MICE), bạn nên liên hệ trực tiếp khách sạn để thương lượng giá chiết khấu tốt hơn."
+                                >
+                                  Giá: {v.ota_price.toLocaleString()}đ/đêm (*)
                                 </span>
                               )}
                             </>
@@ -260,11 +281,14 @@ function PublicPlanViewContent() {
                       )}
 
                       <div className="flex items-center text-xs text-primary font-medium">
-                        <MapPin className="h-3 w-3 mr-1" /> Dự toán: {v.estimated_cost?.toLocaleString()} VNĐ
+                        <Banknote className="h-3 w-3 mr-1" /> Chi phí: {v.estimated_cost?.toLocaleString()} VNĐ
                       </div>
                     </div>
                   ))}
                   {!proposal?.recommended_venues?.length && <p className="text-gray-500 col-span-2 text-center py-8">Chưa có địa điểm nào.</p>}
+                </div>
+                <div className="text-[11px] text-slate-500 italic mt-3">
+                  (*) Lưu ý: Giá hiển thị ở trên là giá bán lẻ tham khảo trên OTA. Khi tổ chức sự kiện cho đoàn đông, liên hệ trực tiếp khách sạn (qua nút Google) thường sẽ nhận được báo giá đoàn (MICE) hoặc các gói combo chiết khấu ưu đãi tốt hơn rất nhiều.
                 </div>
               </TabsContent>
 

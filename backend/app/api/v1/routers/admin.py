@@ -12,11 +12,18 @@ router = APIRouter(prefix="/admin", tags=["Admin"])
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency: chặn mọi request không phải admin."""
-    if current_user.role != UserRole.admin:
+    """Dependency: chặn mọi request không phải platform superadmin.
+
+    NOTE: `current_user.role == UserRole.admin` means "owner of their own
+    org" (can manage co-editors etc.) — it is NOT platform-wide access.
+    Every self-signup becomes org-admin of their own new org, so gating
+    this router on `role` would let any signup view/mutate data across
+    ALL organizations. Platform access is a separate, manually-granted flag.
+    """
+    if not current_user.is_platform_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bạn không có quyền truy cập tính năng này. Chỉ Admin mới được phép.",
+            detail="Bạn không có quyền truy cập tính năng này. Chỉ Platform Admin mới được phép.",
         )
     return current_user
 

@@ -180,8 +180,11 @@ export default function PublicVotePage() {
                                 Còn phòng
                               </span>
                               {v.ota_price && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                  Giá: {v.ota_price.toLocaleString()}đ/đêm
+                                <span 
+                                  className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 cursor-help"
+                                  title="Đây là giá bán lẻ tham khảo trên OTA. Khi đặt đoàn đông (MICE), bạn nên liên hệ trực tiếp khách sạn để thương lượng giá chiết khấu tốt hơn."
+                                >
+                                  Giá: {v.ota_price.toLocaleString()}đ/đêm (*)
                                 </span>
                               )}
                             </>
@@ -207,6 +210,9 @@ export default function PublicVotePage() {
                     </div>
                   )
                 })}
+              </div>
+              <div className="px-6 pb-4 text-[11px] text-slate-500 italic">
+                (*) Lưu ý: Giá hiển thị ở trên là giá bán lẻ tham khảo trên OTA. Khi tổ chức sự kiện cho đoàn đông, liên hệ trực tiếp khách sạn để thương lượng giá chiết khấu tốt hơn.
               </div>
             </CardContent>
           </Card>

@@ -150,8 +150,14 @@ async def stripe_webhook(request: Request):
     payload = await request.body()
     sig_header = request.headers.get("stripe-signature", "")
 
-    if not settings.STRIPE_WEBHOOK_SECRET or settings.STRIPE_WEBHOOK_SECRET.startswith("whsec_..."):
-        # Dev mode: skip signature verification
+    webhook_secret_configured = bool(settings.STRIPE_WEBHOOK_SECRET) and not settings.STRIPE_WEBHOOK_SECRET.startswith("whsec_...")
+
+    if not webhook_secret_configured and settings.APP_ENV == "production":
+        logger.error("Stripe webhook rejected: STRIPE_WEBHOOK_SECRET is not configured in production")
+        raise HTTPException(status_code=503, detail="Webhook not configured")
+
+    if not webhook_secret_configured:
+        # Dev mode only (APP_ENV != "production"): skip signature verification
         try:
             event = _stripe.Event.construct_from(
                 _stripe.util.convert_to_stripe_object(

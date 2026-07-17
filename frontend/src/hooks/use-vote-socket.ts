@@ -5,6 +5,7 @@ import { useToast } from "./use-toast";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "http://localhost:8000";
 const WS_PATH = "/ws/socket.io";
+const MAX_NOTIFICATIONS = 50;
 
 export interface VoteNotification {
   id: string;
@@ -73,7 +74,7 @@ export function useVoteSocket(token: string | string[] | null, currentUser?: str
                 meta_data: data.notification.meta_data || {},
                 created_at: data.notification.created_at || new Date().toISOString()
             };
-            setRealtimeNotifications(prev => [newNotif, ...prev]);
+            setRealtimeNotifications(prev => [newNotif, ...prev].slice(0, MAX_NOTIFICATIONS));
         }
       }
 

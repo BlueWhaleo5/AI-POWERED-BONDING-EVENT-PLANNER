@@ -32,11 +32,22 @@ def create_sio_server() -> socketio.AsyncServer:
     Create Socket.IO server with Redis Pub/Sub manager.
     Falls back to in-memory manager if Redis isn't reachable.
     """
+    mgr = None
     try:
+        # socketio.AsyncRedisManager only lazily constructs its client — it
+        # never actually connects here, so a try/except around it alone can't
+        # detect an unreachable Redis. Ping synchronously first so we truly
+        # fall back to in-memory when Redis is down, instead of picking the
+        # Redis manager and only failing later at emit/broadcast time.
+        import redis as _sync_redis
+        probe = _sync_redis.from_url(settings.REDIS_URL, socket_connect_timeout=2, socket_timeout=2)
+        probe.ping()
+        probe.close()
+
         mgr = socketio.AsyncRedisManager(settings.REDIS_URL)
         logger.info(f"Socket.IO using Redis manager: {settings.REDIS_URL}")
     except Exception as e:
-        logger.warning(f"Redis manager failed ({e}), falling back to in-memory")
+        logger.warning(f"Redis unreachable ({e}), falling back to in-memory Socket.IO manager")
         mgr = None  # socketio will use default in-memory pubsub
 
     if mgr:

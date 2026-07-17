@@ -36,6 +36,18 @@ from fastapi.responses import StreamingResponse
 
 router = APIRouter(prefix="/proposals", tags=["Proposals"])
 
+# Keep strong references to in-flight background generation tasks — asyncio
+# only holds a weak reference to a bare create_task() result, so without this
+# the task can be garbage-collected mid-run and silently abort generation.
+_background_tasks: set = set()
+
+
+def _spawn_background_task(coro) -> None:
+    import asyncio
+    task = asyncio.create_task(coro)
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
 
 def _require_editor(proposal: Proposal, current_user: User) -> None:
     """Only the creator or the designated co-editor may mutate a plan."""
@@ -79,32 +91,30 @@ async def generate(
     org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
     org = org_res.scalar_one_or_none()
     if org and org.plan.value == "free":
-        pass
-        # Temporarily commented out for testing
-        # # Check total stored
-        # count_res = await db.execute(select(func.count()).where(Proposal.created_by == current_user.id))
-        # total_count = count_res.scalar_one()
-        # if total_count >= 5:
-        #     raise HTTPException(
-        #         status_code=403,
-        #         detail="FREE_PLAN_LIMIT: TÃ i khoáº£n Free chá»‰ Ä‘Æ°á»£c lÆ°u trá»¯ tá»‘i Ä‘a 5 káº¿ hoáº¡ch. Vui lÃ²ng xÃ³a káº¿ hoáº¡ch cÅ© hoáº·c nÃ¢ng cáº¥p gÃ³i Pro."
-        #     )
-        # 
-        # # Check monthly generations
-        # now = datetime.now()
-        # first_day_of_month = datetime(now.year, now.month, 1)
-        # monthly_count_res = await db.execute(
-        #     select(func.count()).where(
-        #         Proposal.created_by == current_user.id,
-        #         Proposal.created_at >= first_day_of_month
-        #     )
-        # )
-        # monthly_count = monthly_count_res.scalar_one()
-        # if monthly_count >= 2:
-        #     raise HTTPException(
-        #         status_code=403,
-        #         detail="FREE_PLAN_LIMIT: TÃ i khoáº£n Free chá»‰ Ä‘Æ°á»£c táº¡o tá»‘i Ä‘a 2 káº¿ hoáº¡ch má»›i má»—i thÃ¡ng. Vui lÃ²ng nÃ¢ng cáº¥p lÃªn gÃ³i Pro Ä‘á»ƒ táº¡o khÃ´ng giá»›i háº¡n."
-        #     )
+        # Check total stored
+        count_res = await db.execute(select(func.count()).where(Proposal.created_by == current_user.id))
+        total_count = count_res.scalar_one()
+        if total_count >= 5:
+            raise HTTPException(
+                status_code=403,
+                detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được lưu trữ tối đa 5 kế hoạch. Vui lòng xóa kế hoạch cũ hoặc nâng cấp gói Pro.",
+            )
+
+        # Check monthly generations
+        now = datetime.now()
+        first_day_of_month = datetime(now.year, now.month, 1)
+        monthly_count_res = await db.execute(
+            select(func.count()).where(
+                Proposal.created_by == current_user.id,
+                Proposal.created_at >= first_day_of_month
+            )
+        )
+        monthly_count = monthly_count_res.scalar_one()
+        if monthly_count >= 2:
+            raise HTTPException(
+                status_code=403,
+                detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 2 kế hoạch mới mỗi tháng. Vui lòng nâng cấp lên gói Pro để tạo không giới hạn.",
+            )
 
     proposal = Proposal(
         org_id=current_user.org_id,
@@ -118,8 +128,7 @@ async def generate(
 
     # Run AI generation as a background async task in the same event loop.
     # This avoids needing a separate Celery worker process for development.
-    import asyncio
-    asyncio.create_task(_run_proposal_generation(str(proposal.id)))
+    _spawn_background_task(_run_proposal_generation(str(proposal.id)))
 
     return proposal
 
@@ -142,11 +151,13 @@ async def _run_proposal_generation(proposal_id: str) -> None:
     import time
 
     async with AsyncSessionLocal() as db:
-        result = await db.execute(select(Proposal).where(Proposal.id == _uuid.UUID(proposal_id)))
-        proposal = result.scalar_one_or_none()
-        if not proposal:
-            return
+        proposal = None
         try:
+            result = await db.execute(select(Proposal).where(Proposal.id == _uuid.UUID(proposal_id)))
+            proposal = result.scalar_one_or_none()
+            if not proposal:
+                return
+
             proposal.status = "processing"
             await db.commit()
 
@@ -250,9 +261,10 @@ async def _run_proposal_generation(proposal_id: str) -> None:
         except Exception as e:
             import traceback
             err_detail = f"{type(e).__name__}: {str(e)}"
-            proposal.status = "failed"
-            proposal.error_message = err_detail
-            await db.commit()
+            if proposal is not None:
+                proposal.status = "failed"
+                proposal.error_message = err_detail
+                await db.commit()
             # Log full traceback to error.log for debugging
             with open("error.log", "a", encoding="utf-8") as f:
                 f.write(f"=== Proposal Generation Failed (id={proposal_id}) ===\n")
@@ -1030,7 +1042,9 @@ async def summarize_proposal_votes(
 ):
     """Summarize votes using AI for a given proposal"""
     # Verify owner/co-editor
-    proposal_result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+    proposal_result = await db.execute(
+        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+    )
     proposal = proposal_result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")

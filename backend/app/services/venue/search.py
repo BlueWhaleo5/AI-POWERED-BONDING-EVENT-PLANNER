@@ -161,13 +161,14 @@ async def search_venues(
         search_filter = Filter(must=must_conditions)
         ann_limit = max(request.limit * 4, 20)
 
-        results = await client.search(
+        response = await client.query_points(
             collection_name=settings.QDRANT_COLLECTION_NAME,
-            query_vector=query_vector,
+            query=query_vector,
             limit=ann_limit,
             query_filter=search_filter,
             with_payload=True,
         )
+        results = response.points
     except Exception as e:
         logger.error(f"Semantic search failed (e.g. rate limit): {e}. Falling back to DB.")
         results = None

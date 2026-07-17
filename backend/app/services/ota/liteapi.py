@@ -261,12 +261,68 @@ async def match_venue_to_hotel(
     return best
 
 
+_BOOKING_URL_CACHE_TTL_SECONDS = 24 * 3600
+_booking_url_cache: dict[str, tuple[float, Optional[str]]] = {}
+
+
+async def resolve_booking_url(hotel_name: str) -> Optional[str]:
+    import time
+    import urllib.parse
+    import re
+
+    cache_key = hotel_name.strip().lower()
+    cached = _booking_url_cache.get(cache_key)
+    if cached and (time.time() - cached[0]) < _BOOKING_URL_CACHE_TTL_SECONDS:
+        return cached[1]
+
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'}
+    query = f"{hotel_name} site:booking.com/hotel/vn/"
+    url = f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(query)}"
+
+    # Only trust a result whose booking.com URL slug actually references the
+    # hotel we searched for — otherwise DuckDuckGo can return an unrelated
+    # (or stale) hotel page and we'd send guests to book the wrong place.
+    hotel_words = {w for w in re.split(r"\W+", hotel_name.lower()) if len(w) > 2}
+
+    def _resolve_target(href: str) -> str:
+        parsed = urllib.parse.urlparse(href)
+        qs = urllib.parse.parse_qs(parsed.query)
+        if 'uddg' in qs:
+            return qs['uddg'][0]
+        return href
+
+    def _slug_score(target_url: str) -> int:
+        path = urllib.parse.urlparse(target_url).path
+        slug = path.rsplit("/", 1)[-1]
+        slug_words = set(re.split(r"[-_.]+", slug.lower()))
+        return len(hotel_words & slug_words)
+
+    result: Optional[str] = None
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(url, headers=headers)
+            matches = re.findall(r'href="([^"]+booking\.com/hotel/vn/[^"]+)"', resp.text)
+            if matches:
+                targets = [_resolve_target(m) for m in matches]
+                best = max(targets, key=_slug_score)
+                if _slug_score(best) > 0:
+                    # A candidate slug shares a word with the hotel name —
+                    # otherwise too unreliable to hand out as a direct link.
+                    result = best
+    except Exception as e:
+        logger.warning(f"Failed to resolve direct Booking link for {hotel_name}: {e}")
+
+    _booking_url_cache[cache_key] = (time.time(), result)
+    return result
+
+
 def build_booking_link(
     hotel_id: str,
     hotel_name: str,
     checkin: Optional[str],
     checkout: Optional[str],
     adults: int = 2,
+    base_url: Optional[str] = None,
 ) -> str:
     """
     Build a Booking.com deep-link pre-filled with dates and guest count.
@@ -275,17 +331,24 @@ def build_booking_link(
     settings = get_settings()
     marker = getattr(settings, "TRAVELPAYOUTS_MARKER", "")
 
-    # Booking.com search URL (works even without an exact hotel match)
-    name_encoded = hotel_name.replace(" ", "+")
-    url = (
-        f"https://www.booking.com/searchresults.html"
-        f"?ss={name_encoded}"
-    )
+    if not base_url:
+        name_encoded = hotel_name.replace(" ", "+")
+        base_url = f"https://www.booking.com/searchresults.html?ss={name_encoded}"
+        
+    url = base_url
+    if "?" in url:
+        if url.endswith("&") or url.endswith("?"):
+            pass
+        else:
+            url += "&"
+    else:
+        url += "?"
+        
     if checkin:
-        url += f"&checkin={checkin}"
+        url += f"checkin={checkin}&"
     if checkout:
-        url += f"&checkout={checkout}"
-    url += f"&group_adults={adults}&no_rooms=1&aid=304142"  # generic affiliate ID
+        url += f"checkout={checkout}&"
+    url += f"group_adults={adults}&no_rooms=1&aid=304142"  # generic affiliate ID
 
     if marker:
         url += f"&label=tp-{marker}"
@@ -318,7 +381,11 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
 
     for rec_venue in content.get("recommended_venues", []):
         vid = rec_venue.get("venue_id")
+        v_name = rec_venue.get("venue_name", "")
         liteapi_id = None
+        
+        # Pre-resolve direct booking link if it's a hotel
+        direct_url = None
         
         # Case 1: Venue exists in our DB
         if vid and vid != "00000000-0000-0000-0000-000000000000":
@@ -326,9 +393,12 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                 v_res = await db.execute(select(Venue).where(Venue.id == uuid.UUID(vid)))
                 venue = v_res.scalar_one_or_none()
                 if venue:
+                    rec_venue["address"] = venue.address or ""
                     v_types = venue.venue_types or []
                     if any(kw in vt.lower() for vt in v_types for kw in ["hotel", "resort", "homestay"]):
                         rec_venue["ota_supported"] = True
+                        if v_name:
+                            direct_url = await resolve_booking_url(v_name)
                         if not venue.liteapi_hotel_id:
                             match = await match_venue_to_hotel(venue.name, venue.latitude, venue.longitude)
                             if match:
@@ -357,31 +427,123 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
             # Check price for 1 standard room (2 adults)
             try:
                 rates = await get_hotel_rates([liteapi_id], checkin, checkout, adults=2)
+                
+                # If fully booked, try to dynamically swap with an available nearby hotel in the DB
+                swapped = False
+                if (not rates or not rates[0].available) and vid and vid != "00000000-0000-0000-0000-000000000000":
+                    logger.info(f"Hotel {liteapi_id} ({rec_venue.get('venue_name')}) is fully booked. Attempting to swap with an available nearby hotel...")
+                    
+                    v_res = await db.execute(select(Venue).where(Venue.id == uuid.UUID(vid)))
+                    orig_venue = v_res.scalar_one_or_none()
+                    
+                    if orig_venue and orig_venue.latitude and orig_venue.longitude:
+                        nearby_hotels = await search_hotels_near(orig_venue.latitude, orig_venue.longitude, radius_m=3000, limit=8)
+                        nearby_ids = [h.hotel_id for h in nearby_hotels if h.hotel_id != liteapi_id]
+                        
+                        if nearby_ids:
+                            nearby_rates = await get_hotel_rates(nearby_ids, checkin, checkout, adults=2)
+                            available_rates = [r for r in nearby_rates if r.available and r.price_vnd]
+                            
+                            if available_rates:
+                                available_rates.sort(key=lambda x: x.price_vnd)
+                                
+                                for best_rate in available_rates:
+                                    h_info = next((h for h in nearby_hotels if h.hotel_id == best_rate.hotel_id), None)
+                                    if not h_info:
+                                        continue
+                                        
+                                    db_match_res = await db.execute(
+                                        select(Venue).where(
+                                            (Venue.liteapi_hotel_id == best_rate.hotel_id) |
+                                            (Venue.name.ilike(f"%{h_info.name}%"))
+                                        ).limit(1)
+                                    )
+                                    new_venue = db_match_res.scalar_one_or_none()
+                                    
+                                    if new_venue:
+                                        old_name = rec_venue.get("venue_name")
+                                        new_name = new_venue.name
+                                        
+                                        logger.info(f"Swapped fully booked hotel '{old_name}' with available hotel '{new_name}'")
+                                        
+                                        rec_venue["venue_id"] = str(new_venue.id)
+                                        rec_venue["venue_name"] = new_name
+                                        rec_venue["ota_available"] = True
+                                        
+                                        price_val = int(best_rate.price_per_night_vnd) if best_rate.price_per_night_vnd else int(best_rate.price_vnd)
+                                        rec_venue["ota_price"] = price_val
+                                        rec_venue["estimated_cost"] = price_val
+                                        rec_venue["price_note"] = f"{price_val:,} VNĐ / đêm"
+                                        
+                                        if not new_venue.liteapi_hotel_id:
+                                            new_venue.liteapi_hotel_id = best_rate.hotel_id
+                                            new_venue.ota_last_synced_at = datetime.now(timezone.utc)
+                                            await db.commit()
+                                            
+                                        # Update schedule names
+                                        if old_name:
+                                            for day in content.get("schedule", []):
+                                                for item in day.get("timeline", []):
+                                                    if item.get("venue_name") == old_name:
+                                                        item["venue_name"] = new_name
+                                                    if old_name.lower() in item.get("activity", "").lower():
+                                                        item["activity"] = item["activity"].replace(old_name, new_name)
+                                                        
+                                        # Resolve direct URL for new hotel
+                                        new_direct_url = await resolve_booking_url(new_name)
+                                        rec_venue["booking_link"] = build_booking_link(
+                                            hotel_id=best_rate.hotel_id,
+                                            hotel_name=new_name,
+                                            checkin=checkin,
+                                            checkout=checkout,
+                                            adults=2,
+                                            base_url=new_direct_url
+                                        )
+                                        # The "fallback fields" block below is skipped for
+                                        # swapped venues (see `continue` after this loop), so
+                                        # set google_search_link here to keep parity with
+                                        # non-swapped hotel venues.
+                                        rec_venue["google_search_link"] = f"https://www.google.com/search?q={new_name.replace(' ', '+')}"
+
+                                        swapped = True
+                                        break
+                                        
+                if swapped:
+                    # Proceed to next recommeded venue
+                    continue
+
                 if rates and rates[0].available:
                     rate = rates[0]
                     rec_venue["ota_available"] = True
-                    price_val = int(rate.price_vnd) if rate.price_vnd else None
+                    # Use nightly rate to prevent double multiplication
+                    price_val = int(rate.price_per_night_vnd) if rate.price_per_night_vnd else (int(rate.price_vnd) if rate.price_vnd else None)
                     rec_venue["ota_price"] = price_val
                     
                     if price_val:
                         rec_venue["estimated_cost"] = price_val
                         rec_venue["price_note"] = f"{price_val:,} VNĐ / đêm"
                         
-                        # Sync schedule timeline items
+                        # Sync schedule timeline items (Only Check-in gets hotel cost, others are 0)
                         v_name = rec_venue.get("venue_name")
                         if v_name:
                             for day in content.get("schedule", []):
                                 for item in day.get("timeline", []):
                                     if item.get("venue_name") == v_name or v_name.lower() in item.get("activity", "").lower():
-                                        item["estimated_cost"] = price_val
-                                        item["price_note"] = f"{price_val:,} VNĐ / đêm"
+                                        activity = item.get("activity", "").lower()
+                                        if any(kw in activity for kw in ["check-in", "check in", "nhận phòng", "nhan phong"]):
+                                            item["estimated_cost"] = price_val
+                                            item["price_note"] = f"{price_val:,} VNĐ / đêm"
+                                        else:
+                                            item["estimated_cost"] = 0
+                                            item["price_note"] = "Bao gồm trong phòng"
                     
                     rec_venue["booking_link"] = build_booking_link(
                         hotel_id=liteapi_id,
                         hotel_name=rec_venue.get("venue_name", ""),
                         checkin=checkin,
                         checkout=checkout,
-                        adults=2
+                        adults=2,
+                        base_url=direct_url
                     )
                 else:
                     rec_venue["ota_available"] = False
@@ -392,12 +554,15 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
         # Fallback fields for all hotel venues
         if rec_venue.get("ota_supported"):
             if not rec_venue.get("booking_link"):
+                if not direct_url and v_name:
+                    direct_url = await resolve_booking_url(v_name)
                 rec_venue["booking_link"] = build_booking_link(
                     hotel_id=None,
                     hotel_name=rec_venue.get("venue_name", ""),
                     checkin=checkin,
                     checkout=checkout,
-                    adults=2
+                    adults=2,
+                    base_url=direct_url
                 )
             query_encoded = rec_venue.get("venue_name", "").replace(" ", "+")
             rec_venue["google_search_link"] = f"https://www.google.com/search?q={query_encoded}"
@@ -418,6 +583,59 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                                         item["estimated_cost"] = 0
                                         item["price_note"] = "Báo giá"
 
+    # Clean up schedule transportation costs and apply hotel constraints
+    team_size = max(int(input_matrix.get("team_size") or 1), 1)
+    duration_days = max(int(input_matrix.get("duration_days") or 1), 1)
+    
+    def estimate_transport_cost(size: int, days: int) -> tuple[str, int]:
+        if size <= 4:
+            v_type = "Xe 4-7 chỗ"
+            base = 1500000
+        elif size <= 7:
+            v_type = "Xe 7 chỗ"
+            base = 2000000
+        elif size <= 16:
+            v_type = "Xe 16 chỗ"
+            base = 3500000
+        elif size <= 29:
+            v_type = "Xe 29 chỗ"
+            base = 6000000
+        elif size <= 45:
+            v_type = "Xe 45 chỗ"
+            base = 9000000
+        else:
+            coaches = (size // 45) + (1 if size % 45 > 0 else 0)
+            v_type = f"{coaches} xe 45 chỗ"
+            base = coaches * 9000000
+            
+        if days > 1:
+            total = int(base + (days - 1) * 1500000)
+        else:
+            total = base
+        return v_type, total
+
+    vehicle_type, transport_cost = estimate_transport_cost(team_size, duration_days)
+    found_transport = False
+    
+    for day in content.get("schedule", []):
+        for item in day.get("timeline", []):
+            if "estimated_cost" not in item or item["estimated_cost"] is None:
+                item["estimated_cost"] = 0
+            else:
+                item["estimated_cost"] = int(item["estimated_cost"])
+            
+            activity = item.get("activity", "").lower()
+            
+            # Rule for Transportation
+            if any(kw in activity for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
+                if not found_transport:
+                    item["estimated_cost"] = transport_cost
+                    item["price_note"] = f"Thuê {vehicle_type}"
+                    found_transport = True
+                else:
+                    item["estimated_cost"] = 0
+                    item["price_note"] = "Bao gồm trong xe đưa đón"
+
     # Recalculate budget_breakdown
     bb = content.get("budget_breakdown")
     if bb and "schedule" in content:
@@ -433,7 +651,7 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
 
         def is_accommodation(activity_name: str) -> bool:
             name = (activity_name or "").lower()
-            keywords = ["check-in", "check in", "check out", "check-out", "khách sạn", "khach san", "resort", "hotel", "homestay", "nghỉ", "nghi"]
+            keywords = ["check-in", "check in", "nhận phòng", "nhan phong"]
             return any(kw in name for kw in keywords)
 
         for day in content.get("schedule", []):
@@ -445,14 +663,20 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                 elif is_accommodation(activity):
                     new_venue_rental += cost
                 else:
-                    new_activities += cost
+                    # Do not count transport items under activities
+                    if any(kw in activity.lower() for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
+                        pass
+                    else:
+                        new_activities += cost
                     
         bb["catering"] = new_catering
         bb["activities"] = new_activities
+        bb["transportation"] = transport_cost if found_transport else 0
         
         if new_venue_rental > 0:
-            duration_days = input_matrix.get("duration_days") or 1
-            bb["venue_rental"] = new_venue_rental * duration_days
+            # Most hotels charge per night, which is max(duration_days - 1, 1)
+            nights = max(duration_days - 1, 1)
+            bb["venue_rental"] = new_venue_rental * nights
         
         bb["total"] = (
             int(bb.get("venue_rental") or 0) +
@@ -463,4 +687,3 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
         )
 
     return content
-

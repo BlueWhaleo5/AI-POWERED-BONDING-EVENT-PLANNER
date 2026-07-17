@@ -16,6 +16,10 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
+// Every request here carries a per-user auth cookie — never let Next.js
+// cache or statically evaluate this route.
+export const dynamic = "force-dynamic";
+
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 const AUTH_COOKIE_NAME = "bondai_token";
 
@@ -56,11 +60,16 @@ async function proxyRequest(req: NextRequest, params: { path: string[] }) {
     }
 
     // ── 3. Gọi FastAPI ─────────────────────────────────────────────────────────
+    // cache: "no-store" is required — this proxy forwards a per-user auth
+    // cookie, so Next.js's fetch Data Cache (which keys on URL, not on the
+    // forwarded Cookie header) can otherwise serve one user's cached
+    // response (e.g. /auth/me) to a different user hitting the same path.
     const backendRes = await fetch(targetUrl, {
       method: req.method,
       headers: forwardHeaders,
       body,
       redirect: "manual",
+      cache: "no-store",
     });
 
     // ── 4. Xây dựng NextResponse ───────────────────────────────────────────────
