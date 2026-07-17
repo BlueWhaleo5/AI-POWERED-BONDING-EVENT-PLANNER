@@ -230,6 +230,14 @@ export async function updateProposal(id: string, content: any) {
   return res.json();
 }
 
+export async function updateChecklistProgress(id: string, sectionIndex: number, taskIndex: number, done: boolean) {
+  const res = await apiFetch(`${API_BASE_URL}/proposals/${id}/checklist-progress`, {
+    method: "PATCH",
+    body: JSON.stringify({ section_index: sectionIndex, task_index: taskIndex, done }),
+  });
+  return res.json();
+}
+
 export async function getProposal(id: string) {
   const res = await apiFetch(`${API_BASE_URL}/proposals/${id}`);
   return res.json();

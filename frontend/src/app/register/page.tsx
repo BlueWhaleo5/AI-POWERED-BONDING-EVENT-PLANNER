@@ -9,8 +9,10 @@ import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
 import { AnimatedBackground } from "@/components/ui/animated-background"
 import { GlassCard } from "@/components/ui/glass-card"
+import { useTranslation } from "react-i18next"
 
 export default function RegisterPage() {
+  const { t } = useTranslation()
   const { signUp } = useAuth()
   const router = useRouter()
   const [form, setForm] = useState({
@@ -26,11 +28,11 @@ export default function RegisterPage() {
     e.preventDefault()
     setError("")
     if (form.password !== form.confirmPassword) {
-      setError("Mật khẩu xác nhận không khớp")
+      setError(t("register.error_password_mismatch"))
       return
     }
     if (form.password.length < 8) {
-      setError("Mật khẩu phải có ít nhất 8 ký tự")
+      setError(t("register.error_password_short"))
       return
     }
     setLoading(true)
@@ -38,7 +40,7 @@ export default function RegisterPage() {
       await signUp(form.email, form.password, form.fullName, form.orgName || form.fullName + "'s Team")
       router.push("/dashboard")
     } catch (err: any) {
-      setError(err.message || "Đăng ký thất bại")
+      setError(err.message || t("register.error_default"))
     } finally {
       setLoading(false)
     }
@@ -50,7 +52,7 @@ export default function RegisterPage() {
 
       {/* Back button */}
       <Link href="/" className="absolute top-8 left-8 flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors z-20">
-        <ArrowLeft className="h-4 w-4" /> Về trang chủ
+        <ArrowLeft className="h-4 w-4" /> {t("register.back_home")}
       </Link>
 
       <div className="w-full max-w-5xl z-10 animate-fade-in-up flex gap-8">
@@ -60,17 +62,17 @@ export default function RegisterPage() {
           <Link href="/" className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/20 text-primary mb-6 shadow-xl shadow-primary/10 hover:scale-110 transition-transform">
             <Compass className="h-8 w-8" />
           </Link>
-          <h1 className="text-4xl lg:text-5xl font-heading font-black mb-6">Bắt đầu <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">miễn phí</span></h1>
+          <h1 className="text-4xl lg:text-5xl font-heading font-black mb-6">{t("register.hero_title_1")} <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">{t("register.hero_title_2")}</span></h1>
           <p className="text-muted-foreground text-lg mb-8 max-w-md">
-            Tạo tài khoản và trải nghiệm nền tảng quản lý sự kiện
+            {t("register.hero_subtitle")}
           </p>
 
           <ul className="space-y-4">
             {[
-              "Tạo kế hoạch chuyến đi với Bonding trong 1 phút",
-              "Lưu địa điểm yêu thích, lên kế hoạch nhanh hơn",
-              "Chia sẻ link bình chọn cho cả nhóm",
-              "Tự động tính toán ngân sách & timeline"
+              t("register.feature_1"),
+              t("register.feature_2"),
+              t("register.feature_3"),
+              t("register.feature_4"),
             ].map(f => (
               <li key={f} className="flex items-center gap-3">
                 <div className="rounded-full bg-primary/20 p-1">
@@ -89,13 +91,13 @@ export default function RegisterPage() {
               <Link href="/" className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-primary/20 text-primary mb-4">
                 <Compass className="h-6 w-6" />
               </Link>
-              <h1 className="text-2xl font-heading font-bold mb-2">Tạo tài khoản</h1>
+              <h1 className="text-2xl font-heading font-bold mb-2">{t("register.title")}</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-sm font-semibold ml-1">Họ và tên</label>
+                  <label className="text-sm font-semibold ml-1">{t("register.full_name")}</label>
                   <Input
                     id="reg-fullname"
                     placeholder="Nguyễn Văn A"
@@ -106,7 +108,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-semibold ml-1">Email</label>
+                  <label className="text-sm font-semibold ml-1">{t("register.email")}</label>
                   <Input
                     id="reg-email"
                     type="email"
@@ -119,10 +121,10 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-semibold ml-1">Tên nhóm / Tổ chức</label>
+                  <label className="text-sm font-semibold ml-1">{t("register.org_name")}</label>
                   <Input
                     id="reg-org"
-                    placeholder="Tùy chọn"
+                    placeholder={t("register.org_name_optional")}
                     value={form.orgName}
                     onChange={e => update("orgName", e.target.value)}
                     className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
@@ -131,7 +133,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold ml-1">Mật khẩu</label>
+                <label className="text-sm font-semibold ml-1">{t("register.password")}</label>
                 <div className="relative">
                   <Input
                     id="reg-password"
@@ -149,7 +151,7 @@ export default function RegisterPage() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold ml-1">Xác nhận mật khẩu</label>
+                <label className="text-sm font-semibold ml-1">{t("register.confirm_password")}</label>
                 <Input
                   id="reg-confirm-password"
                   type="password"
@@ -169,19 +171,19 @@ export default function RegisterPage() {
 
               <Button type="submit" className="w-full h-12 text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all mt-6" disabled={loading}>
                 {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : null}
-                Đăng ký ngay
+                {t("register.submit")}
               </Button>
 
               <p className="text-[11px] text-muted-foreground text-center mt-4">
-                Bằng cách đăng ký, bạn đồng ý với{" "}
-                <Link href="#" className="underline hover:text-foreground">Điều khoản dịch vụ</Link> của chúng tôi
+                {t("register.terms_prefix")}{" "}
+                <Link href="#" className="underline hover:text-foreground">{t("register.terms_link")}</Link> {t("register.terms_suffix")}
               </p>
             </form>
 
             <div className="mt-6 text-center text-sm text-muted-foreground border-t border-border/50 pt-6">
-              Đã có tài khoản?{" "}
+              {t("register.have_account")}{" "}
               <Link href="/login" className="font-bold text-foreground hover:text-primary transition-colors hover:underline">
-                Đăng nhập
+                {t("register.login_now")}
               </Link>
             </div>
           </GlassCard>

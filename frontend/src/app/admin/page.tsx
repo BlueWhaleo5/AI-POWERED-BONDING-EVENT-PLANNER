@@ -143,7 +143,7 @@ export default function AdminPage() {
 
   // Auth guard
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
+    if (!authLoading && (!user || !user.is_platform_admin)) {
       router.replace("/dashboard");
     }
   }, [user, authLoading, router]);
@@ -251,7 +251,7 @@ export default function AdminPage() {
     );
   }
 
-  if (user.role !== "admin") return null;
+  if (!user.is_platform_admin) return null;
 
   const tabs = [
     { id: "stats", label: "Thống kê", icon: TrendingUp },

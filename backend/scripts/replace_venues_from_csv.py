@@ -8,6 +8,7 @@ Các cột CSV được map vào model Venue:
     input_id         -> data_sources["input_id"]
     link             -> data_sources["google_maps_url"]
     title            -> name
+    title_en         -> name_en
     category         -> venue_types (parsed thành list)
     address          -> address (từ complete_address.street + city)
     phone            -> data_sources["phone"]
@@ -124,6 +125,7 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
     name = (row.get("title") or "").strip()
     if not name:
         return None
+    name_en = (row.get("title_en") or "").strip() or None
 
     # --- Address & City ---
     complete_address = parse_complete_address(row.get("complete_address", ""))
@@ -189,6 +191,7 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
 
     return Venue(
         name=name,
+        name_en=name_en,
         city=city,
         district=district or None,
         address=address,

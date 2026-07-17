@@ -123,6 +123,25 @@ export default function PublicVotePage() {
 
   const proposal = sessionData?.proposal
 
+  // Xây dựng 2 lựa chọn ngày khảo sát dựa trên event_date thực tế của proposal
+  // (thay vì ngày cứng không liên quan đến chuyến đi)
+  const fmtDate = (d: Date) => d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })
+  const buildDateRangeLabel = (start: Date, durationDays: number) => {
+    const end = new Date(start)
+    end.setDate(end.getDate() + Math.max(durationDays - 1, 0))
+    return durationDays > 1 ? `${fmtDate(start)} - ${fmtDate(end)}` : fmtDate(start)
+  }
+  const rawEventDate = proposal?.input_matrix?.event_date
+  const durationDays = proposal?.input_matrix?.duration_days || 1
+  const dateOptions: string[] = (() => {
+    if (!rawEventDate) return []
+    const base = new Date(rawEventDate)
+    if (isNaN(base.getTime())) return []
+    const altWeekLater = new Date(base)
+    altWeekLater.setDate(altWeekLater.getDate() + 7)
+    return [buildDateRangeLabel(base, durationDays), buildDateRangeLabel(altWeekLater, durationDays)]
+  })()
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
@@ -223,19 +242,23 @@ export default function PublicVotePage() {
               <CardTitle className="text-xl">2. Chọn Ngày đi (Khảo sát)</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                {["15/10/2026 - 16/10/2026", "22/10/2026 - 23/10/2026"].map(date => (
-                  <div
-                    key={date}
-                    onClick={() => setFormData({ ...formData, voted_date: date })}
-                    className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
-                      }`}
-                  >
-                    <Calendar className="h-6 w-6 mx-auto mb-2 text-gray-400" />
-                    <span className="font-medium">{date}</span>
-                  </div>
-                ))}
-              </div>
+              {dateOptions.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4">
+                  {dateOptions.map(date => (
+                    <div
+                      key={date}
+                      onClick={() => setFormData({ ...formData, voted_date: date })}
+                      className={`border-2 rounded-xl p-4 text-center cursor-pointer transition-all ${formData.voted_date === date ? "border-primary bg-blue-50 dark:bg-blue-900/20" : "border-slate-200 hover:border-blue-200"
+                        }`}
+                    >
+                      <Calendar className="h-6 w-6 mx-auto mb-2 text-gray-400" />
+                      <span className="font-medium">{date}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Ban tổ chức chưa cung cấp ngày dự kiến cụ thể.</p>
+              )}
             </CardContent>
           </Card>
 

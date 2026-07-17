@@ -6,6 +6,7 @@ import { QueryProvider } from "@/lib/query-provider";
 import { Toaster } from "@/components/ui/toaster";
 import AppShell from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
 const openSans = Open_Sans({
   variable: "--font-sans",
@@ -34,19 +35,21 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${openSans.variable} ${MontserratHeading.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
-        <QueryProvider>
-          <AuthProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="light"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <AppShell>{children}</AppShell>
-              <Toaster />
-            </ThemeProvider>
-          </AuthProvider>
-        </QueryProvider>
+        <I18nProvider>
+          <QueryProvider>
+            <AuthProvider>
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="light"
+                enableSystem
+                disableTransitionOnChange
+              >
+                <AppShell>{children}</AppShell>
+                <Toaster />
+              </ThemeProvider>
+            </AuthProvider>
+          </QueryProvider>
+        </I18nProvider>
       </body>
     </html>
   );

@@ -66,6 +66,7 @@ class UserProfileUpdate(BaseModel):
 
 class VenueBase(BaseModel):
     name: str
+    name_en: Optional[str] = None
     city: str
     district: Optional[str] = None
     address: str
@@ -92,6 +93,7 @@ class VenueResponse(VenueBase):
     spatial_model_url: Optional[str] = None
     data_quality_score: float
     is_partner: bool
+    data_sources: dict = {}
     created_at: datetime
 
     class Config:
@@ -173,6 +175,8 @@ class ProposalListItem(BaseModel):
     id: uuid.UUID
     status: str
     input_matrix: dict
+    title: str | None = None
+    budget_total: float | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -195,6 +199,13 @@ class VoteSessionResponse(BaseModel):
 
 class ProposalUpdate(BaseModel):
     content: dict
+
+
+class ChecklistProgressUpdate(BaseModel):
+    section_index: int = Field(ge=0)
+    task_index: int = Field(ge=0)
+    done: bool
+
 
 class VoteSubmit(BaseModel):
     voter_name: str = Field(min_length=1, max_length=101)

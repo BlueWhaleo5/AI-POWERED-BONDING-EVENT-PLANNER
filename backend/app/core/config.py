@@ -82,6 +82,19 @@ class Settings(BaseSettings):
 
     EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 
+    # ─── SMTP Email ─────────────────────────────────────────────────────────────
+    # Gmail: dùng App Password (không phải password Gmail thông thường)
+    # Bật 2FA → https://myaccount.google.com/apppasswords → tạo App Password
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 465
+    SMTP_SECURE: bool = True          # True = SSL (port 465), False = STARTTLS (587)
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_NAME: str = "BondAI"
+    SMTP_FROM_EMAIL: str = ""
+    # Public base URL dùng trong nội dung email (link kế hoạch)
+    FRONTEND_URL: str = "http://localhost:3000"
+
     # Redis (local Docker or Upstash in prod)
     REDIS_URL: str = "redis://localhost:6379/0"
 

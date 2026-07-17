@@ -104,6 +104,7 @@ class Venue(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
+    name_en: Mapped[str | None] = mapped_column(String(255), nullable=True)
     city: Mapped[str] = mapped_column(String(100), nullable=False)
     district: Mapped[str | None] = mapped_column(String(100))
     address: Mapped[str] = mapped_column(Text, nullable=False)

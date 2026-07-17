@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -6,8 +8,10 @@ import {
 } from "lucide-react"
 import { AnimatedBackground } from "@/components/ui/animated-background"
 import { GlassCard } from "@/components/ui/glass-card"
+import { useTranslation } from "react-i18next"
 
 export default function LandingPage() {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col min-h-screen overflow-hidden relative">
       <AnimatedBackground />
@@ -21,13 +25,13 @@ export default function LandingPage() {
               {/* Headline */}
               <div className="space-y-7">
                 <h1 className="text-6xl md:text-8xl lg:text-7xl font-heading font-black tracking-tighter leading-[1.2]">
-                  Thiết kế <br />
+                  {t("home.headline_1")} <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary animate-gradient-text inline-block pb-2 pr-2">
-                    Trải Nghiệm Hoàn Hảo
+                    {t("home.headline_2")}
                   </span>
                 </h1>
                 <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl leading-relaxed">
-                  Lên kế hoạch chi tiết, tự động hóa quản lý nhà cung cấp và mang đến trải nghiệm teambuilding cùng Bonding
+                  {t("home.subtitle")}
                 </p>
               </div>
 
@@ -35,17 +39,17 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                 <Button asChild size="lg" className="h-14 px-10 rounded-full font-bold gap-2 text-lg bg-foreground text-background hover:bg-foreground/90 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300">
                   <Link href="/register">
-                    Bắt đầu miễn phí <ArrowRight className="h-5 w-5" />
+                    {t("home.cta_start")} <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="h-14 px-10 rounded-full font-bold text-lg glass border-border hover:-translate-y-1 transition-all duration-300">
-                  <Link href="/login">Đăng nhập</Link>
+                  <Link href="/login">{t("home.cta_login")}</Link>
                 </Button>
               </div>
 
               {/* Trust badges */}
               <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground font-medium mt-4">
-                {["Dành cho Doanh nghiệp", "Quản lý Vendor thông minh", "Trợ lý AI 24/7"].map((text) => (
+                {[t("home.trust_1"), t("home.trust_2"), t("home.trust_3")].map((text) => (
                   <div key={text} className="flex items-center gap-2">
                     <CheckCircle className="h-5 w-5 text-primary" />
                     <span>{text}</span>
@@ -98,10 +102,10 @@ export default function LandingPage() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
               {[
-                { value: "500+", label: "Sự kiện thành công", icon: Building2 },
-                { value: "100%", label: "Tự động hóa", icon: Zap },
-                { value: "50+", label: "Đối tác cao cấp", icon: Crown },
-                { value: "4.9/5", label: "Hài lòng", icon: Star },
+                { value: "500+", label: t("home.stat_events"), icon: Building2 },
+                { value: "100%", label: t("home.stat_automation"), icon: Zap },
+                { value: "50+", label: t("home.stat_partners"), icon: Crown },
+                { value: "4.9/5", label: t("home.stat_satisfaction"), icon: Star },
               ].map(({ value, label, icon: Icon }) => (
                 <div key={label} className="flex flex-col items-center gap-2 group">
                   <div className="p-3 rounded-2xl bg-white/5 text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
@@ -121,7 +125,7 @@ export default function LandingPage() {
         <section id="features" className="w-full py-32">
           <div className="container px-4 md:px-6 mx-auto">
             <div className="text-center mb-20">
-              <h2 className="text-4xl md:text-6xl font-heading font-black mb-6 tracking-tight">Tính năng Đột phá</h2>
+              <h2 className="text-4xl md:text-6xl font-heading font-black mb-6 tracking-tight">{t("home.features_title")}</h2>
             </div>
 
             {/* Bento Grid */}
@@ -136,9 +140,9 @@ export default function LandingPage() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/20 text-primary mb-2">
                     <Sparkles className="h-6 w-6" />
                   </div>
-                  <h3 className="text-3xl font-heading font-bold">AI Copilot Phân bổ</h3>
+                  <h3 className="text-3xl font-heading font-bold">{t("home.feature_ai_title")}</h3>
                   <p className="text-lg text-muted-foreground max-w-md">
-                    Bonding tự động thiết kế timeline chi tiết, dự toán ngân sách chuẩn xác và gợi ý vendor hoàn hảo nhất cho concept sự kiện của bạn.
+                    {t("home.feature_ai_desc")}
                   </p>
                 </div>
 
@@ -162,9 +166,9 @@ export default function LandingPage() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-secondary/20 text-secondary mb-2">
                     <Users className="h-6 w-6" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold">Bình chọn nhóm</h3>
+                  <h3 className="text-2xl font-heading font-bold">{t("home.feature_vote_title")}</h3>
                   <p className="text-muted-foreground">
-                    Gửi link khảo sát nhanh. AI tự động tổng hợp ý kiến, thống kê RSVP và chọn ngày tối ưu nhất cho cả công ty.
+                    {t("home.feature_vote_desc")}
                   </p>
                 </div>
               </GlassCard>
@@ -175,9 +179,9 @@ export default function LandingPage() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-red-500/20 text-red-500 mb-2">
                     <MapPin className="h-6 w-6" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold">Địa điểm chuẩn xác</h3>
+                  <h3 className="text-2xl font-heading font-bold">{t("home.feature_venue_title")}</h3>
                   <p className="text-muted-foreground">
-                    Cơ sở dữ liệu hơn 1000+ địa điểm, nhà hàng, resort được cập nhật liên tục với giá cả minh bạch.
+                    {t("home.feature_venue_desc")}
                   </p>
                 </div>
               </GlassCard>
@@ -188,14 +192,14 @@ export default function LandingPage() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-violet-500/20 text-violet-500 mb-2">
                     <Calendar className="h-6 w-6" />
                   </div>
-                  <h3 className="text-3xl font-heading font-bold">Quản lý Timeline Thời gian thực</h3>
+                  <h3 className="text-3xl font-heading font-bold">{t("home.feature_timeline_title")}</h3>
                   <p className="text-lg text-muted-foreground max-w-2xl">
-                    Chỉnh sửa lịch trình kéo thả dễ dàng. Mọi thay đổi lập tức được đồng bộ cho cả team. Tính toán tự động tổng thời gian và thông báo rủi ro chồng chéo.
+                    {t("home.feature_timeline_desc")}
                   </p>
                 </div>
                 <div className="w-full md:w-1/3 flex justify-end">
                   <Button size="lg" className="rounded-full shadow-lg hover:shadow-primary/30 gap-2">
-                    Khám phá tính năng <ArrowRight className="h-4 w-4" />
+                    {t("home.feature_explore_cta")} <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </GlassCard>
@@ -211,13 +215,13 @@ export default function LandingPage() {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/10 to-transparent" />
 
               <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
-                <h2 className="text-4xl md:text-6xl font-heading font-black mb-6">Sẵn sàng vươn tầm Sự Kiện?</h2>
+                <h2 className="text-4xl md:text-6xl font-heading font-black mb-6">{t("home.cta_banner_title")}</h2>
                 <p className="text-xl text-muted-foreground mb-10">
-                  Đăng ký miễn phí ngay hôm nay!
+                  {t("home.cta_banner_subtitle")}
                 </p>
                 <Button asChild size="lg" className="h-16 px-12 rounded-full text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all shadow-xl shadow-primary/30">
                   <Link href="/register">
-                    Tạo tài khoản miễn phí <Zap className="h-5 w-5 ml-2 fill-current" />
+                    {t("home.cta_banner_button")} <Zap className="h-5 w-5 ml-2 fill-current" />
                   </Link>
                 </Button>
               </div>

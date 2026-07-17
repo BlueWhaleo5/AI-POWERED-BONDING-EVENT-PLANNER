@@ -13,6 +13,8 @@ import {
   Building2, Utensils, Dumbbell, Music, Briefcase, SlidersHorizontal
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useTranslation } from "react-i18next"
+import { getVenueName } from "@/lib/utils"
 
 const CATEGORY_MAP: Record<string, {
   label: string; query: string; icon: any;
@@ -51,6 +53,7 @@ function ExploreContent() {
   const searchParams = useSearchParams()
   const { user } = useAuth()
   const { toast } = useToast()
+  const { i18n } = useTranslation()
 
   const typeParam = searchParams.get("type") || "resort"
   const cat = CATEGORY_MAP[typeParam] || CATEGORY_MAP.resort
@@ -217,12 +220,13 @@ function ExploreContent() {
             {venues.map((venue: any) => {
               const vid = String(venue.id)
               const isFav = favorites.has(vid)
+              const displayName = getVenueName(venue, i18n.language)
               return (
                 <div key={vid} className="glass border border-white/10 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 group">
                   {/* Image */}
                   <div className={`h-52 bg-gradient-to-br ${cat.cardBg} relative overflow-hidden`}>
                     {venue.image_urls?.[0] ? (
-                      <img src={venue.image_urls[0]} alt={venue.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={venue.image_urls[0]} alt={displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <CatIcon className={`h-12 w-12 opacity-20 ${cat.textColor}`} />
@@ -252,7 +256,7 @@ function ExploreContent() {
                   {/* Info */}
                   <div className="p-4">
                     <Link href={`/venue/${vid}`} className="font-heading font-bold text-base group-hover:text-primary transition-colors line-clamp-1 mb-1 block">
-                      {venue.name}
+                      {displayName}
                     </Link>
 
                     <p className="text-sm text-muted-foreground flex items-center gap-1.5 mb-3">

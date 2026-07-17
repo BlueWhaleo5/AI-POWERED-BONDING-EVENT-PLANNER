@@ -27,6 +27,15 @@ function ProfileContent() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState<any>({})
+  const [planStatus, setPlanStatus] = useState<{ plan: string; subscription_status: string | null } | null>(null)
+
+  useEffect(() => {
+    if (!user) return
+    fetch(`${API_BASE_URL}/payments/status`, { credentials: "include" })
+      .then(r => r.json())
+      .then(setPlanStatus)
+      .catch(() => {})
+  }, [user])
 
   useEffect(() => {
     if (!user) { router.push("/login"); return }
@@ -106,8 +115,8 @@ function ProfileContent() {
         <div>
           <h1 className="text-xl font-bold">{profile?.full_name || "Chưa có tên"}</h1>
           <p className="text-gray-500 text-sm">{profile?.email}</p>
-          <span className="inline-block mt-1 text-xs bg-blue-100 text-blue-700 rounded-full px-2.5 py-0.5 font-medium">
-            Gói Free · 5 kế hoạch
+          <span className={`inline-block mt-1 text-xs rounded-full px-2.5 py-0.5 font-medium ${planStatus?.plan === "pro" && planStatus?.subscription_status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700"}`}>
+            {planStatus?.plan === "pro" && planStatus?.subscription_status === "active" ? "Gói Pro · Không giới hạn" : "Gói Free · 5 kế hoạch"}
           </span>
         </div>
       </div>

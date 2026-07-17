@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase, ArrowRight } from "lucide-react"
-import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart, summarizeProposalVotes } from "@/lib/api"
+import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase, ArrowRight, Utensils, Music, Camera } from "lucide-react"
+import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, updateChecklistProgress, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart, summarizeProposalVotes } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
@@ -161,7 +161,7 @@ function DraftPlanContent() {
           // Lưu created_by/co_editor_id để tính quyền chỉnh sửa
           setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
           if (data.co_editor_id) {
-            setCoEditorName(data.co_editor_id)
+            setCoEditorName(data.co_editor_email || data.co_editor_id)
           }
           setLoading(false)
         } else if (data.status === "failed") {
@@ -362,6 +362,25 @@ function DraftPlanContent() {
     fetchComments()
   }, [fetchComments])
 
+  const getActivityVisual = (activity: any) => {
+    const name = (activity?.activity || "").toLowerCase()
+    const venueName = (activity?.venue_name || "").toLowerCase()
+    const text = `${name} ${venueName}`
+    if (/ăn|uống|bữa|sáng|trưa|tối|tiệc|gala|dinner|lunch|breakfast|buffet|nướng|bbq/.test(text)) {
+      return { icon: Utensils, gradient: "from-orange-400 to-amber-500" }
+    }
+    if (/khách sạn|lưu trú|check.?in|nhận phòng|phòng/.test(text)) {
+      return { icon: BedDouble, gradient: "from-indigo-400 to-blue-500" }
+    }
+    if (/di chuyển|xe|bus|sân bay|máy bay|tàu/.test(text)) {
+      return { icon: Bus, gradient: "from-slate-400 to-slate-600" }
+    }
+    if (/karaoke|nhạc|ca hát|văn nghệ|nhảy/.test(text)) {
+      return { icon: Music, gradient: "from-violet-400 to-purple-500" }
+    }
+    return { icon: Sparkles, gradient: "from-primary to-secondary" }
+  }
+
   const recalculateBudget = (schedule: any) => {
     let newCatering = 0
     let newActivities = 0
@@ -512,6 +531,21 @@ function DraftPlanContent() {
     const renumbered = newSchedule.map((day: any, idx: number) => ({ ...day, day: idx + 1 }))
     const newBudget = recalculateBudget(renumbered)
     setProposal({ ...proposal, schedule: renumbered, budget_breakdown: newBudget })
+  }
+
+  const handleToggleChecklistTask = async (sectionIdx: number, taskIdx: number) => {
+    if (!canEdit || !proposalId) return
+    const key = `${sectionIdx}-${taskIdx}`
+    const newDone = !proposal.checklist_progress?.[key]
+    const newProgress = { ...(proposal.checklist_progress || {}), [key]: newDone }
+    setProposal({ ...proposal, checklist_progress: newProgress })
+    try {
+      await updateChecklistProgress(proposalId as string, sectionIdx, taskIdx, newDone)
+    } catch (err: any) {
+      // Revert on failure
+      setProposal((prev: any) => ({ ...prev, checklist_progress: { ...prev.checklist_progress, [key]: !newDone } }))
+      toast({ title: "Lỗi", description: "Không thể lưu trạng thái checklist", variant: "destructive" })
+    }
   }
 
   const handleChecklistChange = (sectionIdx: number, taskIdx: number, value: string) => {
@@ -666,9 +700,14 @@ function DraftPlanContent() {
                 </Button>
               )}
               <div className="flex flex-col items-end">
-                <Button onClick={() => handleExport("pdf")} variant="outline" className="dark:border-white/10 dark:hover:bg-white/10">
-                  <Download className="w-4 h-4 mr-2" /> Xuất PDF
-                </Button>
+                <div className="flex gap-2">
+                  <Button onClick={() => handleExport("pdf")} variant="outline" className="dark:border-white/10 dark:hover:bg-white/10">
+                    <Download className="w-4 h-4 mr-2" /> Xuất PDF
+                  </Button>
+                  <Button onClick={() => handleExport("xlsx")} variant="outline" className="dark:border-white/10 dark:hover:bg-white/10">
+                    <Download className="w-4 h-4 mr-2" /> Xuất Excel
+                  </Button>
+                </div>
                 {user && user.export_count !== undefined && (
                   <span className="text-[13px] text-muted-foreground mt-1 mr-1">Đã xuất: {user.export_count} lần</span>
                 )}
@@ -1134,19 +1173,28 @@ function DraftPlanContent() {
                               <TableCell className="font-medium align-top pt-4">{section.timeframe}</TableCell>
                               <TableCell>
                                 <ul className="space-y-2 py-2">
-                                  {section.tasks.map((task: string, tIdx: number) => (
+                                  {section.tasks.map((task: string, tIdx: number) => {
+                                    const done = !!proposal.checklist_progress?.[`${idx}-${tIdx}`]
+                                    return (
                                     <li key={tIdx} className="flex items-center gap-2">
-                                      <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" disabled={isEditing} />
+                                      <input
+                                        type="checkbox"
+                                        className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer disabled:cursor-not-allowed"
+                                        checked={done}
+                                        disabled={isEditing || !canEdit}
+                                        onChange={() => handleToggleChecklistTask(idx, tIdx)}
+                                      />
                                       {isEditing ? (
                                         <>
                                           <Input value={task} className="border-transparent hover:border-input focus:border-input bg-transparent h-8" onChange={(e) => handleChecklistChange(idx, tIdx, e.target.value)} />
                                           <Button variant="destructive" size="sm" onClick={() => removeChecklistTask(idx, tIdx)}>Xóa</Button>
                                         </>
                                       ) : (
-                                        <span className="flex-1 px-3 py-1.5 text-sm">{task}</span>
+                                        <span className={`flex-1 px-3 py-1.5 text-sm ${done ? "line-through text-muted-foreground" : ""}`}>{task}</span>
                                       )}
                                     </li>
-                                  ))}
+                                    )
+                                  })}
                                 </ul>
                                 {isEditing && (
                                   <div className="mt-2">
@@ -1432,23 +1480,32 @@ function DraftPlanContent() {
       {/* ─── Activity Detail Modal ─────────────────────────── */}
       <Dialog open={!!selectedActivity} onOpenChange={open => !open && setSelectedActivity(null)}>
         <DialogContent className="max-w-md p-0 overflow-hidden border-0 shadow-2xl rounded-2xl">
-          {/* Cover Image Placeholder based on generic URL */}
-          <div className="w-full h-48 relative bg-gray-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=800&auto=format&fit=crop`}
-              alt={selectedActivity?.activity || ""}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5 text-white">
-              <h2 className="text-xl font-bold leading-tight drop-shadow-md">{selectedActivity?.activity}</h2>
-              <div className="text-sm text-gray-200 mt-1.5 flex items-center gap-2 font-medium">
-                <Clock className="h-4 w-4" />
-                {selectedActivity?.time} ({selectedActivity?.duration_minutes} phút)
+          {/* Cover: real venue photo if we have one, otherwise a category icon (no fake stock photo) */}
+          {(() => {
+            const explorerMatch = explorerVenues.find((item: any) => (item.venue || item).name === selectedActivity?.venue_name)
+            const realImage = explorerMatch ? (explorerMatch.venue || explorerMatch).image_urls?.[0] : null
+            const { icon: VisualIcon, gradient } = getActivityVisual(selectedActivity)
+            return (
+              <div className="w-full h-48 relative bg-gray-100">
+                {realImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={realImage} alt={selectedActivity?.activity || ""} className="w-full h-full object-cover" />
+                ) : (
+                  <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center`}>
+                    <VisualIcon className="h-16 w-16 text-white/70" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 text-white">
+                  <h2 className="text-xl font-bold leading-tight drop-shadow-md">{selectedActivity?.activity}</h2>
+                  <div className="text-sm text-gray-200 mt-1.5 flex items-center gap-2 font-medium">
+                    <Clock className="h-4 w-4" />
+                    {selectedActivity?.time} ({selectedActivity?.duration_minutes} phút)
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            )
+          })()}
 
           <div className="p-6 space-y-6">
             {/* Description */}

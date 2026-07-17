@@ -316,6 +316,7 @@ def _parse_csv_row(row: dict, city: str) -> dict | None:
     name = (row.get("title") or "").strip()
     if not name:
         return None
+    name_en = (row.get("title_en") or "").strip() or None
 
     # City from complete_address JSON (more reliable than the input city)
     resolved_city = city
@@ -362,6 +363,7 @@ def _parse_csv_row(row: dict, city: str) -> dict | None:
 
     return {
         "name":                name,
+        "name_en":             name_en,
         "city":                resolved_city,
         "district":            district,
         "address":             (row.get("address") or "").strip(),

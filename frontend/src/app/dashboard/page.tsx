@@ -12,12 +12,13 @@ import {
   FolderOpen, Crown, ArrowRight, Trash2, MapPin, Users,
   Calendar, Compass, Loader2, Sparkles, Zap
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-const STATUS_MAP: Record<string, { label: string; icon: any; textColor: string; bg: string; bar: string; glow: string }> = {
-  done: { label: "Hoàn thành", icon: CheckCircle2, textColor: "text-emerald-400", bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", bar: "bg-emerald-500", glow: "shadow-emerald-500/20" },
-  processing: { label: "Đang xử lý", icon: Loader2, textColor: "text-blue-400", bg: "bg-blue-500/10 text-blue-400 border-blue-500/20", bar: "bg-blue-500", glow: "shadow-blue-500/20" },
-  pending: { label: "Chờ xử lý", icon: Clock, textColor: "text-amber-400", bg: "bg-amber-500/10 text-amber-400 border-amber-500/20", bar: "bg-amber-500", glow: "shadow-amber-500/20" },
-  failed: { label: "Thất bại", icon: AlertCircle, textColor: "text-red-400", bg: "bg-red-500/10 text-red-400 border-red-500/20", bar: "bg-red-500", glow: "shadow-red-500/20" },
+const STATUS_STYLE: Record<string, { icon: any; textColor: string; bg: string; bar: string; glow: string }> = {
+  done: { icon: CheckCircle2, textColor: "text-emerald-400", bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", bar: "bg-emerald-500", glow: "shadow-emerald-500/20" },
+  processing: { icon: Loader2, textColor: "text-blue-400", bg: "bg-blue-500/10 text-blue-400 border-blue-500/20", bar: "bg-blue-500", glow: "shadow-blue-500/20" },
+  pending: { icon: Clock, textColor: "text-amber-400", bg: "bg-amber-500/10 text-amber-400 border-amber-500/20", bar: "bg-amber-500", glow: "shadow-amber-500/20" },
+  failed: { icon: AlertCircle, textColor: "text-red-400", bg: "bg-red-500/10 text-red-400 border-red-500/20", bar: "bg-red-500", glow: "shadow-red-500/20" },
 }
 
 const CARD_GRADIENTS = [
@@ -62,6 +63,7 @@ function SkeletonCard() {
 }
 
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const { user, isLoading: authLoading } = useAuth()
   const router = useRouter()
   const qc = useQueryClient()
@@ -80,11 +82,11 @@ export default function DashboardPage() {
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.preventDefault()
-    if (!window.confirm("Bạn có chắc chắn muốn xóa kế hoạch này? Hành động này không thể hoàn tác.")) return
+    if (!window.confirm(t("dashboard.confirm_delete"))) return
     try {
       await deleteProposal(id)
       qc.invalidateQueries({ queryKey: ["proposals"] })
-    } catch { alert("Có lỗi xảy ra khi xóa kế hoạch.") }
+    } catch { alert(t("dashboard.delete_error")) }
   }
 
   const canCreate = countData?.can_create !== false
@@ -108,11 +110,11 @@ export default function DashboardPage() {
               {!authLoading && user && (
                 <p className="text-sm font-semibold text-muted-foreground mb-1 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse inline-block" />
-                  Xin chào, {firstName}
+                  {t("dashboard.greeting")}, {firstName}
                 </p>
               )}
-              <h1 className="text-3xl font-heading font-black tracking-tight">Quản lý Sự kiện</h1>
-              <p className="text-muted-foreground text-sm mt-1">Tổng quan tất cả các kế hoạch sự kiện của bạn</p>
+              <h1 className="text-3xl font-heading font-black tracking-tight">{t("dashboard.title")}</h1>
+              <p className="text-muted-foreground text-sm mt-1">{t("dashboard.subtitle")}</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -122,7 +124,7 @@ export default function DashboardPage() {
                     <span className={usedSlots >= maxSlots ? "text-red-400" : "text-foreground"}>{usedSlots}</span>
                     <span className="text-muted-foreground font-normal text-base">/{maxSlots}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground mb-2">sự kiện đã tạo</div>
+                  <div className="text-xs text-muted-foreground mb-2">{t("dashboard.events_created")}</div>
                   <div className="h-1.5 bg-white/5 rounded-full overflow-hidden w-full">
                     <div
                       className={`h-full rounded-full transition-all ${usedSlots >= maxSlots ? "bg-red-500" : "bg-primary"}`}
@@ -135,13 +137,13 @@ export default function DashboardPage() {
               {canCreate ? (
                 <Button asChild className="gap-2 h-11 px-6 rounded-full font-bold bg-foreground text-background hover:bg-foreground/90 shadow-lg hover:shadow-xl transition-all">
                   <Link href="/plan/new">
-                    <PlusCircle className="h-4 w-4" /> Tạo sự kiện mới
+                    <PlusCircle className="h-4 w-4" /> {t("dashboard.create_event")}
                   </Link>
                 </Button>
               ) : (
                 <Button asChild className="gap-2 h-11 px-6 rounded-full font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-lg shadow-amber-500/30">
                   <Link href="/profile?tab=subscription">
-                    <Crown className="h-4 w-4" /> Nâng cấp Pro
+                    <Crown className="h-4 w-4" /> {t("dashboard.upgrade_pro")}
                   </Link>
                 </Button>
               )}
@@ -160,13 +162,13 @@ export default function DashboardPage() {
                   <Crown className="h-5 w-5 text-amber-400" />
                 </div>
                 <div>
-                  <p className="font-bold text-amber-400">Bạn đã đạt giới hạn tài khoản Free</p>
-                  <p className="text-sm text-amber-400/70 mt-0.5">Nâng cấp lên gói Pro để tạo không giới hạn kế hoạch và mở khóa tính năng cao cấp</p>
+                  <p className="font-bold text-amber-400">{t("dashboard.limit_title")}</p>
+                  <p className="text-sm text-amber-400/70 mt-0.5">{t("dashboard.limit_desc")}</p>
                 </div>
               </div>
               <Button asChild className="bg-amber-500 hover:bg-amber-600 gap-1.5 flex-shrink-0 rounded-full text-white">
                 <Link href="/profile?tab=subscription">
-                  Nâng cấp <ArrowRight className="h-3.5 w-3.5" />
+                  {t("dashboard.upgrade")} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
             </div>
@@ -192,13 +194,13 @@ export default function DashboardPage() {
                     <Sparkles className="h-5 w-5 text-primary-foreground" />
                   </div>
                 </div>
-                <h2 className="text-2xl font-heading font-black mb-3">Chưa có sự kiện nào</h2>
+                <h2 className="text-2xl font-heading font-black mb-3">{t("dashboard.empty_title")}</h2>
                 <p className="text-muted-foreground mb-7 leading-relaxed">
-                  Tạo sự kiện đầu tiên! Bonding sẽ giúp bạn lập kế hoạch, dự toán ngân sách và tìm vendor phù hợp.
+                  {t("dashboard.empty_desc")}
                 </p>
                 <Button asChild size="lg" className="gap-2 rounded-full px-8 font-bold bg-foreground text-background hover:bg-foreground/90 shadow-lg hover:shadow-xl transition-all">
                   <Link href="/plan/new">
-                    <Zap className="h-4 w-4 fill-current" /> Tạo sự kiện đầu tiên
+                    <Zap className="h-4 w-4 fill-current" /> {t("dashboard.empty_cta")}
                   </Link>
                 </Button>
               </div>
@@ -208,14 +210,16 @@ export default function DashboardPage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {/* ─── Plan cards ─── */}
             {proposals.map((p: any, index: number) => {
-              const statusInfo = STATUS_MAP[p.status] || STATUS_MAP.pending
+              const statusKey = STATUS_STYLE[p.status] ? p.status : "pending"
+              const statusInfo = STATUS_STYLE[statusKey]
+              const statusLabel = t(`dashboard.status_${statusKey}`)
               const StatusIcon = statusInfo.icon
-              const title = p.content?.title || "Kế hoạch chưa đặt tên"
+              const title = p.title || t("dashboard.untitled")
               const city = p.input_matrix?.city || ""
               const teamSize = p.input_matrix?.team_size || ""
               const days = p.input_matrix?.duration_days || ""
               const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length]
-              const totalCost = p.content?.budget_breakdown?.total
+              const totalCost = p.budget_total
 
               return (
                 <Link key={p.id} href={`/plan/draft?id=${p.id}`}>
@@ -228,7 +232,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between mb-4">
                         <div className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${statusInfo.bg}`}>
                           <StatusIcon className={`h-3 w-3 ${p.status === "processing" ? "animate-spin" : ""}`} />
-                          {statusInfo.label}
+                          {statusLabel}
                         </div>
                         <Button
                           variant="ghost"
@@ -259,12 +263,12 @@ export default function DashboardPage() {
                         )}
                         {teamSize && (
                           <span className="inline-flex items-center gap-1 text-xs bg-white/5 text-muted-foreground border border-white/5 rounded-full px-2.5 py-1">
-                            <Users className="h-3 w-3" />{teamSize} người
+                            <Users className="h-3 w-3" />{teamSize} {t("dashboard.people")}
                           </span>
                         )}
                         {days && (
                           <span className="inline-flex items-center gap-1 text-xs bg-white/5 text-muted-foreground border border-white/5 rounded-full px-2.5 py-1">
-                            <Calendar className="h-3 w-3" />{days} ngày
+                            <Calendar className="h-3 w-3" />{days} {t("dashboard.days")}
                           </span>
                         )}
                         {totalCost > 0 && (
@@ -281,7 +285,7 @@ export default function DashboardPage() {
                           {formatDate(p.created_at)}
                         </div>
                         <span className="text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                          Xem chi tiết <ArrowRight className="h-3 w-3" />
+                          {t("dashboard.view_details")} <ArrowRight className="h-3 w-3" />
                         </span>
                       </div>
                     </div>

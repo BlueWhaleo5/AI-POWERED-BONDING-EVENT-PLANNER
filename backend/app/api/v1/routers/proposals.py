@@ -7,11 +7,12 @@ GET  /proposals/public/{token} â€” public view (no auth)
 """
 import uuid
 import secrets
+import logging
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, BackgroundTasks
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from app.db.session import get_db, AsyncSessionLocal
 from app.services.storage import upload_image
 from app.models.models import (
@@ -21,7 +22,7 @@ from app.models.models import (
 )
 from app.schemas.schemas import (
     ProposalCreate, ProposalResponse, ProposalStatusResponse,
-    ProposalUpdate,
+    ProposalUpdate, ChecklistProgressUpdate,
     VoteSessionCreate, VoteSessionResponse, VoteSubmit,
     CoEditorSet, VenueSuggestionCreate, VenueSuggestionVoteToggle, VenueSuggestionItem,
     CommentCreate, PublicCommentCreate, CommentResponse,
@@ -35,6 +36,7 @@ from app.services.export import export_to_pdf, export_to_xlsx
 from fastapi.responses import StreamingResponse
 
 router = APIRouter(prefix="/proposals", tags=["Proposals"])
+logger = logging.getLogger(__name__)
 
 # Keep strong references to in-flight background generation tasks — asyncio
 # only holds a weak reference to a bare create_task() result, so without this
@@ -52,7 +54,7 @@ def _spawn_background_task(coro) -> None:
 def _require_editor(proposal: Proposal, current_user: User) -> None:
     """Only the creator or the designated co-editor may mutate a plan."""
     if current_user.id not in (proposal.created_by, proposal.co_editor_id) and current_user.email != proposal.co_editor_email:
-        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o hoáº·c Ä‘á»“ng biÃªn táº­p má»›i Ä‘Æ°á»£c chá»‰nh sá»­a káº¿ hoáº¡ch nÃ y")
+        raise HTTPException(status_code=403, detail="Chỉ người tạo hoặc đồng biên tập mới được chỉnh sửa kế hoạch này")
 
 
 async def _get_session_or_404(token: str, db: AsyncSession) -> VoteSession:
@@ -188,7 +190,7 @@ async def _run_proposal_generation(proposal_id: str) -> None:
             import logging
             logger = logging.getLogger(__name__)
 
-            # Check favorite hotel name from requirements (e.g. "Ưu tiên địa điểm: Hải Triều Hotel Đà Nẵng")
+            # Check favorite hotel name from requirements
             fav_hotel_name = None
             reqs = im.get("soft_requirements") or ""
             if "Ưu tiên địa điểm:" in reqs:
@@ -548,7 +550,7 @@ async def get_proposal(
     current_user: User = Depends(get_current_user),
 ):
     result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = result.scalar_one_or_none()
     if not proposal:
@@ -564,7 +566,7 @@ async def update_proposal(
     current_user: User = Depends(get_current_user),
 ):
     """Update a generated proposal's content (Customization feature)."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
@@ -581,20 +583,49 @@ async def update_proposal(
     return proposal
 
 
+@router.patch("/{proposal_id}/checklist-progress", response_model=ProposalResponse)
+async def update_checklist_progress(
+    proposal_id: uuid.UUID,
+    payload: ChecklistProgressUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Toggle a single checklist task's done state without re-running OTA enrichment."""
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
+    proposal = result.scalar_one_or_none()
+    if not proposal:
+        raise HTTPException(status_code=404, detail="Proposal not found")
+    _require_editor(proposal, current_user)
+
+    if not proposal.content:
+        raise HTTPException(status_code=400, detail="Proposal chưa có nội dung")
+
+    content = dict(proposal.content)
+    progress = dict(content.get("checklist_progress") or {})
+    key = f"{payload.section_index}-{payload.task_index}"
+    progress[key] = payload.done
+    content["checklist_progress"] = progress
+    proposal.content = content
+    await db.commit()
+    await db.refresh(proposal)
+    return proposal
+
+
 @router.post("/{proposal_id}/co-editor")
 async def set_co_editor(
     proposal_id: uuid.UUID,
     payload: CoEditorSet,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Designate the single co-editor allowed to edit this plan alongside the creator. Creator only."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
     if current_user.id != proposal.created_by:
-        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o káº¿ hoáº¡ch má»›i Ä‘Æ°á»£c chá»‰ Ä‘á»‹nh Ä‘á»“ng biÃªn táº­p")
+        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được chỉ định đồng biên tập")
 
     user_res = await db.execute(select(User).where(User.email == payload.email))
     co_editor = user_res.scalar_one_or_none()
@@ -613,15 +644,19 @@ async def set_co_editor(
         await db.flush()
 
     proposal.co_editor_id = co_editor.id
+    proposal.co_editor_email = payload.email
         
     await db.commit()
     await db.refresh(proposal)
 
-    # Send invitation email
+    # Send invitation email in the background to avoid blocking the event loop
     from app.services.email import send_invitation_email
-    proposal_link = f"http://localhost:3000/plan/draft?id={proposal.id}"
+    from app.core.config import get_settings as _get_settings
+    _settings = _get_settings()
+    proposal_link = f"{_settings.FRONTEND_URL}/plan/draft?id={proposal.id}"
     inviter_name = current_user.full_name or current_user.email
-    send_invitation_email(payload.email, inviter_name, proposal_link)
+    
+    background_tasks.add_task(send_invitation_email, payload.email, inviter_name, proposal_link)
 
     return {
         "id": str(proposal.id),
@@ -640,12 +675,12 @@ async def remove_co_editor(
     current_user: User = Depends(get_current_user),
 ):
     """Remove the designated co-editor. Creator only."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
     if current_user.id != proposal.created_by:
-        raise HTTPException(status_code=403, detail="Chá»‰ ngÆ°á»i táº¡o káº¿ hoáº¡ch má»›i Ä‘Æ°á»£c gá»¡ Ä‘á»“ng biÃªn táº­p")
+        raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được gỡ đồng biên tập")
 
     proposal.co_editor_id = None
     proposal.co_editor_email = None
@@ -669,7 +704,7 @@ async def create_vote_session(
     current_user: User = Depends(get_current_user),
 ):
     """Create a public voting link for employees."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
@@ -700,7 +735,7 @@ async def get_proposal_votes(
 ):
     """Get all votes and RSVP info for a proposal."""
     # Ensure user owns proposal
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Proposal not found")
 
@@ -742,7 +777,7 @@ async def list_proposal_suggestions(
     current_user: User = Depends(get_current_user),
 ):
     """Creator/co-editor view of all member-proposed venues, sorted by votes desc."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Proposal not found")
 
@@ -775,7 +810,7 @@ async def list_proposal_comments(
     current_user: User = Depends(get_current_user),
 ):
     """Org-scoped read of the discussion thread, optionally filtered by item_ref."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Proposal not found")
 
@@ -809,7 +844,7 @@ async def add_proposal_comment(
     current_user: User = Depends(get_current_user),
 ):
     """Post a comment on a plan item. Any org member who can view the plan may comment."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Proposal not found")
 
@@ -828,7 +863,7 @@ async def add_proposal_comment(
         notification = VoteSessionNotification(
             session_id=session.id,
             notification_type="new_comment",
-            message=f"{author_name} vá»«a thÃªm má»™t bÃ¬nh luáº­n",
+            message=f"{author_name} vừa thêm một bình luận",
             meta_data={"author_name": author_name}
         )
         db.add(notification)
@@ -864,7 +899,7 @@ async def run_smart_allocation(
     current_user: User = Depends(get_current_user),
 ):
     """Run AI Smart Allocation based on RSVP responses."""
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id))
+    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id)))
     proposal = result.scalar_one_or_none()
     if not proposal:
         raise HTTPException(status_code=404, detail="Proposal not found")
@@ -882,7 +917,7 @@ async def run_smart_allocation(
     )
     attendees = []
     for r in responses_res.scalars().all():
-        gender_str = f" (Giá»›i tÃ­nh: {r.gender})" if r.gender else ""
+        gender_str = f" (Giới tính: {r.gender})" if r.gender else ""
         attendees.append(f"{r.voter_name}{gender_str}")
 
     if not attendees:
@@ -901,7 +936,7 @@ async def upload_tshirt_chart(
 ):
     """Upload a custom T-shirt sizing chart image."""
     result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = result.scalar_one_or_none()
     if not proposal:
@@ -930,7 +965,7 @@ async def export_proposal(
 ):
     """Export a generated proposal to PDF or DOCX."""
     result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = result.scalar_one_or_none()
     if not proposal:
@@ -992,9 +1027,9 @@ async def smart_modify_proposal(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Sá»­a Ä‘á»•i káº¿ hoáº¡ch báº±ng AI Copilot."""
+    """Sửa đổi kế hoạch bằng AI Copilot."""
     result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = result.scalar_one_or_none()
     if not proposal:
@@ -1002,7 +1037,7 @@ async def smart_modify_proposal(
     _require_editor(proposal, current_user)
 
     if not proposal.content or proposal.status != "done":
-        raise HTTPException(status_code=400, detail="Chá»‰ cÃ³ thá»ƒ sá»­a Ä‘á»•i khi káº¿ hoáº¡ch Ä‘Ã£ táº¡o xong")
+        raise HTTPException(status_code=400, detail="Chỉ có thể sửa đổi khi kế hoạch đã tạo xong")
 
     from app.services.ai.orchestrator import modify_proposal_smart
     result_data = await modify_proposal_smart(proposal.content, req.user_request)
@@ -1023,7 +1058,7 @@ async def delete_proposal(
 ):
     """Delete a proposal."""
     result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = result.scalar_one_or_none()
     if not proposal:
@@ -1043,7 +1078,7 @@ async def summarize_proposal_votes(
     """Summarize votes using AI for a given proposal"""
     # Verify owner/co-editor
     proposal_result = await db.execute(
-        select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == current_user.org_id)
+        select(Proposal).where(Proposal.id == proposal_id, or_(Proposal.org_id == current_user.org_id, Proposal.created_by == current_user.id, Proposal.co_editor_id == current_user.id))
     )
     proposal = proposal_result.scalar_one_or_none()
     if not proposal:

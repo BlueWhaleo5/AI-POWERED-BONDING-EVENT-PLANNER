@@ -22,6 +22,7 @@ interface User {
   org_id: string;
   avatar_url: string | null;
   export_count?: number;
+  is_platform_admin?: boolean;
 }
 
 interface AuthContextType {
@@ -59,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           org_id: me.org_id,
           avatar_url: me.avatar_url ?? null,
           export_count: me.export_count,
+          is_platform_admin: me.is_platform_admin ?? false,
         } satisfies User;
       } catch {
         // Cookie không tồn tại hoặc hết hạn → chưa đăng nhập

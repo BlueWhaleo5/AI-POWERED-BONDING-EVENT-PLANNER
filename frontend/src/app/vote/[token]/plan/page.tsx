@@ -334,7 +334,10 @@ function PublicPlanViewContent() {
                   <div key={sIdx} className="border rounded-lg p-4">
                     <h4 className="font-bold mb-2">{section.timeframe}</h4>
                     <ul className="space-y-1 text-sm list-disc list-inside text-gray-700">
-                      {section.tasks?.map((task: string, tIdx: number) => <li key={tIdx}>{task}</li>)}
+                      {section.tasks?.map((task: string, tIdx: number) => {
+                        const done = !!proposal?.checklist_progress?.[`${sIdx}-${tIdx}`]
+                        return <li key={tIdx} className={done ? "line-through text-gray-400" : ""}>{task}</li>
+                      })}
                     </ul>
                   </div>
                 ))}

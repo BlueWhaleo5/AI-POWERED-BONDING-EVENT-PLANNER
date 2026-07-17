@@ -6,8 +6,11 @@ import { getVenue } from "@/lib/api"
 import { MapPin, Star, Phone, Globe, Info, Loader2, CheckCircle2, Mail } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { useTranslation } from "react-i18next"
+import { getVenueName } from "@/lib/utils"
 
 export default function VenueDashboardPage() {
+  const { i18n } = useTranslation()
   const { id } = useParams()
   const [venue, setVenue] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -55,6 +58,8 @@ export default function VenueDashboardPage() {
     )
   }
 
+  const displayName = getVenueName(venue, i18n.language)
+
   // Fallback data if DB doesn't have it (since OSM data might be sparse)
   const images = venue.image_urls?.length > 0 ? venue.image_urls : [
     "https://images.unsplash.com/photo-1542314831-c6a4d27ce66b?auto=format&fit=crop&w=1200&q=80",
@@ -75,7 +80,7 @@ export default function VenueDashboardPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
         {/* Hero Banner */}
         <div className="relative h-[440px] w-full overflow-hidden cursor-pointer group pt-0" onClick={() => { setLightboxIndex(0); setLightboxOpen(true); }}>
-          <img src={images[0]} alt={venue.name} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
+          <img src={images[0]} alt={displayName} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 pb-8">
             <div className="flex items-center gap-2 mb-2">
@@ -87,7 +92,7 @@ export default function VenueDashboardPage() {
                 <span className="ml-1 text-white font-medium">{venue.avg_rating || "4.8"}</span>
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">{venue.name}</h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">{displayName}</h1>
             <div className="flex items-center text-gray-200">
               <MapPin className="w-5 h-5 mr-2" />
               <span>{venue.address}, {venue.city}</span>
@@ -104,8 +109,8 @@ export default function VenueDashboardPage() {
                 <CardTitle className="text-2xl flex items-center gap-2"><Info className="text-primary" /> Tổng quan</CardTitle>
               </CardHeader>
               <CardContent className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                {venue.name} là một trong những lựa chọn tuyệt vời tại {venue.city}. Với sức chứa lý tưởng từ {venue.capacity_min} đến {venue.capacity_max} khách, nơi đây phù hợp cho các hoạt động {venue.suitable_activities?.join(", ") || "Teambuilding, Hội nghị, Nghỉ dưỡng"}.
-                Không gian rộng rãi, thoáng mát cùng nhiều tiện ích đi kèm sẽ mang lại trải nghiệm đáng nhớ cho đội ngũ của bạn
+                {displayName} là một trong những lựa chọn tuyệt vời tại {venue.city}. Với sức chứa lý tưởng từ {venue.capacity_min} đến {venue.capacity_max} khách, nơi đây phù hợp cho các hoạt động {venue.suitable_activities?.join(", ") || "Teambuilding, Hội nghị, Nghỉ dưỡng"}.
+                Không gian rộng rãi, thoáng mát cùng nhiều tiện ích đi kèm sẽ mang lại trải nghiệm đáng nhớ cho chuyến đi của bạn
               </CardContent>
             </Card>
 
@@ -147,9 +152,8 @@ export default function VenueDashboardPage() {
                           return (
                             <Star
                               key={idx}
-                              className={`w-5 h-5 ${
-                                idx < starRating ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
-                              }`}
+                              className={`w-5 h-5 ${idx < starRating ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
+                                }`}
                             />
                           );
                         })}
@@ -172,9 +176,8 @@ export default function VenueDashboardPage() {
                               return (
                                 <Star
                                   key={sIdx}
-                                  className={`w-3.5 h-3.5 ${
-                                    sIdx < ratingVal ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
-                                  }`}
+                                  className={`w-3.5 h-3.5 ${sIdx < ratingVal ? "fill-amber-500 text-amber-500" : "text-slate-300 dark:text-slate-600"
+                                    }`}
                                 />
                               );
                             })}

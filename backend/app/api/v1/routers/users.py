@@ -10,7 +10,7 @@ DELETE /users/me/favorites/{venue_id} — remove venue from favorites
 import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from app.db.session import get_db
 from app.models.models import User, Proposal, UserFavorite, Venue
 from app.schemas.schemas import (
@@ -56,10 +56,26 @@ async def list_my_proposals(
 ):
     result = await db.execute(
         select(Proposal)
-        .where(Proposal.created_by == current_user.id)
+        .where(or_(
+            Proposal.created_by == current_user.id,
+            Proposal.co_editor_id == current_user.id,
+            Proposal.org_id == current_user.org_id,
+        ))
         .order_by(Proposal.created_at.desc())
     )
-    return result.scalars().all()
+    proposals = result.scalars().all()
+    return [
+        ProposalListItem(
+            id=p.id,
+            status=p.status.value if hasattr(p.status, "value") else p.status,
+            input_matrix=p.input_matrix,
+            title=(p.content or {}).get("title"),
+            budget_total=(p.content or {}).get("budget_breakdown", {}).get("total"),
+            created_at=p.created_at,
+            updated_at=p.updated_at,
+        )
+        for p in proposals
+    ]
 
 
 @router.get("/me/proposals/count")

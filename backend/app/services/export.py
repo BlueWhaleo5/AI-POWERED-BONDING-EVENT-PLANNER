@@ -41,7 +41,15 @@ async def _generate_pdf_bytes(html_content: str) -> bytes:
         pdf_bytes = await page.pdf(
             format="A4",
             print_background=True,
-            margin={"top": "2cm", "bottom": "2cm", "left": "2cm", "right": "2cm"}
+            margin={"top": "2cm", "bottom": "2cm", "left": "2cm", "right": "2cm"},
+            display_header_footer=True,
+            header_template="<span></span>",
+            footer_template=(
+                '<div style="width:100%; text-align:right; font-size:9px; '
+                'color:#7f8c8d; padding-right:1.5cm;">'
+                'Trang <span class="pageNumber"></span> / <span class="totalPages"></span>'
+                '</div>'
+            ),
         )
         await browser.close()
     return pdf_bytes
