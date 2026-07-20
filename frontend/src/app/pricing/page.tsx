@@ -22,7 +22,8 @@ const PLANS = [
     icon: Zap,
     iconColor: "text-slate-500",
     features: [
-      "5 kế hoạch/tháng",
+      "Lưu trữ tối đa 5 kế hoạch",
+      "Tạo mới 3 kế hoạch/tháng",
       "1 user",
       "Xuất PDF/Excel (5 lần)",
       "Venue search cơ bản",
@@ -31,7 +32,7 @@ const PLANS = [
     unavailable: [
       "Không giới hạn kế hoạch",
       "Workspace cộng tác",
-      "Ưu tiên AI generation",
+      "10 users trong org",
     ],
     cta: "Gói hiện tại",
     ctaDisabled: true,
@@ -40,7 +41,7 @@ const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    price: "299.000₫",
+    price: "50.000₫",
     period: "/tháng",
     color: "border-emerald-400 shadow-xl shadow-emerald-100",
     headerBg: "bg-gradient-to-br from-emerald-500 to-teal-600",
@@ -51,9 +52,8 @@ const PLANS = [
       "Không giới hạn kế hoạch",
       "10 users trong org",
       "Xuất PDF/Excel không giới hạn",
-      "Cohere Rerank (kết quả tốt hơn)",
+      "Cho kế hoạch tốt hơn",
       "Workspace cộng tác realtime",
-      "Ưu tiên Celery AI queue",
       "Hỗ trợ email ưu tiên",
     ],
     unavailable: [],
@@ -76,6 +76,7 @@ const PLANS = [
       "Unlimited users",
       "SSO / SAML",
       "SLA 99.9% uptime",
+      "Hàng đợi xử lý ưu tiên",
       "Dedicated AI instance",
       "On-premise option",
       "Custom contract",
@@ -96,17 +97,34 @@ function PricingContent() {
   const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
   const [periodEnd, setPeriodEnd] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [momoAvailable, setMomoAvailable] = useState(false);
 
   const showSuccess = searchParams.get("success") === "1";
   const showCanceled = searchParams.get("canceled") === "1";
+  const momoReturn = searchParams.get("momo_return") === "1";
+  const momoResultCode = searchParams.get("resultCode");
 
   useEffect(() => {
     if (showSuccess) setToast({ type: "ok", text: "Thanh toán thành công! Tài khoản của bạn đã được nâng cấp lên Pro!" });
     if (showCanceled) setToast({ type: "err", text: "Thanh toán đã bị huỷ. Bạn vẫn đang dùng gói Free" });
   }, [showSuccess, showCanceled]);
 
-  // Fetch current subscription status
   useEffect(() => {
+    if (!momoReturn) return;
+    // MoMo's redirect is informational only — the IPN call to the backend is
+    // the real source of truth for whether Pro actually got activated (it
+    // may land slightly after this page loads). resultCode=0 means MoMo
+    // itself reports success; we still re-fetch /payments/status right after
+    // to reflect the DB's actual state rather than assuming.
+    if (momoResultCode === "0") {
+      setToast({ type: "ok", text: "Thanh toán MoMo thành công! Đang cập nhật gói Pro..." });
+    } else {
+      setToast({ type: "err", text: "Thanh toán MoMo chưa hoàn tất hoặc đã bị huỷ." });
+    }
+  }, [momoReturn, momoResultCode]);
+
+  // Fetch current subscription status
+  const fetchStatus = () => {
     if (!user) return;
     fetch(`${API_BASE_URL}/payments/status`, { credentials: "include" })
       .then(r => r.json())
@@ -114,9 +132,19 @@ function PricingContent() {
         setCurrentPlan(d.plan ?? "free");
         setSubscriptionStatus(d.subscription_status);
         setPeriodEnd(d.current_period_end);
+        setMomoAvailable(!!d.momo_available);
       })
       .catch(() => { });
-  }, [user]);
+  };
+
+  useEffect(fetchStatus, [user]);
+
+  // MoMo IPN might land a beat after our own redirect — poll /status briefly.
+  useEffect(() => {
+    if (!momoReturn || momoResultCode !== "0") return;
+    const t = setTimeout(fetchStatus, 2500);
+    return () => clearTimeout(t);
+  }, [momoReturn, momoResultCode]);
 
   const handleCheckout = async () => {
     if (!user) { router.push("/login"); return; }
@@ -130,6 +158,24 @@ function PricingContent() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Lỗi tạo checkout session");
       window.location.href = data.checkout_url;
+    } catch (e: any) {
+      setToast({ type: "err", text: e.message });
+      setCheckoutLoading(false);
+    }
+  };
+
+  const handleMomoCheckout = async () => {
+    if (!user) { router.push("/login"); return; }
+    setCheckoutLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/payments/momo/checkout`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Lỗi tạo yêu cầu thanh toán MoMo");
+      window.location.href = data.pay_url;
     } catch (e: any) {
       setToast({ type: "err", text: e.message });
       setCheckoutLoading(false);
@@ -171,7 +217,7 @@ function PricingContent() {
           Chọn gói phù hợp với bạn
         </h1>
         <p className="text-lg text-slate-500 max-w-xl mx-auto">
-          Bắt đầu miễn phí, nâng cấp khi cần. Không ràng buộc hợp đồng dài hạn.
+          Bắt đầu miễn phí, nâng cấp khi cần!
         </p>
 
         {/* Current plan badge */}
@@ -260,18 +306,39 @@ function PricingContent() {
                     Gói hiện tại
                   </div>
                 ) : plan.stripeAction === "checkout" ? (
-                  <button
-                    id={`btn-upgrade-${plan.id}`}
-                    onClick={handleCheckout}
-                    disabled={checkoutLoading}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-60"
-                  >
-                    {checkoutLoading
-                      ? <Loader2 className="h-4 w-4 animate-spin" />
-                      : <ArrowRight className="h-4 w-4" />
-                    }
-                    {plan.cta}
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      id={`btn-upgrade-${plan.id}`}
+                      onClick={handleCheckout}
+                      disabled={checkoutLoading}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-60"
+                    >
+                      {checkoutLoading
+                        ? <Loader2 className="h-4 w-4 animate-spin" />
+                        : <ArrowRight className="h-4 w-4" />
+                      }
+                      {plan.cta} (Stripe)
+                    </button>
+                    {momoAvailable && (
+                      <button
+                        id={`btn-upgrade-momo-${plan.id}`}
+                        onClick={handleMomoCheckout}
+                        disabled={checkoutLoading}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm bg-pink-600 hover:bg-pink-700 text-white transition-colors disabled:opacity-60"
+                      >
+                        {checkoutLoading
+                          ? <Loader2 className="h-4 w-4 animate-spin" />
+                          : <ArrowRight className="h-4 w-4" />
+                        }
+                        Thanh toán qua MoMo
+                      </button>
+                    )}
+                    {momoAvailable && (
+                      <p className="text-[11px] text-slate-400 text-center leading-snug">
+                        MoMo: thanh toán 1 lần/tháng, không tự động gia hạn — hệ thống sẽ nhắc bạn trước khi hết hạn.
+                      </p>
+                    )}
+                  </div>
                 ) : plan.stripeAction === "contact" ? (
                   <a
                     href="mailto:support@bondai.vn?subject=Enterprise Inquiry"

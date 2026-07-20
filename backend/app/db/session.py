@@ -9,6 +9,11 @@ engine = create_async_engine(
     echo=settings.APP_ENV == "development",
     pool_size=10,
     max_overflow=20,
+    pool_pre_ping=True,  # Kiểm tra kết nối còn sống trước khi dùng — tránh lỗi
+                         # "connection is closed" khi Postgres/pooler tự đóng
+                         # kết nối rảnh (ví dụ Supabase pooler timeout).
+    pool_recycle=1800,   # Chủ động tái tạo kết nối sau 30 phút, trước khi
+                         # phía server (pooler) có thể đã đóng nó.
 )
 
 AsyncSessionLocal = async_sessionmaker(

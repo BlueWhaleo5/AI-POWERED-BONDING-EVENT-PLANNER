@@ -365,10 +365,32 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
     from sqlalchemy import select
     from app.models.models import Venue
 
+    if "recommended_venues" not in content:
+        return content
+
+    city = input_matrix.get("city", "")
+
+    # The LLM is allowed to invent a venue name when our DB search comes up
+    # short (see PROPOSAL_TEMPLATE rule #6) — venue_id is null/absent in that
+    # case. Such venues get none of the DB/OTA enrichment below (no address,
+    # no booking link), so the UI must be told explicitly that this is an
+    # unverified suggestion rather than silently showing nothing / a broken
+    # "/venue/<null>" link. Give it a Google search link as the only
+    # reasonable way to actually find the place. Runs unconditionally
+    # (doesn't need event_date) so it still applies even if the rest of this
+    # function bails out early below.
+    for rec_venue in content.get("recommended_venues", []):
+        vid = rec_venue.get("venue_id")
+        v_name = rec_venue.get("venue_name", "")
+        if (not vid or vid == "00000000-0000-0000-0000-000000000000") and v_name:
+            rec_venue["not_in_database"] = True
+            query = f"{v_name} {city}".strip().replace(" ", "+")
+            rec_venue["google_search_link"] = f"https://www.google.com/search?q={query}"
+
     event_date_str = input_matrix.get("event_date")
     duration_days = input_matrix.get("duration_days") or 1
-    
-    if not event_date_str or "recommended_venues" not in content:
+
+    if not event_date_str:
         return content
 
     try:
@@ -383,10 +405,10 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
         vid = rec_venue.get("venue_id")
         v_name = rec_venue.get("venue_name", "")
         liteapi_id = None
-        
+
         # Pre-resolve direct booking link if it's a hotel
         direct_url = None
-        
+
         # Case 1: Venue exists in our DB
         if vid and vid != "00000000-0000-0000-0000-000000000000":
             try:

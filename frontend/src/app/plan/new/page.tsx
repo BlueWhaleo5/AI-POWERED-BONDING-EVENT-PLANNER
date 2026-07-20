@@ -11,12 +11,15 @@ import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { AnimatedBackground } from "@/components/ui/animated-background"
 import { GlassCard } from "@/components/ui/glass-card"
+import { useTranslation } from "react-i18next"
 
 export default function NewPlanPage() {
   const router = useRouter()
+  const { t } = useTranslation()
   const { user, isLoading } = useAuth()
   const [loading, setLoading] = useState(false)
   const [freeLimitHit, setFreeLimitHit] = useState(false)
+  const [freeLimitMessage, setFreeLimitMessage] = useState<string | null>(null)
   const [budgetType, setBudgetType] = useState<"total" | "per_person">("total")
   const [formData, setFormData] = useState({
     budget: "",
@@ -51,11 +54,12 @@ export default function NewPlanPage() {
   }, []);
 
   const appendFavoriteToRequirements = (venueName: string) => {
+    const preferText = t("plan_new.prefer_venue", { name: venueName })
     setFormData(prev => ({
       ...prev,
       requirements: prev.requirements
-        ? `${prev.requirements}. Ưu tiên địa điểm: ${venueName}`
-        : `Ưu tiên địa điểm: ${venueName}`
+        ? `${prev.requirements}. ${preferText}`
+        : preferText
     }))
   }
 
@@ -79,9 +83,9 @@ export default function NewPlanPage() {
       const { generateProposal } = await import("@/lib/api")
       const teamSize = parseInt(formData.pax) || 1;
       const budgetTotal = parseBudget(formData.budget, budgetType, teamSize);
-      if (teamSize > 10000) { alert("Số lượng người tham gia không được vượt quá 10.000 người"); setLoading(false); return; }
+      if (teamSize > 10000) { alert(t("plan_new.error_pax_max")); setLoading(false); return; }
       const budgetPerPerson = budgetTotal / teamSize;
-      if (budgetPerPerson < 500000) { alert("Ngân sách mỗi người tối thiểu phải từ 500.000 VNĐ"); setLoading(false); return; }
+      if (budgetPerPerson < 500000) { alert(t("plan_new.error_budget_min")); setLoading(false); return; }
       const inputMatrix = {
         budget_total: budgetTotal,
         team_size: teamSize,
@@ -93,10 +97,13 @@ export default function NewPlanPage() {
       }
       const data = await generateProposal(inputMatrix)
       if (data && data.id) { router.push(`/plan/draft?id=${data.id}`) }
-      else { alert("Failed to generate plan."); setLoading(false) }
+      else { alert(t("plan_new.error_generate_failed")); setLoading(false) }
     } catch (err: any) {
-      if (err.message?.includes("FREE_PLAN_LIMIT")) { setFreeLimitHit(true) }
-      else { alert(err.message || "Error generating plan") }
+      if (err.message?.includes("FREE_PLAN_LIMIT")) {
+        setFreeLimitHit(true)
+        setFreeLimitMessage(err.message.replace(/^FREE_PLAN_LIMIT:\s*/, ""))
+      }
+      else { alert(err.message || t("plan_new.error_generate")) }
       setLoading(false)
     }
   }
@@ -114,25 +121,25 @@ export default function NewPlanPage() {
         <div className="hidden lg:flex flex-col flex-1 pt-4 pr-4">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-primary/20 text-sm font-medium mb-8 w-fit">
             <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-muted-foreground">Được hỗ trợ bởi</span>
+            <span className="text-muted-foreground">{t("plan_new.powered_by")}</span>
             <span className="font-bold text-foreground">Bonding</span>
           </div>
           <h1 className="text-5xl font-heading font-black mb-6 leading-tight">
-            Tạo kế hoạch<br />
+            {t("plan_new.headline_1")}<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary">
-              Đột phá
+              {t("plan_new.headline_2")}
             </span>
-            <br />trong 30 giây
+            <br />{t("plan_new.headline_3")}
           </h1>
           <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
-            Bonding phân tích ngân sách, số lượng và yêu cầu của bạn để thiết kế timeline chi tiết, dự toán hoàn chỉnh và gợi ý vendor tốt nhất
+            {t("plan_new.subtitle")}
           </p>
           <div className="space-y-5">
             {[
-              { icon: Banknote, title: "Ngân sách tối ưu", desc: "Phân bổ chi phí thông minh theo từng hạng mục" },
-              { icon: MapPin, title: "Địa điểm chuẩn xác", desc: "Gợi ý dựa trên khu vực, quy mô và loại hình sự kiện" },
-              { icon: Clock, title: "Timeline chi tiết", desc: "Lịch trình theo giờ, không bỏ sót bất kỳ khâu nào" },
-              { icon: Users, title: "Quản lý RSVP", desc: "Theo dõi tham dự, phòng ở, phương tiện di chuyển" },
+              { icon: Banknote, title: t("plan_new.feature_budget_title"), desc: t("plan_new.feature_budget_desc") },
+              { icon: MapPin, title: t("plan_new.feature_venue_title"), desc: t("plan_new.feature_venue_desc") },
+              { icon: Clock, title: t("plan_new.feature_timeline_title"), desc: t("plan_new.feature_timeline_desc") },
+              { icon: Users, title: t("plan_new.feature_rsvp_title"), desc: t("plan_new.feature_rsvp_desc") },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex items-start gap-4">
                 <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -151,19 +158,19 @@ export default function NewPlanPage() {
         <div className="w-full lg:w-[520px]">
           <GlassCard className="p-8 border-white/10 shadow-2xl">
             <div className="mb-8">
-              <h2 className="text-2xl font-heading font-bold mb-1">Tạo Kế Hoạch Mới</h2>
-              <p className="text-muted-foreground text-sm">Điền các thông tin bên dưới, AI sẽ lo phần còn lại</p>
+              <h2 className="text-2xl font-heading font-bold mb-1">{t("plan_new.form_title")}</h2>
+              <p className="text-muted-foreground text-sm">{t("plan_new.form_subtitle")}</p>
             </div>
 
             {freeLimitHit && (
               <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start gap-3">
                 <Crown className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-amber-400">Đã đạt giới hạn tài khoản Free!</p>
-                  <p className="text-sm text-amber-400/70 mt-0.5">Bạn đã dùng hết kế hoạch miễn phí. Nâng cấp hoặc xóa kế hoạch cũ để tiếp tục</p>
+                  <p className="font-semibold text-amber-400">{t("plan_new.limit_title")}</p>
+                  <p className="text-sm text-amber-400/70 mt-0.5">{freeLimitMessage || t("plan_new.limit_desc")}</p>
                   <Button asChild size="sm" className="mt-3 bg-amber-500 hover:bg-amber-600 gap-1 h-8 text-xs">
                     <Link href="/profile?tab=subscription">
-                      <Crown className="h-3 w-3" /> Nâng cấp Pro
+                      <Crown className="h-3 w-3" /> {t("plan_new.upgrade_pro")}
                     </Link>
                   </Button>
                 </div>
@@ -173,21 +180,21 @@ export default function NewPlanPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Budget Type Toggle */}
               <div className="space-y-2">
-                <Label className="font-semibold">Loại ngân sách</Label>
+                <Label className="font-semibold">{t("plan_new.budget_type_label")}</Label>
                 <div className="flex gap-2 p-1 rounded-xl bg-white/5 border border-white/10">
                   <button
                     type="button"
                     onClick={() => setBudgetType("total")}
                     className={`flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all ${budgetType === "total" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-foreground"}`}
                   >
-                    Tổng ngân sách
+                    {t("plan_new.budget_type_total")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setBudgetType("per_person")}
                     className={`flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all ${budgetType === "per_person" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-foreground"}`}
                   >
-                    Ngân sách / người
+                    {t("plan_new.budget_type_per_person")}
                   </button>
                 </div>
               </div>
@@ -195,11 +202,11 @@ export default function NewPlanPage() {
               {/* Budget */}
               <div className="space-y-1.5">
                 <Label htmlFor="budget" className="font-semibold text-sm">
-                  {budgetType === "total" ? "Tổng ngân sách (VNĐ)" : "Ngân sách mỗi người (VNĐ)"}
+                  {budgetType === "total" ? t("plan_new.budget_label_total") : t("plan_new.budget_label_per_person")}
                 </Label>
                 <Input
                   id="budget" name="budget"
-                  placeholder={budgetType === "total" ? "VD: 50.000.000 hoặc 50tr" : "VD: 500.000 hoặc 500k"}
+                  placeholder={budgetType === "total" ? t("plan_new.budget_placeholder_total") : t("plan_new.budget_placeholder_per_person")}
                   required value={formData.budget} onChange={handleChange}
                   className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                 />
@@ -208,17 +215,17 @@ export default function NewPlanPage() {
               {/* Pax + Duration */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="pax" className="font-semibold text-sm">Số lượng người</Label>
+                  <Label htmlFor="pax" className="font-semibold text-sm">{t("plan_new.pax_label")}</Label>
                   <Input
-                    id="pax" name="pax" type="number" placeholder="VD: 20" min="1" max="10000" required
+                    id="pax" name="pax" type="number" placeholder={t("plan_new.pax_placeholder")} min="1" max="10000" required
                     value={formData.pax} onChange={handleChange}
                     className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="duration" className="font-semibold text-sm">Số ngày</Label>
+                  <Label htmlFor="duration" className="font-semibold text-sm">{t("plan_new.duration_label")}</Label>
                   <Input
-                    id="duration" name="duration" type="number" placeholder="VD: 1, 2, 3" min="1" required
+                    id="duration" name="duration" type="number" placeholder={t("plan_new.duration_placeholder")} min="1" required
                     value={formData.duration} onChange={handleChange}
                     className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                   />
@@ -228,15 +235,15 @@ export default function NewPlanPage() {
               {/* Location & Date */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="location" className="font-semibold text-sm">Khu vực / Tỉnh</Label>
+                  <Label htmlFor="location" className="font-semibold text-sm">{t("plan_new.location_label")}</Label>
                   <Input
-                    id="location" name="location" placeholder="VD: Quận 1, TP.HCM..."
+                    id="location" name="location" placeholder={t("plan_new.location_placeholder")}
                     required value={formData.location} onChange={handleChange}
                     className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="eventDate" className="font-semibold text-sm">Ngày đi</Label>
+                  <Label htmlFor="eventDate" className="font-semibold text-sm">{t("plan_new.event_date_label")}</Label>
                   <Input
                     id="eventDate" name="eventDate" type="date" required
                     value={formData.eventDate} onChange={handleChange}
@@ -248,11 +255,11 @@ export default function NewPlanPage() {
               {/* Requirements */}
               <div className="space-y-1.5">
                 <Label htmlFor="requirements" className="font-semibold text-sm">
-                  Yêu cầu đặc biệt <span className="text-muted-foreground font-normal">(không bắt buộc)</span>
+                  {t("plan_new.requirements_label")} <span className="text-muted-foreground font-normal">{t("plan_new.requirements_optional")}</span>
                 </Label>
                 <Input
                   id="requirements" name="requirements"
-                  placeholder="VD: Có 2 người ăn chay, cần xuất hóa đơn VAT, có loa kéo..."
+                  placeholder={t("plan_new.requirements_placeholder")}
                   value={formData.requirements} onChange={handleChange}
                   className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                 />
@@ -261,7 +268,7 @@ export default function NewPlanPage() {
               {/* Favorites shortcuts */}
               {favorites.length > 0 && (
                 <div className="space-y-2 pt-1">
-                  <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Thêm từ Yêu thích</Label>
+                  <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("plan_new.add_from_favorites")}</Label>
                   <div className="flex gap-2 flex-wrap">
                     {favorites.map((fav, i) => (
                       <button
@@ -281,9 +288,9 @@ export default function NewPlanPage() {
                 type="submit" disabled={loading}
               >
                 {loading ? (
-                  <><Loader2 className="h-5 w-5 animate-spin" /> Đang thiết kế đề xuất...</>
+                  <><Loader2 className="h-5 w-5 animate-spin" /> {t("plan_new.submit_loading")}</>
                 ) : (
-                  <><Sparkles className="h-5 w-5" /> Tạo kế hoạch với Bonding</>
+                  <><Sparkles className="h-5 w-5" /> {t("plan_new.submit")}</>
                 )}
               </Button>
             </form>

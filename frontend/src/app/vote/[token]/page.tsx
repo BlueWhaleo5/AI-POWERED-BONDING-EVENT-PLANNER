@@ -134,6 +134,38 @@ export default function PublicVotePage() {
   const rawEventDate = proposal?.input_matrix?.event_date
   const durationDays = proposal?.input_matrix?.duration_days || 1
   const dateOptions: string[] = (() => {
+    // Ưu tiên các khoảng ngày do người tạo kế hoạch tự chọn (tab Bình chọn ở
+    // trang nháp kế hoạch) — mỗi lựa chọn là { start, end } tường minh, không
+    // còn suy ra ngày về từ duration_days cố định nữa (proposal cũ lưu dạng
+    // string chỉ có ngày đi vẫn được hỗ trợ, suy ra ngày về như trước).
+    // Chỉ khi họ chưa cấu hình gì mới suy ra 2 lựa chọn mặc định từ event_date.
+    // Defensive against bad data (e.g. a native date input committing a
+    // partially-typed year like "0202" instead of "2026") — never surface a
+    // garbled date to a voter, just drop that option.
+    const thisYear = new Date().getFullYear()
+    const isPlausibleYear = (d: Date) => d.getFullYear() >= thisYear - 1 && d.getFullYear() <= thisYear + 10
+
+    const rawOptions: unknown[] = Array.isArray(proposal?.date_options) ? proposal.date_options : []
+    const custom = rawOptions
+      .map((entry) => {
+        if (entry && typeof entry === "object" && "start" in (entry as any)) {
+          const { start, end } = entry as { start: string; end: string }
+          if (!start) return null
+          const startDate = new Date(start)
+          if (isNaN(startDate.getTime()) || !isPlausibleYear(startDate)) return null
+          const endDate = end ? new Date(end) : startDate
+          if (isNaN(endDate.getTime()) || !isPlausibleYear(endDate) || endDate.getTime() === startDate.getTime()) return fmtDate(startDate)
+          return `${fmtDate(startDate)} - ${fmtDate(endDate)}`
+        }
+        if (typeof entry === "string" && entry) {
+          const d = new Date(entry)
+          if (isNaN(d.getTime())) return entry
+          return isPlausibleYear(d) ? buildDateRangeLabel(d, durationDays) : null
+        }
+        return null
+      })
+      .filter((v): v is string => !!v)
+    if (custom.length > 0) return custom
     if (!rawEventDate) return []
     const base = new Date(rawEventDate)
     if (isNaN(base.getTime())) return []

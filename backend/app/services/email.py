@@ -57,7 +57,7 @@ def send_invitation_email(to_email: str, inviter_name: str, proposal_link: str) 
     The link takes the recipient directly to the plan draft page.
     """
     settings = get_settings()
-    subject = f"[Bonding] {inviter_name} đã mời bạn cùng chỉnh sửa kế hoạch sự kiện"
+    subject = f"{inviter_name} đã mời bạn cùng chỉnh sửa kế hoạch sự kiện"
 
     html_body = f"""<!DOCTYPE html>
 <html lang="vi">

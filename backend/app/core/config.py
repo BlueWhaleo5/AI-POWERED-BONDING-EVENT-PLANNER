@@ -41,6 +41,23 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str = ""      # whsec_... (from stripe listen CLI or Dashboard)
     STRIPE_PRICE_PRO_ID: str = ""        # price_xxx — create in Stripe Dashboard → Products
 
+    # MoMo Payment (https://developers.momo.vn) — domestic VND alternative to
+    # Stripe. MoMo has no self-serve recurring-billing API (that needs a
+    # separate merchant agreement), so this is a ONE-TIME monthly charge:
+    # each month the user gets a reminder + a fresh MoMo payment link that
+    # extends current_period_end by 30 days on success.
+    # Defaults below are the sandbox test credentials commonly published in
+    # MoMo's developer docs (developers.momo.vn) as of this writing — MoMo
+    # can rotate these, so verify against their docs if requests start
+    # failing signature checks. Swap for real merchant credentials (from
+    # MoMo Business Portal) before going to production.
+    MOMO_PARTNER_CODE: str = "MOMO"
+    MOMO_ACCESS_KEY: str = "F8BBA842ECF85"
+    MOMO_SECRET_KEY: str = "K951B6PE1waDMi640xX08PD3vg6EkVlz"
+    # Must be a URL MoMo's servers can reach from the internet (not
+    # localhost) — use ngrok/cloudflared in dev, your real domain in prod.
+    BACKEND_PUBLIC_URL: str = "http://localhost:8000"
+
     # Google Places API — optional enrichment for OSM-sourced venues
     # (rating, review_count, price tier, formatted address, photos).
     # OSM has near-zero coverage of these fields; Places fills the gap.

@@ -31,11 +31,32 @@ class UserRole(str, enum.Enum):
     viewer = "viewer"
 
 
+class PlatformRole(str, enum.Enum):
+    """Platform-wide staff tier — separate from `UserRole` (org-scoped).
+
+    member    = ordinary user, no /admin access (default for everyone)
+    moderator = /admin dashboard access, read/support actions only
+    smod      = /admin dashboard access, elevated but still not destructive
+    admin     = full platform admin — the only tier allowed to delete venues,
+                ban/delete user accounts, or promote/demote other staff
+    """
+    member = "member"
+    moderator = "moderator"
+    smod = "smod"
+    admin = "admin"
+
+
 class ProposalStatus(str, enum.Enum):
     pending = "pending"
     processing = "processing"
     done = "done"
     failed = "failed"
+
+
+class TicketStatus(str, enum.Enum):
+    open = "open"
+    in_progress = "in_progress"
+    resolved = "resolved"
 
 
 # ──────────────────────────────────────── Organizations ────
@@ -79,6 +100,12 @@ class User(Base):
     # org, can manage co-editors) — it must never be treated as platform access.
     # Defaults to False; grant manually in the DB for trusted operators only.
     is_platform_admin: Mapped[bool] = mapped_column(default=False, server_default="false")
+    # Granular staff tier for /admin access. Kept in sync with `is_platform_admin`
+    # (True whenever platform_role != member) so existing gates on that flag
+    # keep working; only `platform_role == admin` may delete venues, ban/delete
+    # accounts, or change other users' platform_role.
+    platform_role: Mapped[PlatformRole] = mapped_column(SAEnum(PlatformRole), default=PlatformRole.member, server_default="member")
+    is_banned: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Extended profile
     phone: Mapped[str | None] = mapped_column(String(20))
     city: Mapped[str | None] = mapped_column(String(100))
@@ -371,4 +398,25 @@ class UserFavorite(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped["User"] = relationship("User", back_populates="favorites")
+
+
+# ─────────────────────────────────────── Support Tickets ────
+# Auto-created by Bondy (the support chatbot) once it has gathered enough
+# detail about a reported technical issue — see backend/app/api/v1/routers/chat.py.
+
+class SupportTicket(Base):
+    __tablename__ = "support_tickets"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    summary: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    page_context: Mapped[str | None] = mapped_column(String(255))
+    browser_info: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[TicketStatus] = mapped_column(SAEnum(TicketStatus), default=TicketStatus.open, server_default="open")
+    # Best-effort reporter identity — chat works for anonymous visitors too,
+    # so both may be null (user_id if logged in, reporter_email if the user
+    # mentioned an email in conversation; neither is required).
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    reporter_email: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

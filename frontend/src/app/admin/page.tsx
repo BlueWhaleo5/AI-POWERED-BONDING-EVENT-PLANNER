@@ -8,7 +8,7 @@ import {
   Users, FileText, MapPin, TrendingUp, ShieldCheck,
   Settings, RefreshCw, ChevronLeft, ChevronRight,
   Loader2, CheckCircle2, XCircle, Building2, Trash2,
-  ToggleLeft, ToggleRight, AlertTriangle, Crown
+  ToggleLeft, ToggleRight, AlertTriangle, Crown, LifeBuoy
 } from "lucide-react";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -36,6 +36,18 @@ interface Stats {
   success_rate: number;
   total_venues: number;
   total_organizations: number;
+  open_tickets: number;
+}
+
+interface TicketRow {
+  id: string;
+  summary: string;
+  description: string;
+  page_context: string | null;
+  status: "open" | "in_progress" | "resolved";
+  reporter_name: string | null;
+  reporter_email: string | null;
+  created_at: string;
 }
 
 interface AISetting {
@@ -55,6 +67,8 @@ interface UserRow {
   org_name: string;
   export_count: number;
   created_at: string;
+  platform_role: "member" | "moderator" | "smod" | "admin";
+  is_banned: boolean;
 }
 
 interface VenueRow {
@@ -115,13 +129,29 @@ function RoleBadge({ role }: { role: string }) {
   );
 }
 
+// ─── Platform Role Badge ────────────────────────────────────────────────────────
+
+function PlatformRoleBadge({ role }: { role: string }) {
+  const map: Record<string, string> = {
+    admin: "bg-red-100 text-red-700",
+    smod: "bg-orange-100 text-orange-700",
+    moderator: "bg-amber-100 text-amber-700",
+    member: "bg-slate-100 text-slate-500",
+  };
+  return (
+    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${map[role] ?? "bg-gray-100 text-gray-600"}`}>
+      {role}
+    </span>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function AdminPage() {
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<"stats" | "ai" | "users" | "venues">("stats");
+  const [activeTab, setActiveTab] = useState<"stats" | "ai" | "users" | "venues" | "tickets">("stats");
   const [stats, setStats] = useState<Stats | null>(null);
   const [aiSettings, setAiSettings] = useState<AISetting | null>(null);
   const [aiDraft, setAiDraft] = useState<Partial<AISetting>>({});
@@ -137,6 +167,12 @@ export default function AdminPage() {
   const [venuesTotal, setVenuesTotal] = useState(0);
   const [venuesPage, setVenuesPage] = useState(1);
   const [venuesLoading, setVenuesLoading] = useState(false);
+
+  const [tickets, setTickets] = useState<TicketRow[]>([]);
+  const [ticketsTotal, setTicketsTotal] = useState(0);
+  const [ticketsPage, setTicketsPage] = useState(1);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [ticketsStatusFilter, setTicketsStatusFilter] = useState<string>("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -194,10 +230,38 @@ export default function AdminPage() {
     }
   }, []);
 
+  // Load tickets
+  const loadTickets = useCallback(async (page = 1, statusFilter = "") => {
+    setTicketsLoading(true);
+    try {
+      const qs = statusFilter ? `&status_filter=${statusFilter}` : "";
+      const data = await adminFetch(`/tickets?page=${page}&page_size=15${qs}`);
+      setTickets(data.items);
+      setTicketsTotal(data.total);
+      setTicketsPage(page);
+    } catch { } finally {
+      setTicketsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (activeTab === "users") loadUsers(1);
     if (activeTab === "venues") loadVenues(1);
-  }, [activeTab, loadUsers, loadVenues]);
+    if (activeTab === "tickets") loadTickets(1, ticketsStatusFilter);
+  }, [activeTab, loadUsers, loadVenues, loadTickets]);
+
+  // Change ticket status
+  const changeTicketStatus = async (ticketId: string, newStatus: string) => {
+    try {
+      await adminFetch(`/tickets/${ticketId}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status: newStatus }),
+      });
+      setTickets(prev => prev.map(t => t.id === ticketId ? { ...t, status: newStatus as TicketRow["status"] } : t));
+    } catch (e: any) {
+      alert(e.message);
+    }
+  };
 
   // Save AI settings
   const saveAiSettings = async () => {
@@ -231,6 +295,43 @@ export default function AdminPage() {
     }
   };
 
+  // Change platform_role (staff tier) — Admin tier only
+  const changePlatformRole = async (userId: string, newRole: string) => {
+    try {
+      await adminFetch(`/users/${userId}/platform-role`, {
+        method: "PUT",
+        body: JSON.stringify({ platform_role: newRole }),
+      });
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, platform_role: newRole as UserRow["platform_role"] } : u));
+    } catch (e: any) {
+      alert(e.message);
+    }
+  };
+
+  // Ban / unban a user account — Admin tier only
+  const toggleBan = async (u: UserRow) => {
+    const action = u.is_banned ? "unban" : "ban";
+    if (!u.is_banned && !confirm(`Chặn tài khoản ${u.email}?`)) return;
+    try {
+      await adminFetch(`/users/${u.id}/${action}`, { method: "POST" });
+      setUsers(prev => prev.map(x => x.id === u.id ? { ...x, is_banned: !u.is_banned } : x));
+    } catch (e: any) {
+      alert(e.message);
+    }
+  };
+
+  // Delete a user account — Admin tier only
+  const deleteUser = async (u: UserRow) => {
+    if (!confirm(`Xóa vĩnh viễn tài khoản ${u.email}? Hành động này không thể hoàn tác.`)) return;
+    try {
+      await adminFetch(`/users/${u.id}`, { method: "DELETE" });
+      setUsers(prev => prev.filter(x => x.id !== u.id));
+      setUsersTotal(t => t - 1);
+    } catch (e: any) {
+      alert(e.message);
+    }
+  };
+
   // Delete venue
   const deleteVenue = async (venueId: string) => {
     if (!confirm("Bạn chắc chắn muốn xóa venue này?")) return;
@@ -258,6 +359,7 @@ export default function AdminPage() {
     { id: "ai", label: "Cài đặt AI", icon: Settings },
     { id: "users", label: "Users", icon: Users },
     { id: "venues", label: "Venues", icon: MapPin },
+    { id: "tickets", label: "Hỗ trợ", icon: LifeBuoy },
   ] as const;
 
   return (
@@ -323,6 +425,7 @@ export default function AdminPage() {
                 <StatCard label="Tổ chức" value={stats.total_organizations} icon={Building2} color="bg-rose-500" />
                 <StatCard label="Proposal thành công" value={stats.done_proposals} icon={CheckCircle2} color="bg-teal-500" />
                 <StatCard label="Proposal thất bại" value={stats.failed_proposals} icon={XCircle} color="bg-red-400" />
+                <StatCard label="Ticket hỗ trợ đang mở" value={stats.open_tickets} icon={LifeBuoy} color="bg-amber-500" />
               </div>
             ) : (
               <p className="text-slate-500">Không có dữ liệu.</p>
@@ -457,14 +560,14 @@ export default function AdminPage() {
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 border-b border-slate-100">
                       <tr>
-                        {["Email", "Họ tên", "Tổ chức", "Role", "Exports", "Ngày tạo"].map(h => (
-                          <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
+                        {["Email", "Họ tên", "Tổ chức", "Role", "Platform", "Trạng thái", "Exports", "Ngày tạo", ...(user.platform_role === "admin" ? [""] : [])].map((h, i) => (
+                          <th key={`${h}-${i}`} className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
                       {users.map(u => (
-                        <tr key={u.id} className="hover:bg-slate-50 transition-colors">
+                        <tr key={u.id} className={`hover:bg-slate-50 transition-colors ${u.is_banned ? "opacity-60" : ""}`}>
                           <td className="px-4 py-3 font-medium text-slate-800">{u.email}</td>
                           <td className="px-4 py-3 text-slate-600">{u.full_name || "—"}</td>
                           <td className="px-4 py-3 text-slate-600">{u.org_name}</td>
@@ -480,8 +583,55 @@ export default function AdminPage() {
                               <option value="viewer">viewer</option>
                             </select>
                           </td>
+                          <td className="px-4 py-3">
+                            {user.platform_role === "admin" && u.id !== user.id ? (
+                              <select
+                                id={`user-platform-role-${u.id}`}
+                                value={u.platform_role}
+                                onChange={e => changePlatformRole(u.id, e.target.value)}
+                                className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
+                              >
+                                <option value="member">member</option>
+                                <option value="moderator">moderator</option>
+                                <option value="smod">smod</option>
+                                <option value="admin">admin</option>
+                              </select>
+                            ) : (
+                              <PlatformRoleBadge role={u.platform_role} />
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            {u.is_banned
+                              ? <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">Đã chặn</span>
+                              : <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full">Hoạt động</span>
+                            }
+                          </td>
                           <td className="px-4 py-3 text-slate-500">{u.export_count}</td>
                           <td className="px-4 py-3 text-slate-400">{new Date(u.created_at).toLocaleDateString("vi-VN")}</td>
+                          {user.platform_role === "admin" && (
+                            <td className="px-4 py-3">
+                              {u.id !== user.id && (
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    id={`user-ban-${u.id}`}
+                                    onClick={() => toggleBan(u)}
+                                    title={u.is_banned ? "Bỏ chặn" : "Chặn tài khoản"}
+                                    className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                                  >
+                                    {u.is_banned ? <ToggleLeft className="h-4 w-4" /> : <ToggleRight className="h-4 w-4" />}
+                                  </button>
+                                  <button
+                                    id={`user-delete-${u.id}`}
+                                    onClick={() => deleteUser(u)}
+                                    title="Xóa tài khoản"
+                                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -562,6 +712,74 @@ export default function AdminPage() {
                   pageSize={15}
                   onPrev={() => loadVenues(venuesPage - 1)}
                   onNext={() => loadVenues(venuesPage + 1)}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Tickets Tab ───────────────────────────── */}
+        {activeTab === "tickets" && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <SectionHeader title={`Ticket hỗ trợ (${ticketsTotal})`} icon={LifeBuoy} />
+              <select
+                id="tickets-status-filter"
+                value={ticketsStatusFilter}
+                onChange={e => { setTicketsStatusFilter(e.target.value); loadTickets(1, e.target.value); }}
+                className="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
+              >
+                <option value="">Tất cả trạng thái</option>
+                <option value="open">Mới</option>
+                <option value="in_progress">Đang xử lý</option>
+                <option value="resolved">Đã xử lý</option>
+              </select>
+            </div>
+            {ticketsLoading ? (
+              <div className="flex items-center justify-center h-48">
+                <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+              </div>
+            ) : tickets.length === 0 ? (
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-400 text-sm">
+                Chưa có ticket hỗ trợ nào.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {tickets.map(t => (
+                  <div key={t.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div>
+                        <p className="font-semibold text-slate-800 text-sm">{t.summary}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          {t.reporter_name || t.reporter_email || "Khách (chưa đăng nhập)"}
+                          {t.page_context ? ` · ${t.page_context}` : ""}
+                          {" · "}{new Date(t.created_at).toLocaleString("vi-VN")}
+                        </p>
+                      </div>
+                      <select
+                        id={`ticket-status-${t.id}`}
+                        value={t.status}
+                        onChange={e => changeTicketStatus(t.id, e.target.value)}
+                        className={`flex-shrink-0 text-xs font-semibold border rounded-full px-2.5 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-400 ${
+                          t.status === "resolved" ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : t.status === "in_progress" ? "bg-amber-50 text-amber-700 border-amber-200"
+                          : "bg-red-50 text-red-700 border-red-200"
+                        }`}
+                      >
+                        <option value="open">Mới</option>
+                        <option value="in_progress">Đang xử lý</option>
+                        <option value="resolved">Đã xử lý</option>
+                      </select>
+                    </div>
+                    <p className="text-sm text-slate-600 whitespace-pre-wrap">{t.description}</p>
+                  </div>
+                ))}
+                <Pagination
+                  page={ticketsPage}
+                  total={ticketsTotal}
+                  pageSize={15}
+                  onPrev={() => loadTickets(ticketsPage - 1, ticketsStatusFilter)}
+                  onNext={() => loadTickets(ticketsPage + 1, ticketsStatusFilter)}
                 />
               </div>
             )}

@@ -17,20 +17,18 @@ import { useTranslation } from "react-i18next"
 import { getVenueName } from "@/lib/utils"
 
 const CATEGORY_MAP: Record<string, {
-  label: string; query: string; icon: any;
+  navKey: string; query: string; icon: any;
   gradient: string; cardBg: string; textColor: string;
   venueTypes: string[];
   accentColor: string;
 }> = {
-  resort:        { label: "Nghỉ dưỡng",          query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-600",   cardBg: "from-blue-500/10 to-indigo-600/10",   textColor: "text-blue-500",   accentColor: "blue",    venueTypes: ["resort", "hotel", "homestay"] },
-  restaurant:    { label: "Ăn uống",              query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",   cardBg: "from-orange-500/10 to-amber-500/10",  textColor: "text-orange-500", accentColor: "orange",  venueTypes: ["restaurant", "cafe", "street_food", "bar"] },
-  activity:      { label: "Vui chơi",             query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",   cardBg: "from-emerald-500/10 to-teal-500/10",  textColor: "text-emerald-500",accentColor: "emerald", venueTypes: ["outdoor", "travel", "entertainment"] },
-  entertainment: { label: "Giải trí",             query: "giải trí karaoke spa massage",       icon: Music,     gradient: "from-violet-500 to-purple-600",  cardBg: "from-violet-500/10 to-purple-600/10", textColor: "text-violet-500", accentColor: "violet",  venueTypes: ["karaoke", "spa", "entertainment"] },
-  service:       { label: "Dịch vụ",              query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-slate-700",    cardBg: "from-slate-500/10 to-slate-700/10",   textColor: "text-slate-400",  accentColor: "slate",   venueTypes: ["service"] },
-  favorites:     { label: "Yêu thích",            query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-600",      cardBg: "from-rose-500/10 to-pink-600/10",     textColor: "text-rose-500",   accentColor: "rose",    venueTypes: [] },
+  resort:        { navKey: "resort",        query: "resort khách sạn nghỉ dưỡng",       icon: Building2, gradient: "from-blue-500 to-indigo-600",   cardBg: "from-blue-500/10 to-indigo-600/10",   textColor: "text-blue-500",   accentColor: "blue",    venueTypes: ["resort", "hotel", "homestay"] },
+  restaurant:    { navKey: "restaurant",     query: "nhà hàng quán ăn buffet",            icon: Utensils,  gradient: "from-orange-500 to-amber-500",   cardBg: "from-orange-500/10 to-amber-500/10",  textColor: "text-orange-500", accentColor: "orange",  venueTypes: ["restaurant", "cafe", "street_food", "bar"] },
+  activity:      { navKey: "activity",       query: "khu vui chơi hoạt động ngoài trời", icon: Dumbbell,  gradient: "from-emerald-500 to-teal-500",   cardBg: "from-emerald-500/10 to-teal-500/10",  textColor: "text-emerald-500",accentColor: "emerald", venueTypes: ["tourist_attraction", "park", "amusement_center", "children's_amusement_center", "amusement_park", "theme_park", "water_park", "recreation_center", "playground", "sports_complex", "camping_farm", "scenic_spot"] },
+  entertainment: { navKey: "entertainment",  query: "giải trí karaoke bar câu lạc bộ",    icon: Music,     gradient: "from-violet-500 to-purple-600",  cardBg: "from-violet-500/10 to-purple-600/10", textColor: "text-violet-500", accentColor: "violet",  venueTypes: ["karaoke_bar", "lounge_bar", "bar", "cocktail_bar", "night_club", "live_music_bar", "sports_bar", "video_karaoke", "movie_theater"] },
+  service:       { navKey: "service",        query: "dịch vụ sự kiện tổ chức",           icon: Briefcase, gradient: "from-slate-500 to-slate-700",    cardBg: "from-slate-500/10 to-slate-700/10",   textColor: "text-slate-400",  accentColor: "slate",   venueTypes: ["service"] },
+  favorites:     { navKey: "favorites",      query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-600",      cardBg: "from-rose-500/10 to-pink-600/10",     textColor: "text-rose-500",   accentColor: "rose",    venueTypes: [] },
 }
-
-const CITIES = ["Hồ Chí Minh", "Hà Nội", "Đà Nẵng", "Nha Trang", "Phan Thiết", "Đà Lạt", "Phú Quốc"]
 
 function SkeletonCard() {
   return (
@@ -53,17 +51,24 @@ function ExploreContent() {
   const searchParams = useSearchParams()
   const { user } = useAuth()
   const { toast } = useToast()
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+
+  const CITIES = [
+    t("explore.city_hcm"), t("explore.city_hanoi"), t("explore.city_danang"),
+    t("explore.city_nhatrang"), t("explore.city_phanthiet"), t("explore.city_dalat"),
+    t("explore.city_phuquoc"),
+  ]
 
   const typeParam = searchParams.get("type") || "resort"
   const cat = CATEGORY_MAP[typeParam] || CATEGORY_MAP.resort
+  const catLabel = t(`nav.${cat.navKey}`)
   const CatIcon = cat.icon
 
   const [venues, setVenues] = useState<any[]>([])
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState(cat.query)
-  const [city, setCity] = useState("Hồ Chí Minh")
+  const [city, setCity] = useState(CITIES[0])
   const [debugError, setDebugError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -109,19 +114,19 @@ function ExploreContent() {
   }
 
   const toggleFavorite = async (venueId: string) => {
-    if (!user) { toast({ title: "Vui lòng đăng nhập để lưu yêu thích" }); return }
+    if (!user) { toast({ title: t("explore.login_required_favorite") }); return }
     try {
       if (favorites.has(venueId)) {
         await removeFavorite(venueId)
         setFavorites(prev => { const s = new Set(prev); s.delete(venueId); return s })
-        toast({ title: "Đã bỏ yêu thích" })
+        toast({ title: t("explore.removed_favorite") })
       } else {
         await addFavorite(venueId)
         setFavorites(prev => new Set(prev).add(venueId))
-        toast({ title: "Đã thêm vào yêu thích ❤️" })
+        toast({ title: t("explore.added_favorite") })
       }
     } catch (e: any) {
-      toast({ title: "Lỗi", description: e.message, variant: "destructive" })
+      toast({ title: t("explore.error"), description: e.message, variant: "destructive" })
     }
   }
 
@@ -138,9 +143,9 @@ function ExploreContent() {
               <CatIcon className="h-8 w-8 text-white" />
             </div>
             <div>
-              <p className="text-white/60 text-sm font-medium uppercase tracking-widest mb-1">Khám phá</p>
-              <h1 className="text-3xl font-heading font-black text-white">{cat.label}</h1>
-              <p className="text-white/70 text-sm mt-1">Khám phá và lưu địa điểm để dùng khi lên kế hoạch</p>
+              <p className="text-white/60 text-sm font-medium uppercase tracking-widest mb-1">{t("explore.eyebrow")}</p>
+              <h1 className="text-3xl font-heading font-black text-white">{catLabel}</h1>
+              <p className="text-white/70 text-sm mt-1">{t("explore.hero_subtitle")}</p>
             </div>
           </div>
         </div>
@@ -149,7 +154,7 @@ function ExploreContent() {
       <div className="container mx-auto py-8 px-4 max-w-6xl">
         {/* ─── Category Tabs ─── */}
         <div className="flex gap-2 flex-wrap mb-7">
-          {Object.entries(CATEGORY_MAP).map(([key, c]) => {
+          {Object.entries(CATEGORY_MAP).filter(([key]) => key !== "service").map(([key, c]) => {
             const Icon = c.icon
             const active = typeParam === key
             return (
@@ -160,7 +165,7 @@ function ExploreContent() {
                     : "glass border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20"
                 }`}>
                   <Icon className="h-3.5 w-3.5" />
-                  {c.label}
+                  {t(`nav.${c.navKey}`)}
                 </button>
               </Link>
             )
@@ -176,7 +181,7 @@ function ExploreContent() {
                 className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent text-base placeholder:text-muted-foreground"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Tìm địa điểm..."
+                placeholder={t("explore.search_placeholder")}
                 onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city, cat.venueTypes)}
               />
             </div>
@@ -192,7 +197,7 @@ function ExploreContent() {
               </select>
             </div>
             <Button onClick={() => doSearch(searchQuery, city, cat.venueTypes)} className="gap-1.5 rounded-xl px-5">
-              <Search className="h-4 w-4" /> Tìm
+              <Search className="h-4 w-4" /> {t("explore.search_button")}
             </Button>
           </div>
         )}
@@ -207,8 +212,8 @@ function ExploreContent() {
             <div className={`h-24 w-24 rounded-3xl bg-gradient-to-br ${cat.gradient} flex items-center justify-center mb-6 opacity-20`}>
               <CatIcon className="h-12 w-12 text-white" />
             </div>
-            <p className="font-bold text-xl mb-2">Không tìm thấy địa điểm nào</p>
-            <p className="text-sm text-muted-foreground">Thử tìm kiếm với từ khoá khác hoặc chọn thành phố khác</p>
+            <p className="font-bold text-xl mb-2">{t("explore.empty_title")}</p>
+            <p className="text-sm text-muted-foreground">{t("explore.empty_desc")}</p>
             {debugError && (
               <p className="mt-4 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 max-w-md break-all">
                 Debug: {debugError}
@@ -249,7 +254,7 @@ function ExploreContent() {
                     {/* Category badge */}
                     <div className={`absolute top-3 left-3 flex items-center gap-1 bg-gradient-to-r ${cat.gradient} rounded-full px-2.5 py-1 opacity-90`}>
                       <CatIcon className="h-3 w-3 text-white" />
-                      <span className="text-[10px] font-bold text-white uppercase">{cat.label}</span>
+                      <span className="text-[10px] font-bold text-white uppercase">{catLabel}</span>
                     </div>
                   </div>
 
@@ -269,19 +274,19 @@ function ExploreContent() {
                         {venue.price_per_person ? (
                           <p className="text-sm font-bold">
                             ~{venue.price_per_person.toLocaleString()}
-                            <span className="text-xs font-normal text-muted-foreground">đ/người</span>
+                            <span className="text-xs font-normal text-muted-foreground">{t("explore.price_per_person_suffix")}</span>
                           </p>
                         ) : (
-                          <p className="text-xs text-muted-foreground">Liên hệ báo giá</p>
+                          <p className="text-xs text-muted-foreground">{t("explore.contact_price")}</p>
                         )}
                         {venue.capacity_max && (
                           <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                            <Users className="h-3 w-3" /> Tối đa {venue.capacity_max} người
+                            <Users className="h-3 w-3" /> {t("explore.max_people", { count: venue.capacity_max })}
                           </p>
                         )}
                       </div>
                       <Button asChild size="sm" variant="outline" className="rounded-xl text-sm border-white/10 hover:bg-white/10">
-                        <Link href={`/venue/${vid}`}>Xem chi tiết</Link>
+                        <Link href={`/venue/${vid}`}>{t("explore.view_details")}</Link>
                       </Button>
                     </div>
                   </div>

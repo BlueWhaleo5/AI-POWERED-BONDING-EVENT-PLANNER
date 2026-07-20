@@ -18,7 +18,7 @@ from app.services.storage import upload_image
 from app.models.models import (
     Proposal, User, VoteSession, VoteResponse,
     VenueSuggestion, VenueSuggestionVote, Workspace, Comment,
-    VoteSessionNotification,
+    VoteSessionNotification, Organization,
 )
 from app.schemas.schemas import (
     ProposalCreate, ProposalResponse, ProposalStatusResponse,
@@ -87,13 +87,16 @@ async def generate(
     current_user: User = Depends(get_current_user),
 ):
     """Kick off async proposal generation via Celery. Returns 202 immediately."""
-    # Enforce free plan limit: max 2 proposals per month, 5 stored in total
-    from app.models.models import Organization
+    # Enforce free plan limit: 5 stored in total, 3 new proposals per month.
+    # Platform staff (moderator/smod/admin) are exempt from the monthly cap —
+    # they still can't exceed the 5-stored cap, same as any other free user.
+    from app.models.models import Organization, PlatformRole
     from datetime import datetime
     org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
     org = org_res.scalar_one_or_none()
+    is_staff = current_user.platform_role != PlatformRole.member
     if org and org.plan.value == "free":
-        # Check total stored
+        # Check total stored (applies to everyone on the free plan, staff included)
         count_res = await db.execute(select(func.count()).where(Proposal.created_by == current_user.id))
         total_count = count_res.scalar_one()
         if total_count >= 5:
@@ -102,21 +105,22 @@ async def generate(
                 detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được lưu trữ tối đa 5 kế hoạch. Vui lòng xóa kế hoạch cũ hoặc nâng cấp gói Pro.",
             )
 
-        # Check monthly generations
-        now = datetime.now()
-        first_day_of_month = datetime(now.year, now.month, 1)
-        monthly_count_res = await db.execute(
-            select(func.count()).where(
-                Proposal.created_by == current_user.id,
-                Proposal.created_at >= first_day_of_month
+        # Check monthly generations (staff bypass this cap)
+        if not is_staff:
+            now = datetime.now()
+            first_day_of_month = datetime(now.year, now.month, 1)
+            monthly_count_res = await db.execute(
+                select(func.count()).where(
+                    Proposal.created_by == current_user.id,
+                    Proposal.created_at >= first_day_of_month
+                )
             )
-        )
-        monthly_count = monthly_count_res.scalar_one()
-        if monthly_count >= 2:
-            raise HTTPException(
-                status_code=403,
-                detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 2 kế hoạch mới mỗi tháng. Vui lòng nâng cấp lên gói Pro để tạo không giới hạn.",
-            )
+            monthly_count = monthly_count_res.scalar_one()
+            if monthly_count >= 3:
+                raise HTTPException(
+                    status_code=403,
+                    detail="FREE_PLAN_LIMIT: Tài khoản Free chỉ được tạo tối đa 3 kế hoạch mới mỗi tháng. Vui lòng nâng cấp lên gói Pro để tạo không giới hạn.",
+                )
 
     proposal = Proposal(
         org_id=current_user.org_id,
@@ -166,10 +170,26 @@ async def _run_proposal_generation(proposal_id: str) -> None:
             im = proposal.input_matrix
             start = time.time()
 
+            team_size = im.get("team_size") or 1
+            budget_total = im.get("budget_total") or 0
+            # Cap venue suggestions at the full per-person budget — a venue
+            # priced above that alone would blow the entire budget before
+            # transport/catering/activities get a cent. Venues with unknown
+            # price aren't excluded (see search.py fallback), only ones
+            # confirmed too expensive are filtered out here.
+            budget_per_person = (budget_total / team_size) if (budget_total and team_size) else None
+
+            # Cohere Rerank is a Pro-plan perk — free orgs get plain ANN order.
+            org_res = await db.execute(select(Organization).where(Organization.id == proposal.org_id))
+            org = org_res.scalar_one_or_none()
+            use_rerank = not (org and org.plan.value == "free")
+
             search_req = VenueSearchRequest(
                 query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
                 city=im.get("city", "Ho Chi Minh City"),
                 capacity=im.get("team_size"),
+                max_price_per_person=budget_per_person,
+                use_rerank=use_rerank,
                 limit=15,  # Tăng limit để dự phòng trường hợp có địa điểm hết phòng
             )
             raw_venues = await search_venues(search_req, db)
@@ -285,7 +305,12 @@ async def get_public_proposal(token: str, db: AsyncSession = Depends(get_db)):
     if proposal.status != "done":
         raise HTTPException(status_code=409, detail=f"Proposal is not ready yet (status: {proposal.status})")
 
-    return {"session_id": str(session.id), "proposal": proposal.content}
+    # `content` (the JSONB the creator edits) never carries `input_matrix` —
+    # it's a separate column. Merge it in here (response-only, not persisted)
+    # so the vote page can derive things like the survey date options from
+    # the plan's actual event_date/duration_days.
+    public_proposal = {**(proposal.content or {}), "input_matrix": proposal.input_matrix}
+    return {"session_id": str(session.id), "proposal": public_proposal}
 
 
 @router.post("/vote/{session_id}", status_code=201)
@@ -627,10 +652,32 @@ async def set_co_editor(
     if current_user.id != proposal.created_by:
         raise HTTPException(status_code=403, detail="Chỉ người tạo kế hoạch mới được chỉ định đồng biên tập")
 
+    # Workspace collaboration (co-editor) is a Pro feature — Free orgs are
+    # single-user by design (see /pricing: Free = "1 user", Pro = "10 users").
+    org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
+    org = org_res.scalar_one_or_none()
+    if org and org.plan.value == "free":
+        raise HTTPException(
+            status_code=403,
+            detail="PRO_FEATURE: Thêm đồng biên tập/cộng tác viên là tính năng của gói Pro. Vui lòng nâng cấp để mời thêm thành viên vào tổ chức.",
+        )
+
     user_res = await db.execute(select(User).where(User.email == payload.email))
     co_editor = user_res.scalar_one_or_none()
-    
+
     if not co_editor:
+        # Only counts against the cap when this actually adds a NEW member —
+        # re-designating an existing org member as co-editor doesn't grow headcount.
+        if org and org.plan.value == "pro":
+            org_user_count = (await db.execute(
+                select(func.count()).where(User.org_id == current_user.org_id)
+            )).scalar_one()
+            if org_user_count >= 10:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Tổ chức đã đạt giới hạn 10 thành viên của gói Pro.",
+                )
+
         from app.core.security import hash_password
         import uuid
         co_editor = User(
@@ -915,10 +962,16 @@ async def run_smart_allocation(
     responses_res = await db.execute(
         select(VoteResponse).where(VoteResponse.session_id.in_(session_ids), VoteResponse.is_attending == True)
     )
-    attendees = []
-    for r in responses_res.scalars().all():
-        gender_str = f" (Giới tính: {r.gender})" if r.gender else ""
-        attendees.append(f"{r.voter_name}{gender_str}")
+    # Structured {name, gender} pairs — NOT a formatted string. Embedding gender
+    # as free text like "Tên (Giới tính: Nam)" and later substring-matching
+    # "Nam"/"Nữ" against the whole string is unreliable: a name that happens to
+    # contain "Nam" (a very common Vietnamese given/middle name, e.g. "Nguyễn
+    # Văn Nam") gets misclassified, and attendees with no gender on file don't
+    # match either bucket and silently vanish from every room.
+    attendees = [
+        {"name": r.voter_name, "gender": r.gender or None}
+        for r in responses_res.scalars().all()
+    ]
 
     if not attendees:
         raise HTTPException(status_code=400, detail="No attendees confirmed")

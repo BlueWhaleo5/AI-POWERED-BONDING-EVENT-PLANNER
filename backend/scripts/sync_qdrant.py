@@ -164,6 +164,31 @@ async def clear_collection() -> None:
 
 
 
+async def _get_all_existing_ids(client, collection_name: str) -> set[str]:
+    """Scroll all existing point IDs from Qdrant with pagination."""
+    existing_ids = set()
+    offset = None
+    while True:
+        try:
+            scroll_res, next_offset = await client.scroll(
+                collection_name=collection_name,
+                limit=1000,
+                offset=offset,
+                with_payload=False,
+                with_vectors=False,
+            )
+            for point in scroll_res:
+                existing_ids.add(str(point.id))
+            if next_offset is None or not scroll_res:
+                break
+            offset = next_offset
+        except Exception as e:
+            print(f"⚠️ Error fetching existing points from Qdrant: {e}")
+            break
+    return existing_ids
+
+
+
 async def sync_venues(city_filter: str | None = None, dry_run: bool = False, clear: bool = False):
     client = get_qdrant_client()
 
@@ -173,21 +198,39 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False, cle
     else:
         await ensure_collection()
 
+    existing_ids = set()
+    if not clear:
+        print("🔍 Retrieving existing points from Qdrant to save API quota...")
+        existing_ids = await _get_all_existing_ids(client, settings.QDRANT_COLLECTION_NAME)
+
     async with AsyncSessionLocal() as db:
-        stmt = select(Venue)
+        # Chỉ lấy id và city của các venues để kiểm tra & lọc nhẹ nhàng trước, tránh kéo 46k+ venues cùng lúc gây quá tải/crash connection.
+        stmt = select(Venue.id, Venue.city)
         if city_filter:
             stmt = stmt.where(Venue.city == city_filter)
         result = await db.execute(stmt)
-        venues = result.scalars().all()
+        all_venues_meta = result.all()
 
-    if not venues:
+    if not all_venues_meta:
         print(f"❌ No venues found{' for city: ' + city_filter if city_filter else ''}.")
         return
 
-    total = len(venues)
-    cities = sorted({v.city for v in venues})
+    total_in_db = len(all_venues_meta)
+    if not clear:
+        to_sync = [row for row in all_venues_meta if str(row.id) not in existing_ids]
+    else:
+        to_sync = list(all_venues_meta)
+
+    if not to_sync:
+        print(f"✅ All {total_in_db} venues{' for city: ' + city_filter if city_filter else ''} are already synced!")
+        return
+
+    total = len(to_sync)
+    cities = sorted({row.city for row in to_sync})
     print(f"\n{'='*60}")
-    print(f"Venues to sync: {total}")
+    print(f"Total in DB   : {total_in_db}")
+    print(f"Already synced: {len(existing_ids)}")
+    print(f"To be synced  : {total}")
     print(f"Cities        : {', '.join(cities)}")
     print(f"Batch size    : {BATCH_SIZE}")
     print(f"Dry run       : {dry_run}")
@@ -208,34 +251,22 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False, cle
     t_start = time.time()
 
     for batch_start in range(0, total, BATCH_SIZE):
-        batch = venues[batch_start : batch_start + BATCH_SIZE]
+        batch_meta = to_sync[batch_start : batch_start + BATCH_SIZE]
+        batch_ids = [row.id for row in batch_meta]
+
+        # Query lấy chi tiết các venues trong batch này
+        async with AsyncSessionLocal() as db:
+            stmt_batch = select(Venue).where(Venue.id.in_(batch_ids))
+            res_batch = await db.execute(stmt_batch)
+            batch = res_batch.scalars().all()
+
         batch_num = batch_start // BATCH_SIZE + 1
         total_batches = (total + BATCH_SIZE - 1) // BATCH_SIZE
 
-        # Check existing points in Qdrant to save API quota
-        batch_ids = [str(v.id) for v in batch]
-        try:
-            existing_points = await client.retrieve(
-                collection_name=settings.QDRANT_COLLECTION_NAME,
-                ids=batch_ids,
-                with_payload=False,
-                with_vectors=False
-            )
-            existing_ids = {str(point.id) for point in existing_points}
-        except Exception as e:
-            print(f"⚠️ Warning: Failed to retrieve existing points (this might be a shard key issue or connection issue): {e}")
-            existing_ids = set()
-
-        missing_batch = [v for v in batch if str(v.id) not in existing_ids]
-        
-        if not missing_batch:
-            print(f"[{batch_num}/{total_batches}] Skipping {len(batch)} venues (already embedded).")
-            continue
-
-        print(f"[{batch_num}/{total_batches}] Embedding {len(missing_batch)} new venues...", end=" ", flush=True)
+        print(f"[{batch_num}/{total_batches}] Embedding {len(batch)} venues...", end=" ", flush=True)
 
         # Build descriptions
-        descriptions = [_build_description(v) for v in missing_batch]
+        descriptions = [_build_description(v) for v in batch]
 
         try:
             vectors = _embed_batch(descriptions)
@@ -253,13 +284,13 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False, cle
             return
         except Exception as e:
             print(f"❌ Embedding failed: {e}")
-            failed += len(missing_batch)
+            failed += len(batch)
             await asyncio.sleep(5)  # back off on error
             continue
 
         # Upsert each venue's vector into Qdrant
         points = []
-        for venue, vector in zip(missing_batch, vectors):
+        for venue, vector in zip(batch, vectors):
             payload = {
                 "venue_id": str(venue.id),
                 "name": venue.name,

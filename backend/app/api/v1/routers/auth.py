@@ -90,6 +90,8 @@ async def login(
     user = result.scalar_one_or_none()
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    if user.is_banned:
+        raise HTTPException(status_code=403, detail="Tài khoản này đã bị chặn.")
 
     token = create_access_token({"sub": str(user.id), "org_id": str(user.org_id), "role": user.role.value})
     _set_auth_cookie(response, token)
@@ -120,4 +122,5 @@ async def me(current_user: User = Depends(__import__("app.core.security", fromli
         "export_count": current_user.export_count,
         "avatar_url": current_user.avatar_url,
         "is_platform_admin": current_user.is_platform_admin,
+        "platform_role": current_user.platform_role.value,
     }

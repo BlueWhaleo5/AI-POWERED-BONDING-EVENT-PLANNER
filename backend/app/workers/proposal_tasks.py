@@ -47,10 +47,26 @@ def generate_proposal_task(self, proposal_id: str) -> dict:
 
                 # Step 1: Semantic venue search
                 from app.services.venue.search import search_venues, VenueSearchRequest
+                team_size = im.get("team_size") or 1
+                budget_total = im.get("budget_total") or 0
+                # Cap venue suggestions at the full per-person budget — a venue
+                # priced above that alone would blow the entire budget before
+                # transport/catering/activities get a cent. Venues with unknown
+                # price aren't excluded (see search.py fallback), only ones
+                # confirmed too expensive are filtered out here.
+                budget_per_person = (budget_total / team_size) if (budget_total and team_size) else None
+
+                from app.models.models import Organization
+                org_res = await db.execute(select(Organization).where(Organization.id == proposal.org_id))
+                org = org_res.scalar_one_or_none()
+                use_rerank = not (org and org.plan.value == "free")
+
                 search_req = VenueSearchRequest(
                     query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
                     city=im.get("city", "Ho Chi Minh City"),
                     capacity=im.get("team_size"),
+                    max_price_per_person=budget_per_person,
+                    use_rerank=use_rerank,
                     limit=5,
                 )
                 venues = await search_venues(search_req, db)

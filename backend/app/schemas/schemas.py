@@ -111,6 +111,11 @@ class VenueSearchRequest(BaseModel):
     venue_types: list[str] = []
     amenities: list[str] = []
     limit: int = Field(default=20, le=100)
+    # Cohere Rerank is a Pro-plan perk for AI proposal generation (better
+    # semantic ordering of candidates). Defaults True so public/anonymous
+    # search (e.g. /explore) keeps its current behavior unless a caller that
+    # knows the org's plan explicitly opts a free org out.
+    use_rerank: bool = True
 
 
 class VenueSearchResult(BaseModel):

@@ -1,22 +1,35 @@
 """
 Payments Router — BondAI
-Stripe Checkout + Webhook integration.
+Stripe Checkout (recurring, international cards) + MoMo (one-time monthly,
+domestic VND) + shared webhook/IPN handling.
 
-Flow:
+Stripe flow:
   1. Frontend calls POST /payments/checkout → gets Stripe Checkout URL
   2. User pays on Stripe → Stripe POSTs to POST /payments/webhook
   3. Webhook handler updates org plan/status in DB
   4. Frontend calls GET /payments/portal → gets Stripe Customer Portal URL
 
-Supported events:
+Supported Stripe events:
   - checkout.session.completed   → set plan=pro, status=active
   - customer.subscription.updated → sync status
   - customer.subscription.deleted → downgrade to free
+
+MoMo flow (no auto-recurring — see MOMO_* settings in config.py):
+  1. Frontend calls POST /payments/momo/checkout → gets MoMo payUrl
+  2. User pays in the MoMo app/wallet → MoMo POSTs to POST /payments/momo/ipn
+  3. IPN handler verifies signature, extends org's current_period_end by 30 days
+  4. User is redirected back to /pricing (browser-side, informational only —
+     the IPN call above is the actual source of truth, not this redirect)
 """
 # stripe is imported lazily inside _get_stripe() so the server can start
 # even when the package is not yet installed in the active virtualenv.
+import base64
+import hashlib
+import hmac
 import logging
-from datetime import datetime, timezone
+import uuid as _uuid
+from datetime import datetime, timedelta, timezone
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +44,10 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
+
+MOMO_ENDPOINT_SANDBOX = "https://test-payment.momo.vn/v2/gateway/api/create"
+MOMO_ENDPOINT_PROD = "https://payment.momo.vn/v2/gateway/api/create"
+MOMO_PRO_MONTHLY_AMOUNT = "50000"  # VND, matches Stripe's 50.000₫/tháng
 
 
 def _get_stripe():
@@ -276,6 +293,129 @@ async def _handle_stripe_event(event) -> None:
             logger.debug(f"Stripe event ignored: {etype}")
 
 
+# ── MoMo (one-time monthly payment) ──────────────────────────────────────────
+
+def _momo_signature(raw: str, secret_key: str) -> str:
+    return hmac.new(secret_key.encode(), raw.encode(), hashlib.sha256).hexdigest()
+
+
+@router.post("/momo/checkout", summary="Tạo yêu cầu thanh toán MoMo (gia hạn Pro 1 tháng)")
+async def create_momo_payment(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Returns: { pay_url: "https://payment.momo.vn/..." }
+    Frontend redirects user tới pay_url. MoMo không hỗ trợ tự động trừ tiền
+    định kỳ qua API self-serve — đây là thanh toán 1 lần, gia hạn 30 ngày mỗi
+    lần thành công. Người dùng cần thanh toán lại mỗi tháng (hoặc mua sớm để
+    cộng dồn thời hạn).
+    """
+    org_res = await db.execute(select(Organization).where(Organization.id == current_user.org_id))
+    org = org_res.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization không tồn tại")
+
+    request_id = str(_uuid.uuid4())
+    order_id = f"momo-{org.id}-{int(datetime.now(timezone.utc).timestamp())}"
+    order_info = "Gia han goi Pro Bonding - 1 thang"
+    extra_data = base64.b64encode(str(org.id).encode()).decode()
+    redirect_url = f"{settings.FRONTEND_URL}/pricing?momo_return=1"
+    ipn_url = f"{settings.BACKEND_PUBLIC_URL}/api/v1/payments/momo/ipn"
+
+    raw_signature = (
+        f"accessKey={settings.MOMO_ACCESS_KEY}&amount={MOMO_PRO_MONTHLY_AMOUNT}&extraData={extra_data}"
+        f"&ipnUrl={ipn_url}&orderId={order_id}&orderInfo={order_info}"
+        f"&partnerCode={settings.MOMO_PARTNER_CODE}&redirectUrl={redirect_url}"
+        f"&requestId={request_id}&requestType=captureWallet"
+    )
+    signature = _momo_signature(raw_signature, settings.MOMO_SECRET_KEY)
+
+    payload = {
+        "partnerCode": settings.MOMO_PARTNER_CODE,
+        "partnerName": "Bonding",
+        "storeId": "BondingStore",
+        "requestId": request_id,
+        "amount": MOMO_PRO_MONTHLY_AMOUNT,
+        "orderId": order_id,
+        "orderInfo": order_info,
+        "redirectUrl": redirect_url,
+        "ipnUrl": ipn_url,
+        "lang": "vi",
+        "extraData": extra_data,
+        "requestType": "captureWallet",
+        "signature": signature,
+    }
+
+    endpoint = MOMO_ENDPOINT_PROD if settings.APP_ENV == "production" else MOMO_ENDPOINT_SANDBOX
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            resp = await client.post(endpoint, json=payload)
+            data = resp.json()
+    except Exception as e:
+        logger.error(f"MoMo checkout request failed: {e}")
+        raise HTTPException(status_code=502, detail="Không thể kết nối tới MoMo. Vui lòng thử lại sau.")
+
+    if data.get("resultCode") != 0:
+        logger.error(f"MoMo checkout rejected: {data}")
+        raise HTTPException(status_code=502, detail=f"MoMo từ chối yêu cầu: {data.get('message', 'Lỗi không xác định')}")
+
+    return {"pay_url": data["payUrl"]}
+
+
+@router.post("/momo/ipn", summary="MoMo IPN — xác nhận thanh toán (gọi bởi MoMo, không phải người dùng)")
+async def momo_ipn(request: Request):
+    """
+    MoMo's server calls this directly (server-to-server), independent of
+    whether the user's browser ever makes it back to /pricing. This is the
+    ONLY reliable source of truth for payment success — never trust the
+    browser redirect alone.
+    """
+    body = await request.json()
+    result_code = body.get("resultCode")
+    signature = body.get("signature", "")
+
+    raw_signature = (
+        f"accessKey={settings.MOMO_ACCESS_KEY}&amount={body.get('amount')}&extraData={body.get('extraData', '')}"
+        f"&message={body.get('message')}&orderId={body.get('orderId')}&orderInfo={body.get('orderInfo')}"
+        f"&orderType={body.get('orderType')}&partnerCode={body.get('partnerCode')}&payType={body.get('payType')}"
+        f"&requestId={body.get('requestId')}&responseTime={body.get('responseTime')}"
+        f"&resultCode={result_code}&transId={body.get('transId')}"
+    )
+    expected_signature = _momo_signature(raw_signature, settings.MOMO_SECRET_KEY)
+
+    if not hmac.compare_digest(expected_signature, signature):
+        logger.warning(f"MoMo IPN signature mismatch for order {body.get('orderId')}")
+        raise HTTPException(status_code=400, detail="Invalid signature")
+
+    if result_code == 0:
+        try:
+            org_id = base64.b64decode(body.get("extraData", "")).decode()
+        except Exception:
+            logger.error(f"MoMo IPN: could not decode extraData for order {body.get('orderId')}")
+            return JSONResponse({"received": True})
+
+        async with AsyncSessionLocal() as db:
+            org_res = await db.execute(select(Organization).where(Organization.id == org_id))
+            org = org_res.scalar_one_or_none()
+            if org:
+                now = datetime.now(timezone.utc)
+                # Stack onto remaining time if they're paying early/renewing
+                # before expiry, instead of resetting the clock to "now + 30d".
+                base_time = org.current_period_end if (org.current_period_end and org.current_period_end > now) else now
+                org.plan = OrgPlan.pro
+                org.subscription_status = "active"
+                org.current_period_end = base_time + timedelta(days=30)
+                await db.commit()
+                logger.info(f"Org {org_id} extended to Pro via MoMo (until {org.current_period_end})")
+            else:
+                logger.warning(f"MoMo IPN: org {org_id} not found")
+    else:
+        logger.info(f"MoMo payment not successful for order {body.get('orderId')}: resultCode={result_code}")
+
+    return JSONResponse({"received": True})
+
+
 # ── Subscription Status ───────────────────────────────────────────────────────
 
 @router.get("/status", summary="Lấy trạng thái gói hiện tại của org")
@@ -295,4 +435,5 @@ async def get_subscription_status(
         "current_period_end": org.current_period_end.isoformat() if org.current_period_end else None,
         "stripe_customer_id": bool(org.stripe_customer_id),  # mask actual ID
         "publishable_key": settings.STRIPE_PUBLISHABLE_KEY if settings.STRIPE_PUBLISHABLE_KEY else None,
+        "momo_available": bool(settings.MOMO_PARTNER_CODE and settings.MOMO_ACCESS_KEY and settings.MOMO_SECRET_KEY),
     }

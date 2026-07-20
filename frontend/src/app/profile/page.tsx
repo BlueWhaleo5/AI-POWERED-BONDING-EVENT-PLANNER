@@ -116,7 +116,7 @@ function ProfileContent() {
           <h1 className="text-xl font-bold">{profile?.full_name || "Chưa có tên"}</h1>
           <p className="text-gray-500 text-sm">{profile?.email}</p>
           <span className={`inline-block mt-1 text-xs rounded-full px-2.5 py-0.5 font-medium ${planStatus?.plan === "pro" && planStatus?.subscription_status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700"}`}>
-            {planStatus?.plan === "pro" && planStatus?.subscription_status === "active" ? "Gói Pro · Không giới hạn" : "Gói Free · 5 kế hoạch"}
+            {planStatus?.plan === "pro" && planStatus?.subscription_status === "active" ? "Gói Pro · Không giới hạn" : "Gói Free · 3 kế hoạch mới/tháng, tối đa 5 lưu trữ"}
           </span>
         </div>
       </div>

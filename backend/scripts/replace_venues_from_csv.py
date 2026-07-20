@@ -21,6 +21,8 @@ Các cột CSV được map vào model Venue:
     tag_category     -> suitable_activities (parsed thành list)
     place_id         -> data_sources["google_place_id"]
     about            -> amenities + data_sources["about"]
+    price_range      -> price_per_person (số VNĐ, parse từ chuỗi khoảng giá) + data_sources["price_range"]
+    user_reviews     -> data_sources["user_reviews"]
 
 Cách dùng:
     cd d:\\Code\\BONDAI\\backend
@@ -120,6 +122,35 @@ def safe_float(val: str) -> float | None:
         return None
 
 
+def parse_price_range(price_str: str) -> float | None:
+    """
+    Parse Google's price_range string to a VND-per-person estimate.
+    Examples: "₫1,000,000+" -> 1000000, "₫50,000–200,000" -> 125000 (midpoint),
+    "₫1–100,000" / "₫200–500K" (Google's coarse buckets) -> midpoint too.
+
+    NOTE: this used to be entirely missing from build_venue() below — the
+    parsed value was never attached to the Venue, so price_per_person was
+    None for every single imported row regardless of how much price data the
+    CSV actually had (~29% of rows have a price_range value).
+    """
+    if not price_str or not price_str.strip():
+        return None
+    cleaned = re.sub(r"[₫\s]", "", price_str)
+    is_k = cleaned.rstrip("+").endswith(("K", "k"))
+    cleaned = cleaned.rstrip("Kk+")
+    range_match = re.search(r"([\d,]+)[–\-]([\d,]+)", cleaned)
+    if range_match:
+        lo = int(range_match.group(1).replace(",", ""))
+        hi = int(range_match.group(2).replace(",", ""))
+        val = (lo + hi) / 2
+    else:
+        single_match = re.search(r"([\d,]+)", cleaned)
+        if not single_match:
+            return None
+        val = float(single_match.group(1).replace(",", ""))
+    return val * 1000 if is_k else val
+
+
 def build_venue(row: dict, city_override: str) -> "Venue | None":
     """Chuyển 1 dòng CSV thành object Venue. Trả None nếu thiếu tên."""
     name = (row.get("title") or "").strip()
@@ -149,6 +180,9 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
 
     # --- Rating ---
     avg_rating = safe_float(row.get("review_rating"))
+
+    # --- Price ---
+    price_per_person = parse_price_range(row.get("price_range", ""))
 
     # --- Images ---
     thumbnail = (row.get("thumbnail") or "").strip()
@@ -198,6 +232,7 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
         latitude=lat,
         longitude=lng,
         avg_rating=avg_rating,
+        price_per_person=price_per_person,
         review_count=0,
         venue_types=venue_types,
         amenities=amenities,

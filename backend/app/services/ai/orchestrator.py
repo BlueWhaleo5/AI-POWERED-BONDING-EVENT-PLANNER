@@ -45,6 +45,7 @@ LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC
 7. **Chi phí chuẩn xác**: Ở phần "estimated_cost", TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người (tổng chi phí là số nguyên). ĐỒNG THỜI cung cấp thêm "price_note" (chuỗi) diễn giải chi tiết khoảng giá và đơn vị, ví dụ: "500k - 1tr VNĐ / người" hoặc "2tr VNĐ / đêm". Nếu địa điểm không có giá hoặc bạn không có thông tin về giá của họ, BẮT BUỘC ghi price_note = "Báo giá" thay vì "Miễn phí". Chỉ ghi "Miễn phí" cho các địa điểm công cộng như bãi biển công cộng hoặc công viên công cộng thực sự miễn phí vé vào cổng.
 7b. **Chi phí lưu trú (QUAN TRỌNG)**: Với hoạt động "Check-in"/"Nhận phòng" trong timeline VÀ với địa điểm lưu trú trong "recommended_venues", "estimated_cost" PHẢI là chi phí của MỘT (1) ĐÊM duy nhất (giá phòng/đêm nhân số người), KHÔNG được tính gộp cho toàn bộ số đêm ở — hệ thống sẽ tự nhân với số đêm khi tổng hợp ngân sách.
 8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
+9. **Nhà cung cấp (estimated_vendors) — PHẢI cụ thể, không chung chung**: Với hạng mục xe di chuyển, dùng ĐÚNG loại xe và chi phí đã tính trong lịch trình di chuyển (không tự bịa số khác), và GHI RÕ TÊN 1-2 nhà xe uy tín thật đang hoạt động tại {city} phù hợp quy mô đoàn (ví dụ Phương Trang/FUTA, Thành Bưởi, Kumho Samco, Hoa Mai, Phương Trinh — chọn hãng thực sự có tuyến/chi nhánh gần {city}) trong trường "notes", kèm lưu ý đây là gợi ý tham khảo cần liên hệ xác nhận giá thực tế. Với các vendor khác (MC, âm thanh ánh sáng, nhiếp ảnh, trang trí...), chỉ thêm khi thực sự cần thiết cho loại sự kiện, ước tính chi phí theo thị trường Việt Nam hiện tại (không để 0 nếu có nhu cầu), KHÔNG bịa tên công ty cụ thể cho các hạng mục này (ghi loại hình dịch vụ, không ghi tên riêng công ty không xác thực được).
 
 Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
 {{
@@ -77,7 +78,7 @@ Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
     "contingency": 0,
     "total": 0
   }},
-  "vendors_needed": [
+  "estimated_vendors": [
     {{"type": "Ví dụ: Xe 45 chỗ / MC / Loa đài", "estimated_cost": 0, "price_note": "...", "notes": "..."}}
   ],
   "activity_suggestions": [
@@ -115,6 +116,87 @@ def _get_fallback_llm():
         groq_api_key=settings.GROQ_API_KEY,
         temperature=ds.llm_temperature,
     )
+
+
+def _build_baseline_checklist(team_size: int, duration_days: int) -> list[dict]:
+    """
+    A deterministic organizer-logistics checklist that's always correct
+    regardless of what the LLM produces — the LLM's checklist output used to
+    be the ONLY source (pure freeform text with no grounding), so quality
+    swung wildly with the model's mood. This backbone guarantees the basics
+    (RSVP, deposits, transport confirmation, settlement) are never missing;
+    `_merge_checklist` layers the LLM's event-specific tasks on top of it.
+    """
+    sections = [
+        {
+            "timeframe": "2 tuần trước sự kiện",
+            "tasks": [
+                "Chốt danh sách nhân viên tham gia và gửi form khảo sát RSVP",
+                "Đặt cọc địa điểm lưu trú/tổ chức chính",
+                f"Liên hệ nhà xe xác nhận số lượng và loại xe phù hợp cho {team_size} người",
+            ],
+        },
+        {
+            "timeframe": "1 tuần trước sự kiện",
+            "tasks": [
+                "Xác nhận thực đơn và số suất ăn với nhà hàng/khách sạn theo số người RSVP thực tế",
+                "Tổng hợp yêu cầu đặc biệt (ăn chay, dị ứng, sức khỏe) từ kết quả khảo sát",
+                "Xếp phòng khách sạn và danh sách xe theo kết quả bình chọn",
+            ],
+        },
+        {
+            "timeframe": "1-2 ngày trước sự kiện",
+            "tasks": [
+                "Gửi lịch trình chi tiết và thông tin điểm hẹn cho toàn bộ nhân viên",
+                "Chuẩn bị quỹ tiền mặt dự phòng cho chi phí phát sinh tại chỗ",
+            ],
+        },
+        {
+            "timeframe": "Trong ngày diễn ra",
+            "tasks": [
+                "Điểm danh nhân viên tại điểm tập trung trước giờ khởi hành",
+                "Điều phối chương trình theo đúng lịch trình, phân công người phụ trách từng mốc",
+                "Ghi nhận sự cố/phản hồi phát sinh để xử lý kịp thời",
+            ],
+        },
+        {
+            "timeframe": "Sau sự kiện",
+            "tasks": [
+                "Thanh toán/quyết toán chi phí với các nhà cung cấp",
+                "Gửi khảo sát đánh giá mức độ hài lòng cho nhân viên",
+                "Tổng hợp báo cáo chi phí thực tế so với ngân sách dự kiến",
+            ],
+        },
+    ]
+    if duration_days > 1:
+        sections[3]["tasks"].append("Chuẩn bị danh sách phân bổ phòng nghỉ và nhắc giờ trả phòng ngày cuối")
+    return sections
+
+
+def _merge_checklist(llm_checklist: list, baseline: list) -> list:
+    """Keep the baseline sections as the backbone (always present, never
+    hallucinated), and layer the LLM's tasks on top: merged into the matching
+    timeframe when one exists, or added as its own extra section (preserving
+    genuinely event-specific additions like "Chuẩn bị bài phát biểu khai mạc")."""
+    merged = [{"timeframe": s["timeframe"], "tasks": list(s["tasks"])} for s in baseline]
+    known_timeframes = {s["timeframe"]: s for s in merged}
+    for llm_section in llm_checklist or []:
+        tf = (llm_section or {}).get("timeframe")
+        tasks = (llm_section or {}).get("tasks") or []
+        if not tf or not tasks:
+            continue
+        target = known_timeframes.get(tf)
+        if target is None:
+            new_section = {"timeframe": tf, "tasks": []}
+            merged.append(new_section)
+            known_timeframes[tf] = new_section
+            target = new_section
+        existing_lower = {t.lower() for t in target["tasks"]}
+        for task in tasks:
+            if task and task.lower() not in existing_lower:
+                target["tasks"].append(task)
+                existing_lower.add(task.lower())
+    return merged
 
 
 def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
@@ -159,31 +241,43 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
     duration_days = max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
     
     def estimate_transport_cost(size: int, days: int) -> tuple[str, int]:
+        # Round-trip coach ticket fare (Phương Trang/FUTA/Thành Bưởi-tier), per
+        # seat, one-way — the real market price for small/medium groups on a
+        # covered route, not a private-vehicle rental fee. For groups too
+        # small or too large to comfortably ride shared coach seats, fall
+        # back to chartering a whole vehicle instead — but that's a ONE-TIME
+        # round-trip charter, not a per-day rental (a previous version added
+        # 1,500,000₫ for every extra day of the trip, which alone could
+        # dwarf the entire transport budget on a 3+ day trip).
+        TICKET_FARE_ONE_WAY = 150_000
+
         if size <= 4:
-            v_type = "Xe 4-7 chỗ"
-            base = 1500000
-        elif size <= 7:
-            v_type = "Xe 7 chỗ"
-            base = 2000000
+            # Too small to be worth booking individual coach seats — a
+            # private car round trip is simpler and comparable in price.
+            v_type = "Xe riêng 4-7 chỗ (thuê khứ hồi)"
+            base = 1_200_000
         elif size <= 16:
-            v_type = "Xe 16 chỗ"
-            base = 3500000
+            v_type = "Vé xe khách ghép (Phương Trang/FUTA/Thành Bưởi...)"
+            base = size * TICKET_FARE_ONE_WAY * 2  # round trip
         elif size <= 29:
-            v_type = "Xe 29 chỗ"
-            base = 6000000
+            v_type = "Xe 29 chỗ (thuê nguyên chuyến khứ hồi)"
+            base = 7_000_000
         elif size <= 45:
-            v_type = "Xe 45 chỗ"
-            base = 9000000
+            v_type = "Xe 45 chỗ (thuê nguyên chuyến khứ hồi)"
+            base = 11_000_000
         else:
             coaches = (size // 45) + (1 if size % 45 > 0 else 0)
-            v_type = f"{coaches} xe 45 chỗ"
-            base = coaches * 9000000
-            
-        if days > 1:
-            total = int(base + (days - 1) * 1500000)
-        else:
-            total = base
-        return v_type, total
+            v_type = f"{coaches} xe 45 chỗ (thuê nguyên chuyến khứ hồi)"
+            base = coaches * 11_000_000
+
+        # Local transfers between venues during multi-day trips — only
+        # relevant for chartered-bus tiers (16+ pax); smaller/coach-ticket
+        # groups typically use taxi/Grab locally, already covered under
+        # "activities". Modest per-day allowance, not a repeat full fare.
+        total = base
+        if days > 1 and size > 16:
+            total += (days - 1) * 400_000
+        return v_type, int(total)
 
     vehicle_type, transport_cost = estimate_transport_cost(team_size, duration_days)
     found_transport = False
@@ -269,72 +363,122 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
                 
     bb["venue_rental"] = timeline_venue_rental * max(max(int(proposal.get("input_matrix", {}).get("duration_days") or 1) - 1, 1), 1)
 
+    # Hard cap: accommodation/venue alone should never eat most of the budget
+    # — a venue that costs 80-90% of the total leaves nothing for food or
+    # activities, which isn't a usable plan even if the math "balances".
+    # Trim any overflow here (before the delta-redistribution below, which
+    # otherwise treats venue_rental as the last resort to touch).
+    max_venue_rental = int(budget_total * 0.45)
+    if bb["venue_rental"] > max_venue_rental > 0:
+        bb["venue_rental"] = max_venue_rental
+        # Keep the schedule's own check-in/accommodation line items in sync
+        # with the capped total, so the breakdown and the itemized timeline
+        # don't disagree on what the venue actually costs.
+        daily_rental = int(bb["venue_rental"] / duration_days)
+        for day in schedule:
+            for item in day.get("timeline", []):
+                if is_accommodation(item.get("activity", "")):
+                    item["estimated_cost"] = daily_rental
+
     non_contingency_sum = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]
 
     # Contingency must stay a genuine buffer, not a dumping ground: at least
     # 5% but never more than 20% of the total budget. If the schedule badly
-    # under-allocates (e.g. LLM left activities/vendors at 0), scale the real
-    # categories UP to fill the budget instead of stuffing the shortfall into
-    # "contingency" — a plan that's 80%+ "buffer" reads as broken, not smart.
+    # under- or over-allocates, redistribute the real spending categories to
+    # hit that band instead of stuffing the shortfall into "contingency" — a
+    # plan that's 80%+ "buffer" reads as broken, not smart.
     min_contingency = min(max(int(budget_total * 0.05), 1000000), int(budget_total))
     max_contingency = min(max(int(budget_total * 0.20), min_contingency), int(budget_total))
     target_high = max(int(budget_total - min_contingency), 0)
     target_low = max(int(budget_total - max_contingency), 0)
 
-    scale_factor = None
+    delta = 0
     if non_contingency_sum > target_high and non_contingency_sum > 0:
-        scale_factor = target_high / non_contingency_sum
+        delta = target_high - non_contingency_sum  # negative: need to trim spending
     elif non_contingency_sum < target_low and non_contingency_sum > 0:
-        scale_factor = target_low / non_contingency_sum
+        delta = target_low - non_contingency_sum  # positive: need to inject more spending
 
-    if scale_factor is not None:
-        bb["venue_rental"] = int(round(bb["venue_rental"] * scale_factor, -3))
-        bb["catering"] = int(round(bb["catering"] * scale_factor, -3))
-        bb["activities"] = int(round(bb["activities"] * scale_factor, -3))
-        bb["transportation"] = int(round(bb["transportation"] * scale_factor, -3))
+    if delta != 0:
+        old_catering = bb["catering"]
+        old_activities = bb["activities"]
+        old_venue_rental = bb["venue_rental"]
 
-        def is_transport(activity_name: str) -> bool:
-            name = (activity_name or "").lower()
-            return any(kw in name for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"])
+        # Redistribute the shortfall/surplus across venue_rental / catering /
+        # activities in priority order. Transportation is left untouched — it's
+        # a deterministic vehicle-rental estimate (estimate_transport_cost
+        # above), not a figure that should balloon or shrink along with
+        # everything else.
+        #
+        # - Need MORE money (delta > 0): pour it into catering/activities
+        #   first (better food, more activities) — venue_rental only absorbs
+        #   what's left. Uniformly scaling every category by the same factor
+        #   (the old approach) hits venue_rental hardest in absolute terms
+        #   since it's usually the single largest line item, which reads as
+        #   "the hotel got randomly 15x more expensive" rather than a
+        #   deliberate upgrade.
+        # - Need LESS money (delta < 0): trim activities first, then
+        #   catering, and touch venue_rental last — cutting accommodation is
+        #   the most disruptive change (may force re-picking a hotel
+        #   entirely), so it's the last resort.
+        order = ["catering", "activities", "venue_rental"] if delta > 0 else ["activities", "catering", "venue_rental"]
+        weights = [0.5, 0.35, 0.15]
 
-        catering_items = []
-        activity_items = []
-        accommodation_items = []
-        transport_items = []
+        shares = {cat: int(round(delta * w, -3)) for cat, w in zip(order, weights)}
+        shares[order[0]] += delta - sum(shares.values())  # rounding remainder
+
+        carry = 0  # unmet cut (category hit 0 before absorbing its full share) rolls to the next one
+        for cat in order:
+            new_val = bb[cat] + shares[cat] + carry
+            carry = min(new_val, 0)
+            bb[cat] = max(new_val, 0)
+        # If carry is still nonzero here, all three categories are already at
+        # 0 — nothing left to trim. contingency (the plug, below) absorbs it.
+
+        def _rescale_items(items: list, old_total: int, new_total: int) -> None:
+            """Re-scale a category's timeline items using ITS OWN before/after
+            ratio (not one factor shared across every category), then force
+            the last item to absorb any rounding drift so the items still sum
+            exactly to the category total."""
+            if not items or old_total == new_total:
+                return
+            if old_total > 0:
+                ratio = new_total / old_total
+                for item in items:
+                    item["estimated_cost"] = int(round(item["estimated_cost"] * ratio, -3))
+            else:
+                share = int(round(new_total / len(items), -3))
+                for item in items:
+                    item["estimated_cost"] = share
+            drift = new_total - sum(item["estimated_cost"] for item in items)
+            if drift:
+                items[-1]["estimated_cost"] += drift
+
+        catering_items, activity_items, accommodation_items = [], [], []
         for day in schedule:
             for item in day.get("timeline", []):
-                item["estimated_cost"] = int(round(item["estimated_cost"] * scale_factor, -3))
-                if is_transport(item.get("activity", "")):
-                    # Must NOT fall into activity_items — it's rebalanced
-                    # against bb["transportation"], not bb["activities"].
-                    transport_items.append(item)
-                elif is_catering(item.get("activity", "")):
+                activity_name = item.get("activity", "")
+                if is_catering(activity_name):
                     catering_items.append(item)
-                elif is_accommodation(item.get("activity", "")):
+                elif is_accommodation(activity_name):
                     accommodation_items.append(item)
-                else:
+                elif not any(kw in activity_name.lower() for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
                     activity_items.append(item)
 
-        sum_cat = sum(item["estimated_cost"] for item in catering_items)
-        if catering_items and sum_cat != bb["catering"]:
-            catering_items[-1]["estimated_cost"] += (bb["catering"] - sum_cat)
+        _rescale_items(catering_items, old_catering, bb["catering"])
+        _rescale_items(activity_items, old_activities, bb["activities"])
 
-        sum_act = sum(item["estimated_cost"] for item in activity_items)
-        if activity_items and sum_act != bb["activities"]:
-            activity_items[-1]["estimated_cost"] += (bb["activities"] - sum_act)
-
-        sum_transport = sum(item["estimated_cost"] for item in transport_items)
-        if transport_items and sum_transport != bb["transportation"]:
-            transport_items[-1]["estimated_cost"] += (bb["transportation"] - sum_transport)
-
-        # Align accommodation item to daily rate (bb["venue_rental"] / duration_days)
-        duration_days = max(int(proposal.get("input_matrix", {}).get("duration_days") or 1), 1)
-        daily_rental = int(bb["venue_rental"] / duration_days)
-        for item in accommodation_items:
-            item["estimated_cost"] = daily_rental
+        if old_venue_rental != bb["venue_rental"]:
+            daily_rental = int(bb["venue_rental"] / duration_days)
+            for item in accommodation_items:
+                item["estimated_cost"] = daily_rental
 
     bb["contingency"] = int(budget_total - (bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"]))
     bb["total"] = bb["venue_rental"] + bb["catering"] + bb["activities"] + bb["transportation"] + bb["contingency"]
+
+    proposal["checklist"] = _merge_checklist(
+        proposal.get("checklist"),
+        _build_baseline_checklist(team_size, duration_days),
+    )
 
     return proposal
 
@@ -411,6 +555,9 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
                 "contingency": contingency,
                 "total": int(budget_total)
             },
+            "estimated_vendors": [
+                {"type": "Xe đưa đón (MOCK)", "estimated_cost": transportation, "price_note": "Đã bao gồm trong ngân sách di chuyển", "notes": "MOCK: Liên hệ nhà xe địa phương để xác nhận giá thực tế."}
+            ],
             "checklist": [
                 {"timeframe": "7 ngày trước sự kiện", "tasks": ["Xác nhận danh sách nhân viên tham gia", "Thanh toán đặt cọc địa điểm"]},
                 {"timeframe": "3 ngày trước sự kiện", "tasks": ["Chuẩn bị vật dụng teambuilding", "Kiểm tra phương tiện di chuyển"]},
@@ -499,21 +646,30 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
 
     raise RuntimeError("Both Gemini and Groq failed to generate proposal.")
 
-async def generate_smart_allocation(attendees: list[str], bus_capacity: int = 45) -> dict:
+async def generate_smart_allocation(attendees: list[dict], bus_capacity: int = 45) -> dict:
     """
     Use Gemini to intelligently group attendees into hotel rooms and buses.
+
+    `attendees` is a list of {"name": str, "gender": str | None} — gender is
+    "Nam", "Nữ", or None/missing (RSVP left it blank).
     """
     ds = get_dynamic_settings().get()
+    all_names = [a["name"] for a in attendees]
     if ds.use_mock_llm:
         await asyncio.sleep(1)
-        
-        # Phân loại Nam / Nữ
-        nam = [a for a in attendees if "Nam" in a]
-        nu = [a for a in attendees if "Nữ" in a]
-        
+
+        # Exact-match classification on the structured gender field — NOT a
+        # substring test on a formatted "Name (gender)" string, which used to
+        # misfire on names containing "Nam"/"Nữ" as a syllable. Attendees with
+        # no gender on file get their own labeled room bucket instead of being
+        # silently dropped from every room.
+        nam = [a["name"] for a in attendees if a.get("gender") == "Nam"]
+        nu = [a["name"] for a in attendees if a.get("gender") == "Nữ"]
+        unspecified = [a["name"] for a in attendees if a.get("gender") not in ("Nam", "Nữ")]
+
         rooms = []
         room_idx = 101
-        
+
         # Xếp phòng Nam (2 người/phòng)
         for i in range(0, len(nam), 2):
             rooms.append({
@@ -523,7 +679,7 @@ async def generate_smart_allocation(attendees: list[str], bus_capacity: int = 45
                 "capacity": 2
             })
             room_idx += 1
-            
+
         # Xếp phòng Nữ (2 người/phòng)
         for i in range(0, len(nu), 2):
             rooms.append({
@@ -534,32 +690,47 @@ async def generate_smart_allocation(attendees: list[str], bus_capacity: int = 45
             })
             room_idx += 1
 
+        # Khách chưa khai giới tính: vẫn được xếp phòng, gắn nhãn rõ ràng để
+        # người tổ chức biết cần liên hệ xác nhận trước khi chốt phòng thật.
+        for i in range(0, len(unspecified), 2):
+            rooms.append({
+                "room_name": f"Phòng {room_idx}",
+                "type": "Phòng 2 giường (Chưa rõ giới tính — cần xác nhận)",
+                "occupants": unspecified[i:i+2],
+                "capacity": 2
+            })
+            room_idx += 1
+
         buses = []
         # Xếp xe theo bus_capacity
-        for i in range(0, len(attendees), bus_capacity):
+        for i in range(0, len(all_names), bus_capacity):
             buses.append({
                 "bus_name": f"Xe {len(buses) + 1}",
                 "type": f"Xe {bus_capacity} chỗ",
-                "occupants": attendees[i:i+bus_capacity],
+                "occupants": all_names[i:i+bus_capacity],
                 "capacity": bus_capacity
             })
+
+        summary = f"Đã xếp {len(rooms)} phòng và {len(buses)} xe bus."
+        if unspecified:
+            summary += f" Lưu ý: {len(unspecified)} khách chưa khai giới tính, đã tạm xếp riêng — cần xác nhận trước khi chốt."
 
         return {
             "rooms": rooms,
             "buses": buses,
-            "summary": f"Đã xếp {len(rooms)} phòng và {len(buses)} xe bus.",
+            "summary": summary,
             "_meta": {"llm_used": "MOCK", "reasoning": "Sử dụng dữ liệu MOCK để test."}
         }
 
     system_prompt = "Bạn là BondAI, trợ lý thông minh chuyên xếp phòng khách sạn và ghế xe bus cho các chuyến đi chơi công ty tại Việt Nam. Luôn trả về JSON hợp lệ."
-    
+
     user_prompt = f"""
-Danh sách người tham gia:
+Danh sách người tham gia (kèm giới tính đã khai — "gender" có thể là "Nam", "Nữ", hoặc null nếu họ chưa khai):
 {json.dumps(attendees, ensure_ascii=False)}
 
 Nhiệm vụ:
-1. Xếp họ vào các phòng khách sạn (Phòng 2 người hoặc 4 người). TUYỆT ĐỐI không xếp nam và nữ chung phòng dựa vào Giới tính được cung cấp kèm theo tên.
-2. Xếp họ lên các chuyến xe bus. Mỗi xe có SỨC CHỨA TỐI ĐA LÀ {bus_capacity} CHỖ. Hãy phân bổ hợp lý nhất.
+1. Xếp họ vào các phòng khách sạn (Phòng 2 người hoặc 4 người). TUYỆT ĐỐI không xếp nam và nữ chung phòng dựa trên trường "gender". Với người có "gender" là null (chưa khai), xếp riêng thành các phòng khác, dán nhãn rõ "Chưa rõ giới tính — cần xác nhận" — KHÔNG được đoán giới tính từ tên và KHÔNG được bỏ sót họ khỏi danh sách phòng.
+2. Xếp họ lên các chuyến xe bus (dùng "name" của mỗi người). Mỗi xe có SỨC CHỨA TỐI ĐA LÀ {bus_capacity} CHỖ. Hãy phân bổ hợp lý nhất.
 
 Trả về cấu trúc JSON chính xác như sau:
 {{

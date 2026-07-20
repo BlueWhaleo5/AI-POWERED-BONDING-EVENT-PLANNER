@@ -173,17 +173,20 @@ async def search_venues(
         logger.error(f"Semantic search failed (e.g. rate limit): {e}. Falling back to DB.")
         results = None
 
-    # If Qdrant is empty or returns no results (e.g. data not synced yet), fallback to DB
-    if not results:
-        logger.warning(f"Qdrant returned 0 results for '{query_text}'. Falling back to DB.")
+    async def _db_fallback() -> list[VenueSearchResult]:
         conditions = [Venue.city == city]
         if request.max_price_per_person:
-            conditions.append(Venue.price_per_person <= request.max_price_per_person)
+            # Price data only covers ~30% of venues — treat "unknown price" as
+            # "don't exclude" rather than hard-filtering it out, or a budget
+            # search would starve itself down to near-zero candidates.
+            conditions.append(
+                (Venue.price_per_person == None) | (Venue.price_per_person <= request.max_price_per_person)  # noqa: E711
+            )
         if request.venue_types:
             conditions.append(Venue.venue_types.op("&&")(request.venue_types))
         if request.amenities:
             conditions.append(Venue.amenities.op("&&")(request.amenities))
-            
+
         db_stmt = select(Venue).where(*conditions).limit(request.limit)
         fallback_res = await db.execute(db_stmt)
         fallback_venues = fallback_res.scalars().all()
@@ -194,6 +197,11 @@ async def search_venues(
             ) for v in fallback_venues
         ]
 
+    # If Qdrant is empty or returns no results (e.g. data not synced yet), fallback to DB
+    if not results:
+        logger.warning(f"Qdrant returned 0 results for '{query_text}'. Falling back to DB.")
+        return await _db_fallback()
+
     # Filter by capacity
     if request.capacity:
         results = [
@@ -201,8 +209,11 @@ async def search_venues(
             if r.payload.get("capacity_min", 0) <= request.capacity <= r.payload.get("capacity_max", 9999)
         ]
 
-    # ── Cohere Rerank (optional, graceful fallback) ──────────────────────────
-    results = await _rerank_with_cohere(query_text, results, request.limit)
+    # ── Cohere Rerank (Pro-plan perk, optional, graceful fallback) ───────────
+    if request.use_rerank:
+        results = await _rerank_with_cohere(query_text, results, request.limit)
+    else:
+        results = results[:request.limit]
 
     # Enrich with full data from PostgreSQL (skip any malformed/legacy points
     # missing a valid venue_id instead of crashing the whole search)
@@ -231,6 +242,17 @@ async def search_venues(
                     relevance_score=round(r.score, 4),
                 )
             )
+
+    # Qdrant matched points, but NONE of their venue_id payloads exist in Postgres
+    # anymore — a stale/orphaned index (e.g. after a bulk venue re-import changed
+    # every UUID, and the re-sync hasn't fully caught up yet). Rather than return
+    # an empty result to the user, fall back to a direct DB filter search.
+    if not search_results and results:
+        logger.warning(
+            f"Qdrant returned {len(results)} points for '{query_text}' but none "
+            "hydrated from Postgres (stale index). Falling back to DB."
+        )
+        return await _db_fallback()
 
     return search_results
 

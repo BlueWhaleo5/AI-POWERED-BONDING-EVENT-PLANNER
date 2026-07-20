@@ -23,6 +23,7 @@ interface User {
   avatar_url: string | null;
   export_count?: number;
   is_platform_admin?: boolean;
+  platform_role?: "member" | "moderator" | "smod" | "admin";
 }
 
 interface AuthContextType {
@@ -61,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           avatar_url: me.avatar_url ?? null,
           export_count: me.export_count,
           is_platform_admin: me.is_platform_admin ?? false,
+          platform_role: me.platform_role ?? "member",
         } satisfies User;
       } catch {
         // Cookie không tồn tại hoặc hết hạn → chưa đăng nhập

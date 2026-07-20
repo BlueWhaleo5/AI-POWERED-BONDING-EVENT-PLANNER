@@ -44,14 +44,27 @@ async def main():
         result = await db.execute(select(Venue))
         all_venues = result.scalars().all()
 
-    # Get IDs already indexed in Qdrant
-    existing, _ = await client.scroll(
-        collection_name=settings.QDRANT_COLLECTION_NAME,
-        limit=500,
-        with_payload=False,
-        with_vectors=False,
-    )
-    existing_ids = {str(p.id) for p in existing}
+    # Get IDs already indexed in Qdrant with pagination
+    existing_ids = set()
+    offset = None
+    while True:
+        try:
+            scroll_res, next_offset = await client.scroll(
+                collection_name=settings.QDRANT_COLLECTION_NAME,
+                limit=1000,
+                offset=offset,
+                with_payload=False,
+                with_vectors=False,
+            )
+            for p in scroll_res:
+                existing_ids.add(str(p.id))
+            if next_offset is None or not scroll_res:
+                break
+            offset = next_offset
+        except Exception as e:
+            print(f"Error scrolling existing IDs: {e}")
+            break
+
     remaining = [v for v in all_venues if str(v.id) not in existing_ids]
 
     print(f"Already synced : {len(existing_ids)}")
