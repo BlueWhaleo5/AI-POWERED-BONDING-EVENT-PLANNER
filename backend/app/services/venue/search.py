@@ -169,16 +169,26 @@ async def search_venues(
             with_payload=True,
         )
         results = response.points
+
+        # Post-filter by amenities in Python safely without failing Qdrant
+        if request.amenities and results:
+            target_amens = [a.lower() for a in request.amenities]
+            filtered_results = [
+                r for r in results
+                if any(
+                    any(ta in amen.lower() or amen.lower() in ta for amen in r.payload.get("amenities", []))
+                    for ta in target_amens
+                )
+            ]
+            if filtered_results:
+                results = filtered_results
     except Exception as e:
-        logger.error(f"Semantic search failed (e.g. rate limit): {e}. Falling back to DB.")
+        logger.warning(f"Semantic search / Qdrant query failed: {e}. Falling back to DB.")
         results = None
 
     async def _db_fallback() -> list[VenueSearchResult]:
         conditions = [Venue.city == city]
         if request.max_price_per_person:
-            # Price data only covers ~30% of venues — treat "unknown price" as
-            # "don't exclude" rather than hard-filtering it out, or a budget
-            # search would starve itself down to near-zero candidates.
             conditions.append(
                 (Venue.price_per_person == None) | (Venue.price_per_person <= request.max_price_per_person)  # noqa: E711
             )
@@ -190,6 +200,16 @@ async def search_venues(
         db_stmt = select(Venue).where(*conditions).limit(request.limit)
         fallback_res = await db.execute(db_stmt)
         fallback_venues = fallback_res.scalars().all()
+
+        # If strict amenities match returns 0, try without strict array overlap to be resilient
+        if not fallback_venues and request.amenities:
+            fallback_stmt = select(Venue).where(
+                Venue.city == city,
+                (Venue.venue_types.op("&&")(request.venue_types)) if request.venue_types else True
+            ).limit(request.limit)
+            fallback_res = await db.execute(fallback_stmt)
+            fallback_venues = fallback_res.scalars().all()
+
         return [
             VenueSearchResult(
                 venue=VenueResponse.model_validate(v),

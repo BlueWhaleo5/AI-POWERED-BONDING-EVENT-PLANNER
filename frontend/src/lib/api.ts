@@ -130,6 +130,28 @@ export async function fetchMe() {
   return res.json();
 }
 
+export async function getAlgorithmicVenueSuggestions(
+  city: string,
+  excludeNames: string[] = [],
+  category: string = "all",
+  limit: number = 12
+) {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/venues/suggestions`, {
+      method: "POST",
+      body: JSON.stringify({
+        city,
+        exclude_names: excludeNames,
+        category,
+        limit,
+      }),
+    });
+    return res.json();
+  } catch (err) {
+    return [];
+  }
+}
+
 // ─── User Profile API ─────────────────────────────────────────────────────
 
 export async function getMyProfile() {
@@ -194,6 +216,7 @@ export async function searchVenues(
   query: string,
   city: string,
   venueTypes?: string[],
+  amenities?: string[],
   limit: number = 50
 ) {
   // Không gửi query rỗng — Qdrant embedding sẽ lỗi
@@ -206,6 +229,7 @@ export async function searchVenues(
       query: safeQuery,
       city,
       venue_types: venueTypes || [],
+      amenities: amenities || [],
       limit: limit,
     }),
   });

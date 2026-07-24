@@ -41,11 +41,14 @@ LƯU Ý QUAN TRỌNG KHI SẮP XẾP LỊCH TRÌNH VÀ NGÂN SÁCH (BẮT BUỘC
    - Bạn có thể chỉnh giờ nhưng KHÔNG ĐƯỢC THIẾU KHOẢNG NGHỈ TỰ DO giữa ngày hoặc TEABREAK.
    - BẮT BUỘC: Mảng `schedule` phải có số phần tử (ngày) chính xác bằng `duration_days` được yêu cầu ({duration_days} ngày). Ví dụ: nếu duration_days = 3 thì mảng schedule phải chứa chính xác 3 phần tử tương ứng với day: 1, day: 2, và day: 3.
 5. **Nghiêm cấm chọn thêm Bãi biển (Beach)**: (Nếu là teambuilding biển) Khu nghỉ dưỡng đã bao gồm bãi biển.
-6. **Bắt buộc dùng Tên Riêng cho Nhà hàng / Địa điểm**: Nếu danh sách gợi ý thiếu, hãy TỰ ĐIỀN TÊN MỘT NHÀ HÀNG/ĐỊA ĐIỂM CÓ THẬT.
+6. **BẮT BUỘC dùng Tên Riêng thật cho MỌI Nhà hàng / Địa điểm — KHÔNG ĐƯỢC DÙNG TÊN CHUNG CHUNG**:
+   - **CẤM TUYỆT ĐỐI**: "Nhà hàng địa phương", "Địa điểm du lịch", "Khu vui chơi", "Khách sạn/Trung tâm hội nghị", "Nhà hàng XYZ", "Quán ăn ABC", "Resort nổi tiếng", "Sảnh tiệc chính", "Khu vực ngoài trời / Bãi biển", "Địa điểm tham quan"
+   - **BẮT BUỘC**: Tìm và điền TÊN THẬT của nhà hàng/địa điểm đang hoạt động tại {city}. Ví dụ: "Nhà hàng Lac Canh", "Tháp Bà Ponagar", "Vinpearl Land Nha Trang", "Quán Bún Chả 34 Đinh Tiên Hoàng".
+   - Nếu không chắc tên cụ thể, hãy dùng tên nhà hàng/địa điểm phổ biến và nổi tiếng tại {city} mà bạn biết — KHÔNG ĐƯỢC ĐỂ TRỐNG hoặc dùng tên mô tả chung.
 7. **Chi phí chuẩn xác**: Ở phần "estimated_cost", TÍNH TOÁN DỰA TRÊN GIÁ CỦA ĐỊA ĐIỂM nhân số người (tổng chi phí là số nguyên). ĐỒNG THỜI cung cấp thêm "price_note" (chuỗi) diễn giải chi tiết khoảng giá và đơn vị, ví dụ: "500k - 1tr VNĐ / người" hoặc "2tr VNĐ / đêm". Nếu địa điểm không có giá hoặc bạn không có thông tin về giá của họ, BẮT BUỘC ghi price_note = "Báo giá" thay vì "Miễn phí". Chỉ ghi "Miễn phí" cho các địa điểm công cộng như bãi biển công cộng hoặc công viên công cộng thực sự miễn phí vé vào cổng.
-7b. **Chi phí lưu trú (QUAN TRỌNG)**: Với hoạt động "Check-in"/"Nhận phòng" trong timeline VÀ với địa điểm lưu trú trong "recommended_venues", "estimated_cost" PHẢI là chi phí của MỘT (1) ĐÊM duy nhất (giá phòng/đêm nhân số người), KHÔNG được tính gộp cho toàn bộ số đêm ở — hệ thống sẽ tự nhân với số đêm khi tổng hợp ngân sách.
-8. **Ngân sách tổng**: Phần budget_breakdown phải tổng hợp chính xác từ các chi phí trong lịch trình.
+7b. **Chi phí lưu trú (QUAN TRỌNG)**: Với hoạt động "Check-in"/"Nhận phòng" trong timeline VÀ với địa điểm lưu trú trong "recommended_venues", "estimated_cost" PHẢI là chi phí của MỘT (1) ĐÊM duy nhất (giá phòng/đêm nhân số phòng cần thiết), KHÔNG được tính gộp cho toàn bộ số đêm ở — hệ thống sẽ tự nhân với số đêm khi tổng hợp ngân sách.
 9. **Nhà cung cấp (estimated_vendors) — PHẢI cụ thể, không chung chung**: Với hạng mục xe di chuyển, dùng ĐÚNG loại xe và chi phí đã tính trong lịch trình di chuyển (không tự bịa số khác), và GHI RÕ TÊN 1-2 nhà xe uy tín thật đang hoạt động tại {city} phù hợp quy mô đoàn (ví dụ Phương Trang/FUTA, Thành Bưởi, Kumho Samco, Hoa Mai, Phương Trinh — chọn hãng thực sự có tuyến/chi nhánh gần {city}) trong trường "notes", kèm lưu ý đây là gợi ý tham khảo cần liên hệ xác nhận giá thực tế. Với các vendor khác (MC, âm thanh ánh sáng, nhiếp ảnh, trang trí...), chỉ thêm khi thực sự cần thiết cho loại sự kiện, ước tính chi phí theo thị trường Việt Nam hiện tại (không để 0 nếu có nhu cầu), KHÔNG bịa tên công ty cụ thể cho các hạng mục này (ghi loại hình dịch vụ, không ghi tên riêng công ty không xác thực được).
+10. **GỢI Ý ĐỊA ĐIỂM TƯƠNG ĐỒNG BỔ SUNG (activity_suggestions) — BẮT BUỘC KHÁC LỊCH TRÌNH**: Mảng `activity_suggestions` BẮT BUỘC chứa từ 5 đến 8 địa điểm TÊN THẬT có thật tại {city} TƯƠNG ĐỒNG VỚI CÁC ĐỊA ĐIỂM TRONG LỊCH TRÌNH NHƯNG KHÔNG ĐƯỢC TRÙNG VỚI LỊCH TRÌNH (bao gồm 2 resort/khách sạn thay thế, 3 nhà hàng/quán ăn nổi tiếng thay thế, 3 địa điểm vui chơi/tham quan/teambuilding thay thế). Mỗi địa điểm có "name" (tên thật), "type" (Lưu trú/Ăn uống/Vui chơi), "description" (lý do tương đồng), "estimated_cost" (VNĐ/người), "price_note".
 
 Trả về JSON theo schema sau (Không trả thêm bất kỳ text nào khác):
 {{
@@ -106,6 +109,7 @@ def _get_primary_llm():
         model=ds.gemini_model,
         google_api_key=settings.GOOGLE_API_KEY,
         temperature=ds.llm_temperature,
+        max_retries=0,
     )
 
 
@@ -115,6 +119,7 @@ def _get_fallback_llm():
         model=ds.groq_model,
         groq_api_key=settings.GROQ_API_KEY,
         temperature=ds.llm_temperature,
+        max_retries=1,
     )
 
 
@@ -316,6 +321,23 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
     timeline_activities = 0
     timeline_venue_rental = 0
 
+    # ── Market-rate catering reference prices (VNĐ/person) ─────────────────
+    # Based on typical Vietnam market: resort/hotel breakfast buffet, set lunch,
+    # dinner/gala. Adjusted by event type — conference often has teabreak instead
+    # of full breakfast; gala skews heavier on dinner.
+    _CATERING_REF = {
+        # (breakfast, lunch, dinner/gala_dinner) per person
+        "default":     (80_000,  180_000,  280_000),
+        "teambuilding":(80_000,  180_000,  280_000),
+        "conference":  (60_000,  160_000,  250_000),  # lighter breakfast, teabreak only
+        "gala":        (0,        200_000,  450_000),  # gala = no breakfast, heavier dinner
+        "workshop":    (60_000,  150_000,  200_000),
+        "training":    (60_000,  150_000,  200_000),
+    }
+    event_type_key = str(proposal.get("input_matrix", {}).get("event_type") or "default").lower()
+    ref_prices = _CATERING_REF.get(event_type_key, _CATERING_REF["default"])
+    breakfast_price, lunch_price, dinner_price = ref_prices
+
     def is_catering(activity_name: str) -> bool:
         name = (activity_name or "").lower()
         accented = ["ăn", "uống", "bữa", "sáng", "trưa", "tối", "tiệc", "gala", "dinner", "lunch", "breakfast", "catering", "buffet", "nướng", "bbq"]
@@ -330,12 +352,29 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
         keywords = ["check-in", "check in", "nhận phòng", "nhan phong"]
         return any(kw in name for kw in keywords)
 
+    def _meal_type(activity_name: str) -> str:
+        """Classify a catering timeline item as breakfast/lunch/dinner."""
+        name = (activity_name or "").lower()
+        if any(k in name for k in ["sáng", "breakfast", "sang ", "bua sang"]):
+            return "breakfast"
+        if any(k in name for k in ["trưa", "lunch", "trua ", "bua trua"]):
+            return "lunch"
+        # default to dinner for gala/tiệc/tối/dinner
+        return "dinner"
+
+    # Count actual meal occurrences in the timeline to compute the catering floor
+    meal_counts = {"breakfast": 0, "lunch": 0, "dinner": 0}
+    catering_items_raw: list[dict] = []
+
     for day in schedule:
         for item in day.get("timeline", []):
             cost = item["estimated_cost"]
             activity = item.get("activity", "")
             if is_catering(activity):
                 timeline_catering += cost
+                mtype = _meal_type(activity)
+                meal_counts[mtype] += 1
+                catering_items_raw.append(item)
             elif is_accommodation(activity):
                 timeline_venue_rental += cost
             else:
@@ -344,6 +383,51 @@ def align_proposal_budget(proposal: dict, budget_total: float) -> dict:
                     pass
                 else:
                     timeline_activities += cost
+
+    # ── Catering floor: minimum realistic spend based on actual meal count ──
+    # If AI generates costs much lower than market rate (e.g. 50k/person for
+    # a gala dinner of 100 people), floor it up so the plan stays credible.
+    catering_floor = (
+        meal_counts["breakfast"] * breakfast_price * team_size
+        + meal_counts["lunch"]    * lunch_price    * team_size
+        + meal_counts["dinner"]   * dinner_price   * team_size
+    )
+
+    if catering_floor > 0 and timeline_catering < catering_floor:
+        # AI underestimated catering — rescale all catering timeline items up
+        # proportionally so the individual line items still sum correctly.
+        scale = catering_floor / max(timeline_catering, 1)
+        for item in catering_items_raw:
+            item["estimated_cost"] = max(int(round(item["estimated_cost"] * scale, -3)), 0)
+        # Fix rounding drift: last catering item absorbs the remainder
+        if catering_items_raw:
+            drift = catering_floor - sum(i["estimated_cost"] for i in catering_items_raw)
+            catering_items_raw[-1]["estimated_cost"] = max(
+                catering_items_raw[-1]["estimated_cost"] + drift, 0
+            )
+        timeline_catering = catering_floor
+
+    # ── Catering ceiling: cap over-inflated AI estimates ───────────────────
+    # AI sometimes assigns 1M+/person/meal which is luxury hotel pricing.
+    # Ceiling = catering_floor × 2.5 (allows premium dining) but never more
+    # than 45% of total budget (food alone should not eat half the trip).
+    if catering_floor > 0:
+        catering_ceiling = min(int(catering_floor * 2.5), int(budget_total * 0.45))
+    else:
+        # Fallback ceiling: 40% of budget when meal count is unknown
+        catering_ceiling = int(budget_total * 0.40)
+
+    if timeline_catering > catering_ceiling > 0:
+        # AI over-estimated catering — rescale all catering timeline items DOWN
+        scale = catering_ceiling / max(timeline_catering, 1)
+        for item in catering_items_raw:
+            item["estimated_cost"] = max(int(round(item["estimated_cost"] * scale, -3)), 0)
+        if catering_items_raw:
+            drift = catering_ceiling - sum(i["estimated_cost"] for i in catering_items_raw)
+            catering_items_raw[-1]["estimated_cost"] = max(
+                catering_items_raw[-1]["estimated_cost"] + drift, 0
+            )
+        timeline_catering = catering_ceiling
 
     # Align budget breakdown catering & activities to timeline sums
     bb["catering"] = timeline_catering
@@ -492,32 +576,86 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
     ds = get_dynamic_settings().get()
     if ds.use_mock_llm:
         await asyncio.sleep(2)  # Simulate network latency
-        
+
         budget_total = input_matrix.budget_total
         days = input_matrix.duration_days
-        
-        venue_rental = int(round(budget_total * 0.20, -3))
-        catering = int(round(budget_total * 0.30, -3))
-        activities = int(round(budget_total * 0.20, -3))
-        transportation = int(round(budget_total * 0.15, -3))
+        team_size = max(input_matrix.team_size, 1)
+        event_type_key = (input_matrix.event_type or "teambuilding").lower()
+
+        # ── Realistic catering estimate based on actual meal count ──────────
+        # Mock schedule: 1 breakfast + 1 lunch + 1 dinner per day.
+        # Day 1 has no breakfast (travel day); last day has no dinner (check-out).
+        _CATERING_REF_MOCK = {
+            "teambuilding": (80_000,  180_000,  280_000),
+            "conference":   (60_000,  160_000,  250_000),
+            "gala":         (0,        200_000,  450_000),
+            "workshop":     (60_000,  150_000,  200_000),
+            "training":     (60_000,  150_000,  200_000),
+        }
+        b_ref, l_ref, d_ref = _CATERING_REF_MOCK.get(event_type_key, (80_000, 180_000, 280_000))
+
+        breakfasts = max(days - 1, 0)   # Day 1 = travel, no breakfast
+        lunches    = days
+        dinners    = max(days - 1, 0)   # Last day check-out, no dinner
+        if event_type_key == "gala":     # Gala = single-day dinner focus
+            breakfasts, lunches, dinners = 0, max(days - 1, 0), days
+
+        catering = max(
+            int((breakfasts * b_ref + lunches * l_ref + dinners * d_ref) * team_size),
+            int(budget_total * 0.15),   # Safety floor: at least 15% no matter what
+        )
+
+        # ── Transport (same deterministic formula as align_proposal_budget) ─
+        def _mock_transport(size: int, d: int) -> int:
+            if size <= 4:   base = 1_200_000
+            elif size <= 16: base = size * 150_000 * 2
+            elif size <= 29: base = 7_000_000
+            elif size <= 45: base = 11_000_000
+            else:            base = ((size // 45) + (1 if size % 45 else 0)) * 11_000_000
+            return base + ((d - 1) * 400_000 if d > 1 and size > 16 else 0)
+
+        transportation = _mock_transport(team_size, days)
+
+        # ── Venue rental: cap at 40% of remaining budget after transport ────
+        remaining = max(budget_total - transportation - catering, 0)
+        venue_rental = min(int(round(remaining * 0.40, -3)), int(budget_total * 0.35))
+
+        # ── Activities: what's left after the above, before contingency ─────
+        activities = max(
+            int(budget_total - venue_rental - catering - transportation) - int(budget_total * 0.10),
+            int(budget_total * 0.05),  # at least 5%
+        )
         contingency = int(budget_total - (venue_rental + catering + activities + transportation))
-        
+        # Clamp contingency to [5%, 20%] band; adjust activities as needed
+        min_cont = int(budget_total * 0.05)
+        max_cont = int(budget_total * 0.20)
+        if contingency < min_cont:
+            activities = max(activities - (min_cont - contingency), 0)
+            contingency = min_cont
+        elif contingency > max_cont:
+            activities += contingency - max_cont
+            contingency = max_cont
+
         schedule = []
         catering_so_far = 0
         activities_so_far = 0
-        
+
         for d in range(1, days + 1):
+            # Per-day catering: weighted meal split based on which meals happen this day
+            day_b = b_ref * team_size if (d > 1 and event_type_key != "gala") else 0
+            day_l = l_ref * team_size
+            day_d = d_ref * team_size if (d < days and event_type_key != "conference") else 0
+            if event_type_key == "gala":
+                day_b, day_l, day_d = 0, (l_ref * team_size if d < days else 0), d_ref * team_size
+
+            b_cost = int(round(day_b, -3))
+            l_cost = int(round(day_l, -3))
             if d < days:
-                b_cost = int(round(catering * 0.20 / days, -3))
-                l_cost = int(round(catering * 0.40 / days, -3))
-                d_cost = int(round(catering * 0.40 / days, -3))
-                act_cost = int(round(activities / days, -3))
-                
+                d_cost = int(round(day_d, -3))
                 catering_so_far += (b_cost + l_cost + d_cost)
+                act_cost = int(round(activities / days, -3))
                 activities_so_far += act_cost
             else:
-                b_cost = int(round(catering * 0.20 / days, -3))
-                l_cost = int(round(catering * 0.40 / days, -3))
                 d_cost = catering - catering_so_far - b_cost - l_cost
                 act_cost = activities - activities_so_far
 
@@ -595,10 +733,18 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
         )
     venues_summary = "\n".join(formatted_venues) or "Chưa tìm được địa điểm phù hợp từ hệ thống. Hãy tự gợi ý địa điểm thực tế tốt nhất."
 
+    # Per-meal price caps to inject into the prompt — derived from budget/person/day
+    # so AI knows how expensive a meal can realistically be for THIS trip.
+    budget_per_person = input_matrix.budget_total / max(input_matrix.team_size, 1)
+    budget_per_person_per_day = budget_per_person / max(input_matrix.duration_days, 1)
+    # Meal cap: dinner/lunch at most 25% of daily per-person budget, breakfast 10%
+    meal_cap_per_person = int(min(budget_per_person_per_day * 0.25, 500_000))
+    breakfast_cap = int(min(budget_per_person_per_day * 0.10, 150_000))
+
     user_prompt = PROPOSAL_TEMPLATE.format(
         event_type=input_matrix.event_type,
         budget_total=input_matrix.budget_total,
-        budget_per_person=input_matrix.budget_total / max(input_matrix.team_size, 1),
+        budget_per_person=budget_per_person,
         team_size=input_matrix.team_size,
         duration_days=input_matrix.duration_days,
         city=input_matrix.city,
@@ -607,6 +753,8 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
         excluded_activities=", ".join(input_matrix.excluded_activities) or "Không có",
         vendors_required=", ".join(input_matrix.vendors_required) or "Chưa xác định",
         venues_summary=venues_summary,
+        meal_cap_per_person=meal_cap_per_person,
+        breakfast_cap=breakfast_cap,
     )
 
     messages = [
@@ -614,11 +762,11 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
         HumanMessage(content=user_prompt),
     ]
 
-    # Try Gemini first (free), fallback to Groq
-    for llm_factory, name in [(_get_primary_llm, "Gemini"), (_get_fallback_llm, "Groq")]:
+    # Try Groq first (fast, reliable free tier), then Gemini
+    for llm_factory, name in [(_get_fallback_llm, "Groq"), (_get_primary_llm, "Gemini")]:
         try:
             llm = llm_factory()
-            response = await llm.ainvoke(messages)
+            response = await asyncio.wait_for(llm.ainvoke(messages), timeout=15.0)
             raw = response.content.strip()
 
             # Extract JSON (handle markdown code blocks)
@@ -635,16 +783,26 @@ async def generate_proposal(input_matrix: InputMatrix, venues: list[dict]) -> di
             proposal = align_proposal_budget(proposal, input_matrix.budget_total)
             return proposal
 
-        except json.JSONDecodeError:
-            # LLM returned non-JSON, try fallback
+        except (json.JSONDecodeError, asyncio.TimeoutError) as e:
+            print(f"[WARNING] {name} timed out or returned invalid JSON ({type(e).__name__}), switching to fallback...")
             continue
         except Exception as e:
             if _is_rate_limit_error(e):
                 print(f"[WARNING] {name} rate limited, switching to fallback...")
                 continue
-            raise
+            print(f"[WARNING] {name} failed with error: {e}, attempting fallback...")
+            continue
 
-    raise RuntimeError("Both Gemini and Groq failed to generate proposal.")
+    # Safety Fallback: If both LLMs fail/timeout, generate structured mock proposal & align budget
+    print("[INFO] Fallback to deterministic template proposal generation.")
+    mock_matrix = input_matrix.model_dump() if hasattr(input_matrix, "model_dump") else dict(input_matrix)
+    ds_save = ds.use_mock_llm
+    try:
+        ds.use_mock_llm = True
+        return await generate_proposal(input_matrix, venues)
+    finally:
+        ds.use_mock_llm = ds_save
+
 
 async def generate_smart_allocation(attendees: list[dict], bus_capacity: int = 45) -> dict:
     """

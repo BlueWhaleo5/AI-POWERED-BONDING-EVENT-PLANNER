@@ -30,6 +30,13 @@ const CATEGORY_MAP: Record<string, {
   favorites:     { navKey: "favorites",      query: "",                                   icon: Heart,     gradient: "from-rose-500 to-pink-600",      cardBg: "from-rose-500/10 to-pink-600/10",     textColor: "text-rose-500",   accentColor: "rose",    venueTypes: [] },
 }
 
+const CATEGORY_AMENITIES: Record<string, string[]> = {
+  resort: ["pool", "bbq", "karaoke", "parking", "wifi", "view", "kitchen", "air_conditioning"],
+  restaurant: ["private_room", "outdoor", "parking", "vat_invoice", "karaoke", "projector", "gala_party", "playground"],
+  activity: ["grass_field", "water_sports", "camping", "bus_parking", "campfire", "outdoor"],
+  entertainment: ["vip_room", "live_music", "bar_counter", "overnight", "parking"],
+}
+
 function SkeletonCard() {
   return (
     <div className="glass rounded-2xl overflow-hidden border border-white/5 animate-pulse">
@@ -69,12 +76,14 @@ function ExploreContent() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState(cat.query)
   const [city, setCity] = useState(CITIES[0])
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([])
   const [debugError, setDebugError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
     setSearchQuery(cat.query)
-    doSearch(cat.query, city, cat.venueTypes, () => cancelled)
+    setSelectedAmenities([])
+    doSearch(cat.query, city, cat.venueTypes, [], () => cancelled)
     if (user) {
       getMyFavorites().then((fav: any[]) => {
         if (cancelled) return
@@ -84,7 +93,7 @@ function ExploreContent() {
     return () => { cancelled = true }
   }, [typeParam, user])
 
-  const doSearch = async (q: string, c: string, vTypes?: string[], isStale?: () => boolean) => {
+  const doSearch = async (q: string, c: string, vTypes?: string[], amens?: string[], isStale?: () => boolean) => {
     if (typeParam === "favorites") {
       setLoading(true)
       try {
@@ -102,7 +111,7 @@ function ExploreContent() {
     setLoading(true)
     setDebugError(null)
     try {
-      const res = await searchVenues(q || "địa điểm du lịch", c, vTypes)
+      const res = await searchVenues(q || "địa điểm du lịch", c, vTypes, amens ?? selectedAmenities)
       if (isStale?.()) return
       setVenues(res.map((r: any) => r.venue || r))
     } catch (e: any) {
@@ -111,6 +120,14 @@ function ExploreContent() {
       setVenues([])
     }
     finally { if (!isStale?.()) setLoading(false) }
+  }
+
+  const toggleAmenity = (amenityId: string) => {
+    const nextAmens = selectedAmenities.includes(amenityId)
+      ? selectedAmenities.filter(a => a !== amenityId)
+      : [...selectedAmenities, amenityId]
+    setSelectedAmenities(nextAmens)
+    doSearch(searchQuery, city, cat.venueTypes, nextAmens)
   }
 
   const toggleFavorite = async (venueId: string) => {
@@ -174,31 +191,69 @@ function ExploreContent() {
 
         {/* ─── Search Bar ─── */}
         {typeParam !== "favorites" && (
-          <div className="flex gap-2 mb-8 glass border border-white/10 rounded-2xl p-3 shadow-xl">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent text-base placeholder:text-muted-foreground"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder={t("explore.search_placeholder")}
-                onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city, cat.venueTypes)}
-              />
+          <div className="space-y-4 mb-8">
+            <div className="flex gap-2 glass border border-white/10 rounded-2xl p-3 shadow-xl">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  className="pl-9 border-0 shadow-none focus-visible:ring-0 bg-transparent text-base placeholder:text-muted-foreground"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder={t("explore.search_placeholder")}
+                  onKeyDown={e => e.key === "Enter" && doSearch(searchQuery, city, cat.venueTypes)}
+                />
+              </div>
+              <div className="w-px bg-white/10 self-stretch my-1" />
+              <div className="relative flex items-center">
+                <MapPin className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <select
+                  value={city}
+                  onChange={e => { setCity(e.target.value); doSearch(searchQuery, e.target.value, cat.venueTypes) }}
+                  className="appearance-none pl-9 pr-8 py-2 text-sm font-medium bg-transparent border-0 outline-none cursor-pointer text-foreground"
+                >
+                  {CITIES.map(c => <option key={c} className="bg-background">{c}</option>)}
+                </select>
+              </div>
+              <Button onClick={() => doSearch(searchQuery, city, cat.venueTypes)} className="gap-1.5 rounded-xl px-5">
+                <Search className="h-4 w-4" /> {t("explore.search_button")}
+              </Button>
             </div>
-            <div className="w-px bg-white/10 self-stretch my-1" />
-            <div className="relative flex items-center">
-              <MapPin className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <select
-                value={city}
-                onChange={e => { setCity(e.target.value); doSearch(searchQuery, e.target.value, cat.venueTypes) }}
-                className="appearance-none pl-9 pr-8 py-2 text-sm font-medium bg-transparent border-0 outline-none cursor-pointer text-foreground"
-              >
-                {CITIES.map(c => <option key={c} className="bg-background">{c}</option>)}
-              </select>
-            </div>
-            <Button onClick={() => doSearch(searchQuery, city, cat.venueTypes)} className="gap-1.5 rounded-xl px-5">
-              <Search className="h-4 w-4" /> {t("explore.search_button")}
-            </Button>
+
+            {/* ─── Category-specific Amenity Filter Pills (No Emoji & i18n Supported) ─── */}
+            {(CATEGORY_AMENITIES[typeParam] || []).length > 0 && (
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mr-1">
+                  <SlidersHorizontal className="h-3.5 w-3.5" /> {t("explore.filter_amenities")}
+                </span>
+                {(CATEGORY_AMENITIES[typeParam] || []).map((amenId) => {
+                  const active = selectedAmenities.includes(amenId)
+                  return (
+                    <button
+                      key={amenId}
+                      onClick={() => toggleAmenity(amenId)}
+                      className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 ${
+                        active
+                          ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-105"
+                          : "glass border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20"
+                      }`}
+                    >
+                      {t(`explore.amenities.${amenId}`, amenId)}
+                    </button>
+                  )
+                })}
+                {selectedAmenities.length > 0 && (
+                  <button
+                    onClick={() => {
+                      setSelectedAmenities([])
+                      doSearch(searchQuery, city, cat.venueTypes, [])
+                    }}
+                    className="text-xs text-rose-400 hover:text-rose-300 font-medium ml-1 underline underline-offset-2"
+                  >
+                    {t("explore.clear_filter", { count: selectedAmenities.length })}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -227,49 +282,69 @@ function ExploreContent() {
               const isFav = favorites.has(vid)
               const displayName = getVenueName(venue, i18n.language)
               return (
-                <div key={vid} className="glass border border-white/10 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 group">
-                  {/* Image */}
-                  <div className={`h-52 bg-gradient-to-br ${cat.cardBg} relative overflow-hidden`}>
-                    {venue.image_urls?.[0] ? (
-                      <img src={venue.image_urls[0]} alt={displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <CatIcon className={`h-12 w-12 opacity-20 ${cat.textColor}`} />
+                <div key={vid} className="glass border border-white/10 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
+                  <div>
+                    {/* Image */}
+                    <div className={`h-52 bg-gradient-to-br ${cat.cardBg} relative overflow-hidden`}>
+                      {venue.image_urls?.[0] ? (
+                        <img src={venue.image_urls[0]} alt={displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <CatIcon className={`h-12 w-12 opacity-20 ${cat.textColor}`} />
+                        </div>
+                      )}
+                      {/* Favorite button */}
+                      <button
+                        onClick={() => toggleFavorite(vid)}
+                        className="absolute top-3 right-3 h-10 w-10 rounded-full glass backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
+                      >
+                        <Heart className={`h-4 w-4 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-white/70"}`} />
+                      </button>
+                      {/* Rating badge */}
+                      {venue.avg_rating && (
+                        <div className="absolute bottom-3 left-3 flex items-center gap-1 glass backdrop-blur-md border border-white/20 rounded-full px-2.5 py-1">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span className="text-xs font-bold text-white">{venue.avg_rating.toFixed(1)}</span>
+                        </div>
+                      )}
+                      {/* Category badge */}
+                      <div className={`absolute top-3 left-3 flex items-center gap-1 bg-gradient-to-r ${cat.gradient} rounded-full px-2.5 py-1 opacity-90`}>
+                        <CatIcon className="h-3 w-3 text-white" />
+                        <span className="text-[10px] font-bold text-white uppercase">{catLabel}</span>
                       </div>
-                    )}
-                    {/* Favorite button */}
-                    <button
-                      onClick={() => toggleFavorite(vid)}
-                      className="absolute top-3 right-3 h-10 w-10 rounded-full glass backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-                    >
-                      <Heart className={`h-4 w-4 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-white/70"}`} />
-                    </button>
-                    {/* Rating badge */}
-                    {venue.avg_rating && (
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 glass backdrop-blur-md border border-white/20 rounded-full px-2.5 py-1">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        <span className="text-xs font-bold text-white">{venue.avg_rating.toFixed(1)}</span>
-                      </div>
-                    )}
-                    {/* Category badge */}
-                    <div className={`absolute top-3 left-3 flex items-center gap-1 bg-gradient-to-r ${cat.gradient} rounded-full px-2.5 py-1 opacity-90`}>
-                      <CatIcon className="h-3 w-3 text-white" />
-                      <span className="text-[10px] font-bold text-white uppercase">{catLabel}</span>
+                    </div>
+
+                    {/* Info */}
+                    <div className="p-4 pb-2">
+                      <Link href={`/venue/${vid}`} className="font-heading font-bold text-base group-hover:text-primary transition-colors line-clamp-1 mb-1 block">
+                        {displayName}
+                      </Link>
+
+                      <p className="text-sm text-muted-foreground flex items-center gap-1.5 mb-2">
+                        <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                        {venue.district ? `${venue.district}, ${venue.city}` : venue.city}
+                      </p>
+
+                      {/* Amenities Badges */}
+                      {venue.amenities && venue.amenities.length > 0 && (
+                        <div className="flex flex-wrap gap-1 my-2.5">
+                          {venue.amenities.slice(0, 3).map((amenItem: string, aIdx: number) => (
+                            <span key={aIdx} className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
+                              {t(`explore.amenities.${amenItem}`, amenItem)}
+                            </span>
+                          ))}
+                          {venue.amenities.length > 3 && (
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/5 text-muted-foreground/60">
+                              +{venue.amenities.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* Info */}
-                  <div className="p-4">
-                    <Link href={`/venue/${vid}`} className="font-heading font-bold text-base group-hover:text-primary transition-colors line-clamp-1 mb-1 block">
-                      {displayName}
-                    </Link>
-
-                    <p className="text-sm text-muted-foreground flex items-center gap-1.5 mb-3">
-                      <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-                      {venue.district ? `${venue.district}, ${venue.city}` : venue.city}
-                    </p>
-
-                    <div className="flex items-center justify-between">
+                  <div className="p-4 pt-0">
+                    <div className="flex items-center justify-between border-t border-white/5 pt-3">
                       <div>
                         {venue.price_per_person ? (
                           <p className="text-sm font-bold">

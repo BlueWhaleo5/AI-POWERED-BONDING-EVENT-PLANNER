@@ -56,6 +56,7 @@ async def ensure_collection():
         ("city", PayloadSchemaType.KEYWORD),
         ("geo", PayloadSchemaType.GEO),
         ("venue_types", PayloadSchemaType.KEYWORD),
+        ("amenities", PayloadSchemaType.KEYWORD),
     ]:
         try:
             await client.create_payload_index(

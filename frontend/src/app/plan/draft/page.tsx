@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense, useCallback } from "react"
+import { useState, useEffect, useMemo, Suspense, useCallback } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Sparkles, Download, Save, Share2, Loader2, Users, BedDouble, Bus, Clock, Info, Lightbulb, MapPin, ExternalLink, Banknote, Search, Copy, Filter, MessageSquare, ThumbsUp, UserPlus, X, Briefcase, ArrowRight, Utensils, Music, Camera } from "lucide-react"
-import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, updateChecklistProgress, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart, summarizeProposalVotes } from "@/lib/api"
+import { getProposal, exportProposalUrl, createShareLink, getVotes, allocateProposal, updateProposal, updateChecklistProgress, searchVenues, setCoEditor, removeCoEditor, getVenueSuggestions, getComments, addComment, uploadTshirtChart, summarizeProposalVotes, getAlgorithmicVenueSuggestions } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { PresenceBar } from "@/components/presence-bar"
@@ -101,35 +101,143 @@ function DraftPlanContent() {
     })
   }
 
-  // Venue Explorer Fetch
-  useEffect(() => {
-    // Dùng proposalInputMatrix (lưu riêng) vì proposal state chứa content, không có input_matrix
-    if (!proposalInputMatrix?.city) return;
+  // Set các tên địa điểm ĐÃ CÓ trong lịch trình hoặc danh sách đề xuất chính
+  const chosenVenueNames = useMemo(() => {
+    const names = new Set<string>()
+    if (proposal?.schedule) {
+      proposal.schedule.forEach((day: any) => {
+        day.timeline?.forEach((item: any) => {
+          if (item.venue_name && item.venue_name.length > 3) {
+            const vLower = item.venue_name.trim().toLowerCase()
+            // Bỏ qua tên mô tả chung chung để không chặn nhầm các địa điểm gợi ý thật
+            if (!vLower.includes("nhà hàng địa phương") && !vLower.includes("khách sạn/resort") && !vLower.includes("nhà hàng resort") && !vLower.includes("địa điểm du lịch")) {
+              names.add(vLower)
+            }
+          }
+        })
+      })
+    }
+    if (proposal?.recommended_venues) {
+      proposal.recommended_venues.forEach((v: any) => {
+        if (v.venue_name) names.add(v.venue_name.trim().toLowerCase())
+      })
+    }
+    return names
+  }, [proposal])
 
-    // Chỉ tìm kiếm khi user đã nhập gì đó HOẶC chọn category cụ thể
-    // Tránh gửi empty query khi tab vừa mở → Qdrant/Gemini embedding lỗi
-    const hasInput = explorerQuery.trim().length > 0 || explorerCategory !== "all";
-    if (!hasInput) return;
+  // Tổng hợp tất cả GỢI Ý BỔ SUNG (từ DB + AI activity_suggestions), LOẠI TRỪ các địa điểm đã có trong lịch trình
+  const displaySuggestions = useMemo(() => {
+    const result: any[] = []
+    const addedNames = new Set<string>()
+
+    // 1. Gợi ý từ DB / Local Knowledge Base
+    explorerVenues.forEach((item: any) => {
+      const v = item.venue || item
+      const vName = v.name || v.venue_name || ""
+      const normName = vName.trim().toLowerCase()
+      if (normName && !chosenVenueNames.has(normName) && !addedNames.has(normName)) {
+        addedNames.add(normName)
+
+        // Chuẩn hóa nhãn phân loại loại hình
+        let rawType = v.type || (v.venue_types && v.venue_types[0]) || "Địa điểm"
+        const lowerRaw = rawType.toLowerCase()
+        if (lowerRaw.includes("lưu trú") || lowerRaw.includes("hotel") || lowerRaw.includes("resort") || lowerRaw.includes("homestay") || lowerRaw.includes("khách sạn")) {
+          rawType = "Nghỉ dưỡng"
+        }
+
+        result.push({
+          name: vName,
+          type: rawType,
+          price_note: v.price_note || (v.price_per_person > 0 ? `~${v.price_per_person.toLocaleString()} VNĐ/người` : "Báo giá nhóm"),
+          description: v.description || v.address || "Gợi ý địa điểm nổi bật tương đồng cho chuyến đi",
+          highlights: v.highlights || v.venue_types || [],
+          rating: v.rating || v.avg_rating,
+          source: v.source || "db",
+        })
+      }
+    })
+
+    // 2. Gợi ý tương đồng bổ sung từ AI proposal (activity_suggestions)
+    if (proposal?.activity_suggestions && Array.isArray(proposal.activity_suggestions)) {
+      proposal.activity_suggestions.forEach((item: any) => {
+        const vName = item.name || item.venue_name || ""
+        const normName = vName.trim().toLowerCase()
+        if (normName && !chosenVenueNames.has(normName) && !addedNames.has(normName)) {
+          addedNames.add(normName)
+        let rawType = item.type || "Gợi ý tương đồng"
+        const lowerRaw = rawType.toLowerCase()
+        if (lowerRaw.includes("lưu trú") || lowerRaw.includes("hotel") || lowerRaw.includes("resort") || lowerRaw.includes("homestay") || lowerRaw.includes("khách sạn")) {
+          rawType = "Nghỉ dưỡng"
+        }
+
+        result.push({
+          name: vName,
+          type: rawType,
+          price_note: item.price_note || (item.estimated_cost > 0 ? `~${item.estimated_cost.toLocaleString()} VNĐ` : "Tham khảo"),
+          description: item.description || item.suitable_for || "Gợi ý địa điểm/hoạt động tương đồng thay thế cho chuyến đi",
+          highlights: [item.suitable_for || "Phù hợp teambuilding"].filter(Boolean),
+          source: "ai",
+        })
+        }
+      });
+    }
+
+    // Lọc theo từ khóa người dùng gõ
+    let filtered = result
+    if (explorerQuery.trim().length > 0) {
+      const q = explorerQuery.trim().toLowerCase()
+      filtered = filtered.filter(item => item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q) || item.type.toLowerCase().includes(q))
+    }
+
+    // Lọc theo Category nếu người dùng chọn tab
+    if (explorerCategory !== "all") {
+      filtered = filtered.filter((item) => {
+        const t = (item.type || "").toLowerCase()
+        const desc = (item.description || "").toLowerCase()
+        const name = (item.name || "").toLowerCase()
+        const text = `${t} ${desc} ${name}`
+
+        if (explorerCategory === "resort") {
+          return t.includes("lưu trú") || t.includes("hotel") || t.includes("resort") || t.includes("nghỉ") || text.includes("khách sạn") || text.includes("villa") || text.includes("homestay")
+        }
+        if (explorerCategory === "restaurant") {
+          return t.includes("ăn") || t.includes("nhà hàng") || t.includes("restaurant") || t.includes("cafe") || text.includes("quán") || text.includes("hải sản") || text.includes("ẩm thực") || text.includes("bún") || text.includes("lẩu")
+        }
+        if (explorerCategory === "activity") {
+          return t.includes("vui chơi") || t.includes("tham quan") || t.includes("activity") || t.includes("ngoài trời") || text.includes("tắm") || text.includes("biển") || text.includes("công viên") || text.includes("tháp") || text.includes("đảo") || text.includes("di tích") || text.includes("teambuilding") || text.includes("suối")
+        }
+        if (explorerCategory === "entertainment") {
+          return t.includes("giải trí") || t.includes("karaoke") || t.includes("bar") || text.includes("lounge") || text.includes("pub") || text.includes("nightlife") || text.includes("club") || text.includes("show")
+        }
+        return true
+      })
+    }
+
+    return filtered
+  }, [explorerVenues, proposal, chosenVenueNames, explorerCategory, explorerQuery])
+
+  // Fetch gợi ý địa điểm bằng thuật toán local (0 AI API calls)
+  useEffect(() => {
+    if (!proposalInputMatrix?.city) return;
 
     const fetchExplorer = async () => {
       setExplorerLoading(true)
       try {
-        let types: string[] = [];
-        if (explorerCategory === "resort") types = ["resort", "hotel", "homestay"];
-        else if (explorerCategory === "restaurant") types = ["restaurant", "cafe", "bar"];
-        else if (explorerCategory === "activity") types = ["amusement_park", "sightseeing", "park", "museum", "beach"];
-        else if (explorerCategory === "entertainment") types = ["karaoke", "cinema", "club", "entertainment"];
-        else if (explorerCategory === "service") types = ["spa", "massage", "rental", "service"];
-
-        const res = await searchVenues(explorerQuery, proposalInputMatrix.city, types);
-        // searchVenues returns list of {venue, relevance_score}
-        if (Array.isArray(res)) {
+        const excludeList = Array.from(chosenVenueNames);
+        // Luôn fetch toàn bộ danh mục gợi ý địa điểm của thành phố để lọc client-side 0ms mượt mà
+        const res = await getAlgorithmicVenueSuggestions(
+          proposalInputMatrix.city,
+          excludeList,
+          "all",
+          50
+        );
+        if (Array.isArray(res) && res.length > 0) {
           setExplorerVenues(res);
         } else {
-          setExplorerVenues([]);
+          const sRes = await searchVenues(explorerQuery, proposalInputMatrix.city, []);
+          setExplorerVenues(Array.isArray(sRes) ? sRes : []);
         }
       } catch (err) {
-        // Venue Explorer lỗi → hiển thị mảng rỗng, không crash trang
         setExplorerVenues([]);
       } finally {
         setExplorerLoading(false)
@@ -138,10 +246,10 @@ function DraftPlanContent() {
 
     const delayDebounceFn = setTimeout(() => {
       fetchExplorer()
-    }, 500)
+    }, 200)
 
     return () => clearTimeout(delayDebounceFn)
-  }, [explorerQuery, explorerCategory, proposalInputMatrix])
+  }, [proposalInputMatrix, chosenVenueNames])
 
   useEffect(() => {
     if (!proposalId) {
@@ -1060,8 +1168,7 @@ function DraftPlanContent() {
                           </div>
                         )}
                       </div>
-
-                      {/* EXPLORER SIDEBAR */}
+                  {/* EXPLORER SIDEBAR */}
                       <div className="lg:col-span-1 hidden md:block">
                         <div className="sticky top-24 glass border border-white/10 rounded-2xl p-5 shadow-xl h-[calc(100vh-120px)] flex flex-col">
                           <h3 className="font-semibold text-[15px] mb-3 flex items-center gap-2 flex-shrink-0">
@@ -1079,7 +1186,7 @@ function DraftPlanContent() {
                               />
                             </div>
                             <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                              {["all", "resort", "restaurant", "activity", "entertainment", "service"].map(cat => (
+                              {["all", "resort", "restaurant", "activity", "entertainment"].map(cat => (
                                 <button
                                   key={cat}
                                   onClick={() => setExplorerCategory(cat)}
@@ -1088,7 +1195,7 @@ function DraftPlanContent() {
                                     : "bg-white border text-gray-600 hover:bg-gray-100"
                                     }`}
                                 >
-                                  {cat === "all" ? t("plan_draft.category_all") : t(`nav.${cat}`)}
+                                  {t(`plan_draft.category_${cat}`)}
                                 </button>
                               ))}
                             </div>
@@ -1097,87 +1204,67 @@ function DraftPlanContent() {
                           <div className="flex-1 overflow-y-auto space-y-3 pr-1 scrollbar-thin">
                             {explorerLoading ? (
                               <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                                <Loader2 className="h-6 w-6 animate-spin mb-2" />
+                                <Loader2 className="h-6 w-6 animate-spin mb-2 text-primary" />
                                 <span className="text-xs">{t("plan_draft.searching")}</span>
                               </div>
-                            ) : explorerVenues.length > 0 ? (
-                              explorerVenues.map((item: any, idx: number) => {
-                                const venue = item.venue || item;
-                                return (
-                                  <div key={idx} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30 group">
-                                    <div className="flex items-start justify-between gap-2 mb-1">
-                                      <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
-                                      <button
-                                        onClick={() => handleCopyVenueName(venue.name)}
-                                        className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
-                                        title={t("plan_draft.copy_venue_name_title")}
-                                      >
-                                        <Copy className="h-3.5 w-3.5" />
-                                      </button>
-                                    </div>
-
-                                    {venue.price_per_person > 0 && (
-                                      <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
-                                        <Banknote className="h-3 w-3" />
-                                        ~{venue.price_per_person.toLocaleString()} VNĐ
-                                      </div>
-                                    )}
-
-                                    <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.address}</p>
-
-                                    <div className="flex flex-wrap gap-1">
-                                      {venue.venue_types?.slice(0, 2).map((t: string, i: number) => (
-                                        <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
-                                          {t}
-                                        </span>
-                                      ))}
-                                      {venue.avg_rating && (
-                                        <span className="text-[9px] font-medium bg-yellow-50 text-yellow-700 px-1.5 py-0.5 rounded">
-                                          ★ {venue.avg_rating}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                )
-                              })
-                            ) : (
-                              <div className="text-center py-8">
-                                <p className="text-xs text-gray-500 mb-4 px-2">{t("plan_draft.no_venues_found_fallback")}</p>
-                                <div className="space-y-3 text-left">
-                                  {proposal.recommended_venues.map((venue: any, idx: number) => (
-                                    <div key={`rec-${idx}`} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30">
+                            ) : displaySuggestions.length > 0 ? (
+                              <>
+                                <div className="text-[11px] font-semibold text-gray-500 mb-1 flex items-center gap-1.5 px-0.5">
+                                  <Sparkles className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+                                  <span>
+                                    {explorerQuery.trim().length > 0
+                                      ? t("plan_draft.search_results_title")
+                                      : t("plan_draft.recommended_venues_city", { city: proposalInputMatrix?.city || "" })}
+                                  </span>
+                                </div>
+                                {displaySuggestions.map((venue: any, idx: number) => {
+                                  return (
+                                    <div key={idx} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30 group">
                                       <div className="flex items-start justify-between gap-2 mb-1">
-                                        <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.venue_name}</div>
+                                        <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
                                         <button
-                                          onClick={() => handleCopyVenueName(venue.venue_name)}
+                                          onClick={() => handleCopyVenueName(venue.name)}
                                           className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
                                           title={t("plan_draft.copy_venue_name_title")}
                                         >
                                           <Copy className="h-3.5 w-3.5" />
                                         </button>
                                       </div>
-                                      {venue.estimated_cost > 0 && (
+
+                                      {venue.price_note && (
                                         <div className="text-[11px] text-green-600 font-bold mb-1.5 flex items-center gap-1">
                                           <Banknote className="h-3 w-3" />
-                                          ~{venue.price_note || venue.estimated_cost.toLocaleString() + ' VNĐ'}
+                                          {venue.price_note}
                                         </div>
                                       )}
-                                      <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.why_recommended}</p>
+
+                                      <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2">{venue.description}</p>
+
                                       <div className="flex flex-wrap gap-1">
-                                        {venue.highlights.slice(0, 2).map((h: string, i: number) => (
-                                          <span key={i} className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
+                                        {venue.type && (
+                                          <span className="text-[9px] font-medium bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
+                                            {venue.type}
+                                          </span>
+                                        )}
+                                        {venue.rating && (
+                                          <span className="text-[9px] font-medium bg-yellow-50 text-yellow-700 px-1.5 py-0.5 rounded">
+                                            ★ {venue.rating}
+                                          </span>
+                                        )}
+                                        {venue.highlights?.slice(0, 2).map((h: string, i: number) => (
+                                          <span key={i} className="text-[9px] font-medium bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
                                             {h}
                                           </span>
                                         ))}
-                                        {venue.highlights.length > 2 && (
-                                          <span className="text-[9px] font-medium bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
-                                            +{venue.highlights.length - 2}
-                                          </span>
-                                        )}
                                       </div>
                                     </div>
-                                  ))}
-                                </div>
+                                  )
+                                })}
+                              </>
+                            ) : (
+                              <div className="py-8 text-center text-gray-400">
+                                <Sparkles className="h-7 w-7 mx-auto mb-2 text-amber-400 opacity-60" />
+                                <p className="text-xs px-2">{t("plan_draft.no_venues_found_fallback")}</p>
                               </div>
                             )}
                           </div>

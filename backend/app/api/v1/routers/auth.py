@@ -86,8 +86,15 @@ async def login(
     response: Response,
     db: AsyncSession = Depends(get_db)
 ):
-    result = await db.execute(select(User).where(User.email == username))
-    user = result.scalar_one_or_none()
+    try:
+        result = await db.execute(select(User).where(User.email == username))
+        user = result.scalar_one_or_none()
+    except Exception as e:
+        raise HTTPException(
+            status_code=503,
+            detail="Database temporarily unavailable. Please retry in a moment."
+        ) from e
+
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if user.is_banned:

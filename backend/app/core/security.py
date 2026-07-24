@@ -60,8 +60,17 @@ async def get_current_user(
     except JWTError:
         raise credentials_exception
 
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+    try:
+        result = await db.execute(select(User).where(User.id == user_id))
+        user = result.scalar_one_or_none()
+    except Exception as e:
+        # DB connection lost (e.g. asyncpg InterfaceError after Supabase pooler timeout)
+        # Trả về 503 Service Unavailable thay vì để crash middleware thành 500
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database temporarily unavailable. Please retry.",
+        ) from e
+
     if user is None:
         raise credentials_exception
     if user.is_banned:
