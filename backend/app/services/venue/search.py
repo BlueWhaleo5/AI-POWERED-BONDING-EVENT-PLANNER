@@ -91,30 +91,43 @@ async def upsert_venue_to_qdrant(venue: Venue) -> None:
     """Embed a venue's description and upsert into Qdrant."""
     client = get_qdrant_client()
 
-    # Build rich text description for embedding
+    # Build rich text description for embedding (keep in sync with
+    # sync_qdrant._build_description — both paths must produce identical text).
+    name_str = venue.name
+    if venue.name_en:
+        name_str += f" ({venue.name_en})"
     description = (
-        f"{venue.name} tại {venue.district or ''} {venue.city}. "
+        f"{name_str} tại {venue.district or ''} {venue.city}. "
         f"Sức chứa {venue.capacity_min}–{venue.capacity_max} người. "
-        f"Loại hình: {', '.join(venue.venue_types)}. "
-        f"Tiện ích: {', '.join(venue.amenities)}. "
-        f"Phù hợp cho: {', '.join(venue.suitable_activities)}. "
+        f"Loại hình: {', '.join(venue.venue_types or [])}. "
+        f"Tiện ích: {', '.join(venue.amenities or [])}. "
+        f"Phù hợp cho: {', '.join(venue.suitable_activities or [])}. "
         f"Giá: {venue.price_per_person or 'liên hệ'} VNĐ/người. "
         f"Đánh giá: {venue.avg_rating or 'N/A'}/5."
     )
+    if venue.address:
+        description += f" Địa chỉ: {venue.address}."
 
     vector = await embed_text(description)
 
     payload = {
         "venue_id": str(venue.id),
         "name": venue.name,
+        "name_en": venue.name_en,
         "city": venue.city,
         "district": venue.district,
+        "address": venue.address,
         "capacity_min": venue.capacity_min,
         "capacity_max": venue.capacity_max,
         "price_per_person": venue.price_per_person,
-        "venue_types": venue.venue_types,
-        "amenities": venue.amenities,
+        "venue_types": venue.venue_types or [],
+        "amenities": venue.amenities or [],
+        "suitable_activities": venue.suitable_activities or [],
         "avg_rating": venue.avg_rating,
+        "review_count": venue.review_count,
+        "image_urls": venue.image_urls or [],
+        "is_partner": venue.is_partner,
+        "liteapi_hotel_id": venue.liteapi_hotel_id,
         "data_quality_score": venue.data_quality_score,
     }
     if venue.latitude is not None and venue.longitude is not None:
@@ -126,6 +139,7 @@ async def upsert_venue_to_qdrant(venue: Venue) -> None:
         collection_name=settings.QDRANT_COLLECTION_NAME,
         points=[{"id": str(venue.id), "vector": vector, "payload": payload}],
     )
+
 
 
 async def search_venues(

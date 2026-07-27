@@ -52,12 +52,153 @@ CSV_FILES = {
     "ho-chi-minh.csv":     "Ho Chi Minh City",
     "ba-ria-vung-tau.csv": "Vung Tau",
     "da-nang.csv":         "Da Nang",
+    "Hue.csv":             "Hue",
+    "Khanh Hoa.csv":       "Nha Trang",
+    "Lam Dong.csv":        "Da Lat",
 }
 
 BATCH_SIZE = 200  # số record commit mỗi lần
 
+CITY_NORMALIZATION = {
+    # Ho Chi Minh
+    "ho chi minh": "Ho Chi Minh City",
+    "ho chi minh city": "Ho Chi Minh City",
+    "thành phố hồ chí minh": "Ho Chi Minh City",
+    "hcm": "Ho Chi Minh City",
+    "hcmc": "Ho Chi Minh City",
+    "sài gòn": "Ho Chi Minh City",
+    "sai gon": "Ho Chi Minh City",
+    # Da Nang
+    "da nang": "Da Nang",
+    # Vung Tau / Ba Ria
+    "vung tau": "Vung Tau",
+    "bà rịa–vũng tàu": "Vung Tau",
+    "ba ria - vung tau": "Vung Tau",
+    "bà rịa - vũng tàu": "Vung Tau",
+    "bà rịa vũng tàu": "Vung Tau",
+    "ba ria-vung-tau": "Vung Tau",
+    "ba ria-vung-tau province": "Vung Tau",
+    "bà rịa- vũng tàu": "Vung Tau",
+    "bà rịa, vũng tàu, bà rịa - vũng tàu": "Vung Tau",
+    "tp. vũng tàu": "Vung Tau",
+    "bà rịa": "Vung Tau",
+    # Hanoi
+    "ha noi": "Hanoi",
+    "hanoi": "Hanoi",
+    # Da Lat / Lam Dong
+    "lam dong": "Da Lat",
+    "đà lạt": "Da Lat",
+    "da lat": "Da Lat",
+    # Nha Trang / Khanh Hoa
+    "khanh hoa": "Nha Trang",
+    "khánh hòa": "Nha Trang",
+    "nha trang": "Nha Trang",
+    # Hue
+    "hue": "Hue",
+    # Dong Nai
+    "dong nai city": "Dong Nai",
+    "đồng nai": "Dong Nai",
+    "dong nai": "Dong Nai",
+    # Binh Duong
+    "bình dương": "Binh Duong",
+    "binh duong": "Binh Duong",
+    # Tien Giang
+    "tiền giang": "Tien Giang",
+    "tien giang": "Tien Giang",
+    # Long An
+    "long an": "Long An",
+    # Other Vietnam provinces
+    "an giang": "An Giang",
+    "bình thuận": "Binh Thuan",
+    "binh thuan": "Binh Thuan",
+    "cà mau": "Ca Mau",
+    "ca mau": "Ca Mau",
+    "cần thơ": "Can Tho",
+    "can tho": "Can Tho",
+    "đắk lắk": "Dak Lak",
+    "dak lak": "Dak Lak",
+    "đắk nông": "Dak Nong",
+    "đăk nông": "Dak Nong",
+    "dak nong": "Dak Nong",
+    "đồng tháp": "Dong Thap",
+    "dong thap": "Dong Thap",
+    "gia lai": "Gia Lai",
+    "lào cai": "Lao Cai",
+    "lao cai": "Lao Cai",
+    "ninh thuận": "Ninh Thuan",
+    "ninh thuan": "Ninh Thuan",
+    "phú yên": "Phu Yen",
+    "phu yen": "Phu Yen",
+    "quảng ngãi": "Quang Ngai",
+    "quang ngai": "Quang Ngai",
+    "quảng trị": "Quang Tri",
+    "quang tri": "Quang Tri",
+    "quảng nam": "Quang Nam",
+    "quang nam": "Quang Nam",
+    "tây ninh": "Tay Ninh",
+    "tay ninh": "Tay Ninh",
+    "vĩnh long": "Vinh Long",
+    "vinh long": "Vinh Long",
+}
+
+GARBAGE_CITIES = {
+    "adeut nua", "bloomington", "dunwoody", "krong ban lung", "krong bavet",
+    "krong siem reap", "naperville", "ocoee", "pech chreada", "phnom penh",
+    "saint-leonard", "senmonorom", "senmorrom", "spokane", "sre ambel",
+    "toledo", "winnipeg", "vui lòng chọn", "pech chreada", "ពេជ្រាដា", "ភូមិកង់រឡង់"
+}
+
+
+def _normalize_city_name(city_raw: str | None, fallback: str) -> str:
+    """Normalize a raw city name into a clean, canonical form."""
+    if not city_raw or not city_raw.strip():
+        return fallback
+    clean = city_raw.strip().lower()
+    
+    # Check exact mappings first
+    if clean in CITY_NORMALIZATION:
+        return CITY_NORMALIZATION[clean]
+    
+    # Try substring matches for main destinations
+    if "vũng tàu" in clean or "vung tau" in clean or "bà rịa" in clean:
+        return "Vung Tau"
+    if "hồ chí minh" in clean or "ho chi minh" in clean or "sài gòn" in clean or "sai gon" in clean:
+        return "Ho Chi Minh City"
+    if "đà nẵng" in clean or "da nang" in clean:
+        return "Da Nang"
+    if "đà lạt" in clean or "da lat" in clean or "lâm đồng" in clean or "lam dong" in clean:
+        return "Da Lat"
+    if "nha trang" in clean or "khánh hòa" in clean or "khanh hoa" in clean:
+        return "Nha Trang"
+    if "hà nội" in clean or "ha noi" in clean:
+        return "Hanoi"
+    if "huế" in clean or "hue" in clean:
+        return "Hue"
+        
+    return city_raw.strip()
+
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
+
+def _sanitize_str(val: str | None) -> str:
+    """Strip null bytes (\x00) that PostgreSQL TEXT columns cannot store.
+
+    Google Maps scraper sometimes embeds Unicode null escapes in review
+    descriptions and other text fields. asyncpg raises
+    UntranslatableCharacterError when any \u0000 reaches the wire.
+    """
+    if not val:
+        return ""
+    return val.replace("\x00", "")
+
+
+def _sanitize_row(row: dict) -> dict:
+    """Strip null bytes from every string value in a CSV row dict.
+
+    Called at row-read time so no null byte can leak into any downstream
+    parser (json.loads, re.split, etc.) regardless of which field holds it.
+    """
+    return {k: (v.replace("\x00", "") if isinstance(v, str) else v) for k, v in row.items()}
 
 def parse_images(raw: str) -> list[str]:
     """Tách chuỗi URLs ảnh ngăn cách bởi dấu phẩy hoặc JSON array."""
@@ -160,11 +301,26 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
 
     # --- Address & City ---
     complete_address = parse_complete_address(row.get("complete_address", ""))
-    city = (
+    
+    # Skip foreign country venues if specified
+    country = complete_address.get("country")
+    if country and country.strip().upper() != "VN":
+        return None
+        
+    city_raw = (
         complete_address.get("city")
         or row.get("tag_location")
         or city_override
     ).strip()
+    
+    if city_raw.lower() in GARBAGE_CITIES:
+        return None
+        
+    city = _normalize_city_name(city_raw, city_override)
+    
+    if city.lower() in GARBAGE_CITIES:
+        return None
+
     district = (
         complete_address.get("borough")
         or complete_address.get("state")
@@ -173,7 +329,6 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
     street = (complete_address.get("street") or "").strip()
     address_parts = [p for p in [street, city] if p]
     address = row.get("address") or ", ".join(address_parts) or city_override
-
     # --- Coordinates ---
     lat = safe_float(row.get("latitude"))
     lng = safe_float(row.get("longitude"))
@@ -220,24 +375,33 @@ def build_venue(row: dict, city_override: str) -> "Venue | None":
         except Exception:
             pass
             
-    # Bỏ các key trống
+    # Sanitize data_sources: serialize with ensure_ascii=True so any stray
+    # null bytes in nested strings become the literal text \u0000, then strip
+    # those 6-char sequences before re-parsing.  This covers any path the
+    # null byte might have taken through json.loads() earlier.
     data_sources = {k: v for k, v in data_sources.items() if v}
+    data_sources_json = json.dumps(data_sources, ensure_ascii=True)
+    data_sources_json = data_sources_json.replace("\\u0000", "")
+    try:
+        data_sources = json.loads(data_sources_json)
+    except Exception:
+        pass  # keep original dict if re-parse fails
 
     return Venue(
-        name=name,
-        name_en=name_en,
-        city=city,
-        district=district or None,
-        address=address,
+        name=_sanitize_str(name)[:255],
+        name_en=(_sanitize_str(name_en) or None) and _sanitize_str(name_en)[:255],
+        city=_sanitize_str(city)[:100],
+        district=(_sanitize_str(district) or None) and _sanitize_str(district)[:100],
+        address=_sanitize_str(address),
         latitude=lat,
         longitude=lng,
         avg_rating=avg_rating,
         price_per_person=price_per_person,
         review_count=0,
-        venue_types=venue_types,
-        amenities=amenities,
-        suitable_activities=suitable_activities,
-        image_urls=all_images,
+        venue_types=[_sanitize_str(t) for t in venue_types],
+        amenities=[_sanitize_str(a) for a in amenities],
+        suitable_activities=[_sanitize_str(s) for s in suitable_activities],
+        image_urls=[_sanitize_str(u) for u in all_images],
         data_sources=data_sources,
         data_quality_score=0.6,
         last_scraped_at=datetime.now(timezone.utc),
@@ -283,7 +447,7 @@ async def main():
             with open(csv_path, newline="", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    venue = build_venue(row, city_default)
+                    venue = build_venue(_sanitize_row(row), city_default)
                     if venue is None:
                         file_skipped += 1
                         continue

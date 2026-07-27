@@ -54,8 +54,12 @@ MAX_RETRIES = 4         # retry on 429 with exponential back-off
 
 def _build_description(venue: Venue) -> str:
     """Build rich text description for embedding."""
+    # Include English name so the embedding covers both VI and EN search queries.
+    name_str = venue.name
+    if venue.name_en:
+        name_str += f" ({venue.name_en})"
     parts = [
-        f"{venue.name} tại {venue.district or ''} {venue.city}.",
+        f"{name_str} tại {venue.district or ''} {venue.city}.",
         f"Sức chứa {venue.capacity_min}–{venue.capacity_max} người.",
     ]
     if venue.venue_types:
@@ -294,14 +298,21 @@ async def sync_venues(city_filter: str | None = None, dry_run: bool = False, cle
             payload = {
                 "venue_id": str(venue.id),
                 "name": venue.name,
+                "name_en": venue.name_en,
                 "city": venue.city,
                 "district": venue.district,
+                "address": venue.address,
                 "capacity_min": venue.capacity_min,
                 "capacity_max": venue.capacity_max,
                 "price_per_person": venue.price_per_person,
                 "venue_types": venue.venue_types or [],
                 "amenities": venue.amenities or [],
+                "suitable_activities": venue.suitable_activities or [],
                 "avg_rating": venue.avg_rating,
+                "review_count": venue.review_count,
+                "image_urls": venue.image_urls or [],
+                "is_partner": venue.is_partner,
+                "liteapi_hotel_id": venue.liteapi_hotel_id,
                 "data_quality_score": venue.data_quality_score,
             }
             if venue.latitude is not None and venue.longitude is not None:
