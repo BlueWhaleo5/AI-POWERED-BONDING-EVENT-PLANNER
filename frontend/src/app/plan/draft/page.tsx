@@ -153,6 +153,8 @@ function DraftPlanContent() {
           highlights: v.highlights || v.venue_types || [],
           rating: v.rating || v.avg_rating,
           source: v.source || "db",
+          venue_id: v.id,
+          map_link: v.data_sources?.google_maps_url,
         })
       }
     })
@@ -177,6 +179,8 @@ function DraftPlanContent() {
           description: item.description || item.suitable_for || "Gợi ý địa điểm/hoạt động tương đồng thay thế cho chuyến đi",
           highlights: [item.suitable_for || "Phù hợp teambuilding"].filter(Boolean),
           source: "ai",
+          venue_id: item.venue_id,
+          map_link: item.map_link,
         })
         }
       });
@@ -1132,14 +1136,29 @@ function DraftPlanContent() {
                                           <Input value={item.venue_name || ""} onChange={(e) => handleTimelineChange(dIdx, iIdx, 'venue_name', e.target.value)} />
                                         ) : (
                                           (() => {
+                                            // Prefer the item's own venue_id/map_link (set directly on
+                                            // every schedule entry now, not just the hotel) — older
+                                            // proposals generated before this existed fall back to
+                                            // matching against recommended_venues (which only ever
+                                            // covered the hotel), then to a Google Maps/search link.
                                             const matchingVenue = proposal.recommended_venues.find((v: any) => v.venue_name === item.venue_name);
-                                            return matchingVenue?.venue_id && !matchingVenue.not_in_database ? (
-                                              <Link href={`/venue/${matchingVenue.venue_id}`} target="_blank" className="text-primary hover:underline font-medium">
-                                                {item.venue_name}
-                                              </Link>
-                                            ) : (
-                                              item.venue_name || "-"
-                                            );
+                                            const venueId = item.venue_id || (matchingVenue && !matchingVenue.not_in_database ? matchingVenue.venue_id : null);
+                                            const externalLink = item.map_link || matchingVenue?.google_search_link;
+                                            if (venueId) {
+                                              return (
+                                                <Link href={`/venue/${venueId}`} target="_blank" className="text-primary hover:underline font-medium">
+                                                  {item.venue_name}
+                                                </Link>
+                                              );
+                                            }
+                                            if (externalLink) {
+                                              return (
+                                                <a href={externalLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+                                                  {item.venue_name}
+                                                </a>
+                                              );
+                                            }
+                                            return item.venue_name || "-";
                                           })()
                                         )}
                                       </TableCell>
@@ -1221,7 +1240,17 @@ function DraftPlanContent() {
                                   return (
                                     <div key={idx} className="bg-white dark:bg-slate-950 p-3.5 rounded-lg border border-gray-200/60 shadow-sm transition-all hover:border-primary/30 group">
                                       <div className="flex items-start justify-between gap-2 mb-1">
-                                        <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
+                                        {venue.venue_id ? (
+                                          <Link href={`/venue/${venue.venue_id}`} target="_blank" className="font-semibold text-primary hover:underline text-[13px] line-clamp-2 leading-snug">
+                                            {venue.name}
+                                          </Link>
+                                        ) : venue.map_link ? (
+                                          <a href={venue.map_link} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline text-[13px] line-clamp-2 leading-snug">
+                                            {venue.name}
+                                          </a>
+                                        ) : (
+                                          <div className="font-semibold text-gray-900 text-[13px] line-clamp-2 leading-snug">{venue.name}</div>
+                                        )}
                                         <button
                                           onClick={() => handleCopyVenueName(venue.name)}
                                           className="text-gray-400 hover:text-primary transition-colors flex-shrink-0 bg-gray-50 hover:bg-blue-50 p-1.5 rounded"
@@ -1764,15 +1793,30 @@ function DraftPlanContent() {
                 <div className="pt-0.5">
                   <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">{t("plan_draft.activity_venue")}</div>
                   {(() => {
+                    // selectedActivity is the same schedule item, so it carries
+                    // its own venue_id/map_link directly now — fall back to the
+                    // old recommended_venues name-match (hotel-only) for older
+                    // proposals generated before this existed.
                     const match = proposal?.recommended_venues?.find((v: any) => v.venue_name === selectedActivity.venue_name)
-                    return match?.venue_id && !match.not_in_database ? (
-                      <Link href={`/venue/${match.venue_id}`} target="_blank" className="text-primary font-semibold hover:underline flex items-center gap-1.5 text-[15px]">
-                        {selectedActivity.venue_name}
-                        <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-                      </Link>
-                    ) : (
-                      <div className="font-semibold text-gray-900 text-[15px]">{selectedActivity.venue_name}</div>
-                    )
+                    const venueId = selectedActivity.venue_id || (match && !match.not_in_database ? match.venue_id : null)
+                    const externalLink = selectedActivity.map_link || match?.google_search_link
+                    if (venueId) {
+                      return (
+                        <Link href={`/venue/${venueId}`} target="_blank" className="text-primary font-semibold hover:underline flex items-center gap-1.5 text-[15px]">
+                          {selectedActivity.venue_name}
+                          <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                        </Link>
+                      )
+                    }
+                    if (externalLink) {
+                      return (
+                        <a href={externalLink} target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline flex items-center gap-1.5 text-[15px]">
+                          {selectedActivity.venue_name}
+                          <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                        </a>
+                      )
+                    }
+                    return <div className="font-semibold text-gray-900 text-[15px]">{selectedActivity.venue_name}</div>
                   })()}
                 </div>
               </div>

@@ -128,6 +128,7 @@ CITY_NORMALIZATION = {
     "ninh thuận": "Ninh Thuan",
     "ninh thuan": "Ninh Thuan",
     "phú yên": "Phu Yen",
+    "phú yên province": "Phu Yen",
     "phu yen": "Phu Yen",
     "quảng ngãi": "Quang Ngai",
     "quang ngai": "Quang Ngai",

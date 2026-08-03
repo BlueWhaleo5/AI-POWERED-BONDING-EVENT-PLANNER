@@ -151,7 +151,7 @@ async def _check_venue_availability(venue_id: uuid.UUID, event_date: str) -> boo
 async def _run_proposal_generation(proposal_id: str) -> None:
     """Background coroutine: search venues + generate AI proposal content."""
     import uuid as _uuid
-    from app.services.venue.search import search_venues, VenueSearchRequest
+    from app.services.venue.search import search_venues, search_venues_by_type_pattern, VenueSearchRequest
     from app.services.ai.orchestrator import generate_proposal as _gen
     from app.schemas.schemas import InputMatrix
     import time
@@ -184,16 +184,62 @@ async def _run_proposal_generation(proposal_id: str) -> None:
             org = org_res.scalar_one_or_none()
             use_rerank = not (org and org.plan.value == "free")
 
-            search_req = VenueSearchRequest(
-                query=im.get("soft_requirements") or " ".join(im.get("objectives", [])),
-                city=im.get("city", "Ho Chi Minh City"),
-                capacity=im.get("team_size"),
-                max_price_per_person=budget_per_person,
-                use_rerank=use_rerank,
-                limit=15,  # Tăng limit để dự phòng trường hợp có địa điểm hết phòng
+            # Fetch venue candidates PER CATEGORY (hotel / restaurant / activity)
+            # instead of one blended top-N semantic search. A single ranked
+            # query sometimes surfaces only 1-2 categories in its top slots
+            # (e.g. mostly attractions, zero restaurants) — that starved the
+            # rule-based schedule builder of real restaurant names for entire
+            # trips, forcing every meal slot into the "no data" placeholder
+            # even though the DB actually has restaurants for the city; they
+            # just never ranked highly enough in the single blended query.
+            #
+            # The category fetch itself uses search_venues_by_type_pattern
+            # (substring match on venue_types), NOT the Qdrant-backed
+            # search_venues (exact match via MatchAny) — the real DB taxonomy
+            # has hundreds of cuisine/type-specific subtypes that suffix a
+            # base category (seafood_restaurant, resort_hotel, buddhist_temple,
+            # historical_landmark, ...) which an exact "restaurant"/"hotel"/
+            # "landmark" filter would silently miss almost entirely. Keyword
+            # lists here are kept in sync with the classification buckets in
+            # `_build_rule_based_proposal` (orchestrator.py).
+            base_query = im.get("soft_requirements") or " ".join(im.get("objectives", []))
+            city_val = im.get("city", "Ho Chi Minh City")
+
+            hotel_results, restaurant_results, activity_results = [
+                await search_venues_by_type_pattern(
+                    city=city_val, type_keywords=keywords, limit=limit, db=db,
+                    capacity=cap, max_price_per_person=budget_per_person,
+                )
+                for keywords, limit, cap in [
+                    (["hotel", "resort", "homestay"], 6, team_size),
+                    (["restaurant", "food_court", "eatery", "bistro", "buffet", "dining",
+                      "quan_an", "an_uong", "nha_hang"], 10, None),
+                    (["attraction", "entertainment", "amusement", "park", "beach", "tourist",
+                      "landmark", "museum", "zoo", "waterpark", "water_park", "cinema",
+                      "karaoke", "spa", "tour", "teambuilding", "outdoor", "adventure",
+                      "sightseeing", "recreation", "club", "temple", "pagoda", "church"], 8, None),
+                ]
+            ]
+            # Broad semantic safety net (query-relevance ranked, Qdrant-backed)
+            # in case category tags don't match the DB taxonomy at all for
+            # this city, or the query itself should influence which venues
+            # surface (e.g. soft_requirements mentioning a specific vibe).
+            general_results = await search_venues(
+                VenueSearchRequest(
+                    query=base_query, city=city_val, capacity=team_size,
+                    max_price_per_person=budget_per_person, use_rerank=use_rerank, limit=15,
+                ),
+                db,
             )
-            raw_venues = await search_venues(search_req, db)
-            
+
+            raw_venues = []
+            seen_ids = set()
+            for group in (hotel_results, restaurant_results, activity_results, general_results):
+                for r in group:
+                    if r.venue.id not in seen_ids:
+                        seen_ids.add(r.venue.id)
+                        raw_venues.append(r)
+
             # Kiểm tra tình trạng phòng (Availability Check)
             event_date = im.get("event_date")
             duration_days = im.get("duration_days") or 1
@@ -255,12 +301,16 @@ async def _run_proposal_generation(proposal_id: str) -> None:
                         logger.warning(f"Error checking real-time availability for {venue_obj.name}: {e}")
 
                 venues.append(v)
-                if len(venues) >= 5:
-                    break
-            
+                # No hard cap here anymore: raw_venues is already bounded by
+                # the per-category search limits above (hotel/restaurant/
+                # activity/general), and the rule-based schedule builder
+                # benefits from having the full category spread available —
+                # capping at 5 total used to be what threw away restaurant
+                # coverage in favor of whatever ranked highest overall.
+
             # Fallback nếu tất cả đều hết phòng
             if not venues and raw_venues:
-                venues = raw_venues[:5]
+                venues = raw_venues[:15]
 
             venues_dicts = [v.venue.model_dump() for v in venues]
 
@@ -1093,7 +1143,7 @@ async def smart_modify_proposal(
         raise HTTPException(status_code=400, detail="Chỉ có thể sửa đổi khi kế hoạch đã tạo xong")
 
     from app.services.ai.orchestrator import modify_proposal_smart
-    result_data = await modify_proposal_smart(proposal.content, req.user_request)
+    result_data = await modify_proposal_smart(proposal.content, req.user_request, proposal.input_matrix)
     
     # Save the updated proposal
     proposal.content = result_data["updated_proposal"]

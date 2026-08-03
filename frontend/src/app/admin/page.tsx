@@ -8,7 +8,7 @@ import {
   Users, FileText, MapPin, TrendingUp, ShieldCheck,
   Settings, RefreshCw, ChevronLeft, ChevronRight,
   Loader2, CheckCircle2, XCircle, Building2, Trash2,
-  ToggleLeft, ToggleRight, AlertTriangle, Crown, LifeBuoy
+  ToggleLeft, ToggleRight, AlertTriangle, Crown, LifeBuoy, Search
 } from "lucide-react";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -167,6 +167,7 @@ export default function AdminPage() {
   const [venuesTotal, setVenuesTotal] = useState(0);
   const [venuesPage, setVenuesPage] = useState(1);
   const [venuesLoading, setVenuesLoading] = useState(false);
+  const [venuesSearch, setVenuesSearch] = useState("");
 
   const [tickets, setTickets] = useState<TicketRow[]>([]);
   const [ticketsTotal, setTicketsTotal] = useState(0);
@@ -218,10 +219,11 @@ export default function AdminPage() {
   }, []);
 
   // Load venues
-  const loadVenues = useCallback(async (page = 1) => {
+  const loadVenues = useCallback(async (page = 1, search = "") => {
     setVenuesLoading(true);
     try {
-      const data = await adminFetch(`/venues?page=${page}&page_size=15`);
+      const qs = search ? `&search=${encodeURIComponent(search)}` : "";
+      const data = await adminFetch(`/venues?page=${page}&page_size=15${qs}`);
       setVenues(data.items);
       setVenuesTotal(data.total);
       setVenuesPage(page);
@@ -246,9 +248,17 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (activeTab === "users") loadUsers(1);
-    if (activeTab === "venues") loadVenues(1);
     if (activeTab === "tickets") loadTickets(1, ticketsStatusFilter);
-  }, [activeTab, loadUsers, loadVenues, loadTickets]);
+  }, [activeTab, loadUsers, loadTickets]);
+
+  // Debounced venue search — fires immediately when the tab opens or the
+  // search box is cleared, waits for typing to settle otherwise so every
+  // keystroke doesn't hit the API.
+  useEffect(() => {
+    if (activeTab !== "venues") return;
+    const timer = setTimeout(() => loadVenues(1, venuesSearch), venuesSearch ? 400 : 0);
+    return () => clearTimeout(timer);
+  }, [activeTab, venuesSearch, loadVenues]);
 
   // Change ticket status
   const changeTicketStatus = async (ticketId: string, newStatus: string) => {
@@ -652,7 +662,20 @@ export default function AdminPage() {
         {/* ── Venues Tab ────────────────────────────── */}
         {activeTab === "venues" && (
           <div>
-            <SectionHeader title={`Quản lý Venues (${venuesTotal})`} icon={MapPin} />
+            <div className="flex items-center justify-between mb-4 gap-3">
+              <SectionHeader title={`Quản lý Venues (${venuesTotal})`} icon={MapPin} />
+              <div className="relative w-64">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  id="venues-search"
+                  type="text"
+                  value={venuesSearch}
+                  onChange={e => setVenuesSearch(e.target.value)}
+                  placeholder="Tìm theo tên, thành phố, địa chỉ..."
+                  className="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                />
+              </div>
+            </div>
             {venuesLoading ? (
               <div className="flex items-center justify-center h-48">
                 <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
@@ -669,6 +692,13 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
+                      {venues.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                            {venuesSearch ? `Không tìm thấy venue nào khớp với "${venuesSearch}".` : "Chưa có venue nào."}
+                          </td>
+                        </tr>
+                      )}
                       {venues.map(v => (
                         <tr key={v.id} className="hover:bg-slate-50 transition-colors">
                           <td className="px-4 py-3 font-medium text-slate-800 max-w-[200px] truncate">{v.name}</td>
@@ -710,8 +740,8 @@ export default function AdminPage() {
                   page={venuesPage}
                   total={venuesTotal}
                   pageSize={15}
-                  onPrev={() => loadVenues(venuesPage - 1)}
-                  onNext={() => loadVenues(venuesPage + 1)}
+                  onPrev={() => loadVenues(venuesPage - 1, venuesSearch)}
+                  onNext={() => loadVenues(venuesPage + 1, venuesSearch)}
                 />
               </div>
             )}

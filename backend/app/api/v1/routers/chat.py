@@ -210,6 +210,45 @@ async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request
     return visible_reply
 
 
+_AI_OVERLOAD_MSG = (
+    "Xin lỗi, trợ lý AI đang quá tải nên chưa thể trả lời ngay lúc này. "
+    "Mình đã ghi nhận câu hỏi của bạn và đội ngũ Bonding sẽ phản hồi sớm nhất — "
+    "bạn cũng có thể thử lại sau vài phút."
+)
+
+
+async def _fallback_chat_reply(payload: "ChatMessage", request: Request) -> str:
+    """Both Gemini and Groq failed (quota/rate limit/outage) — rather than
+    surfacing a raw technical error in the chat bubble, log the user's
+    unanswered question as a support ticket (best-effort, same pattern as
+    `_extract_and_create_ticket`'s forced-cutoff path) and tell them plainly
+    what happened, so they're never just left staring at an error."""
+    try:
+        from app.db.session import AsyncSessionLocal
+        from app.models.models import SupportTicket
+
+        transcript = "\n".join(
+            f"{'Người dùng' if t.get('role') == 'user' else 'Bondy'}: {t.get('content', '')}"
+            for t in payload.history
+        )
+        transcript += f"\nNgười dùng: {payload.message}"
+
+        user_id = await _identify_user_id(request)
+        async with AsyncSessionLocal() as db:
+            ticket = SupportTicket(
+                summary=("[AI quá tải] " + payload.message.strip())[:255],
+                description=transcript.strip(),
+                page_context=_friendly_page_context(payload.context),
+                user_id=uuid.UUID(user_id) if user_id else None,
+            )
+            db.add(ticket)
+            await db.commit()
+    except Exception:
+        logger.exception("Failed to create fallback support ticket after AI outage")
+
+    return _AI_OVERLOAD_MSG
+
+
 class ChatMessage(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     context: Optional[str] = Field(default=None, max_length=500,
@@ -327,7 +366,6 @@ async def chat(payload: ChatMessage, request: Request):
             return ChatResponse(reply=reply, model_used=groq_model)
 
         except Exception as groq_err:
-            raise HTTPException(
-                status_code=503,
-                detail=f"AI service unavailable. Gemini: {str(gemini_err)[:100]}. Groq: {str(groq_err)[:100]}"
-            )
+            logger.warning(f"Both AI providers failed. Gemini: {str(gemini_err)[:200]}. Groq: {str(groq_err)[:200]}")
+            reply = await _fallback_chat_reply(payload, request)
+            return ChatResponse(reply=reply, model_used="fallback")

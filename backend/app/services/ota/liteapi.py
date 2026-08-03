@@ -370,11 +370,12 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
 
     city = input_matrix.get("city", "")
 
-    # The LLM is allowed to invent a venue name when our DB search comes up
-    # short (see PROPOSAL_TEMPLATE rule #6) — venue_id is null/absent in that
-    # case. Such venues get none of the DB/OTA enrichment below (no address,
-    # no booking link), so the UI must be told explicitly that this is an
-    # unverified suggestion rather than silently showing nothing / a broken
+    # The deterministic proposal builder (_build_rule_based_proposal in
+    # orchestrator.py) falls back to an honest "chưa có dữ liệu cụ thể"
+    # placeholder name when no DB venue matches — venue_id is null/absent in
+    # that case. Such venues get none of the DB/OTA enrichment below (no
+    # address, no booking link), so the UI must be told explicitly that this
+    # is an unverified suggestion rather than silently showing nothing / a broken
     # "/venue/<null>" link. Give it a Google search link as the only
     # reasonable way to actually find the place. Runs unconditionally
     # (doesn't need event_date) so it still applies even if the rest of this
@@ -468,12 +469,12 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                             
                             if available_rates:
                                 available_rates.sort(key=lambda x: x.price_vnd)
-                                
+
                                 for best_rate in available_rates:
                                     h_info = next((h for h in nearby_hotels if h.hotel_id == best_rate.hotel_id), None)
                                     if not h_info:
                                         continue
-                                        
+
                                     db_match_res = await db.execute(
                                         select(Venue).where(
                                             (Venue.liteapi_hotel_id == best_rate.hotel_id) |
@@ -481,54 +482,71 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                                         ).limit(1)
                                     )
                                     new_venue = db_match_res.scalar_one_or_none()
-                                    
+
+                                    old_name = rec_venue.get("venue_name")
+                                    price_val = int(best_rate.price_per_night_vnd) if best_rate.price_per_night_vnd else int(best_rate.price_vnd)
+
                                     if new_venue:
-                                        old_name = rec_venue.get("venue_name")
+                                        # Alternative already exists in our own catalog — swap in
+                                        # its DB record so address/photos/etc. stay populated.
                                         new_name = new_venue.name
-                                        
-                                        logger.info(f"Swapped fully booked hotel '{old_name}' with available hotel '{new_name}'")
-                                        
+                                        logger.info(f"Swapped fully booked hotel '{old_name}' with available hotel '{new_name}' (matched in local DB)")
+
                                         rec_venue["venue_id"] = str(new_venue.id)
-                                        rec_venue["venue_name"] = new_name
-                                        rec_venue["ota_available"] = True
-                                        
-                                        price_val = int(best_rate.price_per_night_vnd) if best_rate.price_per_night_vnd else int(best_rate.price_vnd)
-                                        rec_venue["ota_price"] = price_val
-                                        rec_venue["estimated_cost"] = price_val
-                                        rec_venue["price_note"] = f"{price_val:,} VNĐ / đêm"
-                                        
+                                        rec_venue["not_in_database"] = False
+                                        rec_venue["address"] = new_venue.address or h_info.address
+
                                         if not new_venue.liteapi_hotel_id:
                                             new_venue.liteapi_hotel_id = best_rate.hotel_id
                                             new_venue.ota_last_synced_at = datetime.now(timezone.utc)
                                             await db.commit()
-                                            
-                                        # Update schedule names
-                                        if old_name:
-                                            for day in content.get("schedule", []):
-                                                for item in day.get("timeline", []):
-                                                    if item.get("venue_name") == old_name:
-                                                        item["venue_name"] = new_name
-                                                    if old_name.lower() in item.get("activity", "").lower():
-                                                        item["activity"] = item["activity"].replace(old_name, new_name)
-                                                        
-                                        # Resolve direct URL for new hotel
-                                        new_direct_url = await resolve_booking_url(new_name)
-                                        rec_venue["booking_link"] = build_booking_link(
-                                            hotel_id=best_rate.hotel_id,
-                                            hotel_name=new_name,
-                                            checkin=checkin,
-                                            checkout=checkout,
-                                            adults=2,
-                                            base_url=new_direct_url
-                                        )
-                                        # The "fallback fields" block below is skipped for
-                                        # swapped venues (see `continue` after this loop), so
-                                        # set google_search_link here to keep parity with
-                                        # non-swapped hotel venues.
-                                        rec_venue["google_search_link"] = f"https://www.google.com/search?q={new_name.replace(' ', '+')}"
+                                    else:
+                                        # Not yet in our own Venue catalog, but the OTA confirms
+                                        # it's a real, bookable property with rooms available —
+                                        # surface it anyway instead of giving up and leaving the
+                                        # sold-out hotel in the proposal (the previous behavior
+                                        # here silently skipped any candidate not already in our DB).
+                                        new_name = h_info.name
+                                        logger.info(f"Swapped fully booked hotel '{old_name}' with available hotel '{new_name}' (from OTA, not yet in local DB)")
 
-                                        swapped = True
-                                        break
+                                        rec_venue["venue_id"] = None
+                                        rec_venue["not_in_database"] = True
+                                        rec_venue["address"] = h_info.address
+
+                                    rec_venue["venue_name"] = new_name
+                                    rec_venue["ota_supported"] = True
+                                    rec_venue["ota_available"] = True
+                                    rec_venue["ota_price"] = price_val
+                                    rec_venue["estimated_cost"] = price_val
+                                    rec_venue["price_note"] = f"{price_val:,} VNĐ / đêm"
+
+                                    # Update schedule names
+                                    if old_name:
+                                        for day in content.get("schedule", []):
+                                            for item in day.get("timeline", []):
+                                                if item.get("venue_name") == old_name:
+                                                    item["venue_name"] = new_name
+                                                if old_name.lower() in item.get("activity", "").lower():
+                                                    item["activity"] = item["activity"].replace(old_name, new_name)
+
+                                    # Resolve direct URL for new hotel
+                                    new_direct_url = await resolve_booking_url(new_name)
+                                    rec_venue["booking_link"] = build_booking_link(
+                                        hotel_id=best_rate.hotel_id,
+                                        hotel_name=new_name,
+                                        checkin=checkin,
+                                        checkout=checkout,
+                                        adults=2,
+                                        base_url=new_direct_url
+                                    )
+                                    # The "fallback fields" block below is skipped for
+                                    # swapped venues (see `continue` after this loop), so
+                                    # set google_search_link here to keep parity with
+                                    # non-swapped hotel venues.
+                                    rec_venue["google_search_link"] = f"https://www.google.com/search?q={new_name.replace(' ', '+')}"
+
+                                    swapped = True
+                                    break
                                         
                 if swapped:
                     # Proceed to next recommeded venue

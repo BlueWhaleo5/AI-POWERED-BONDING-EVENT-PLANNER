@@ -337,10 +337,11 @@ async def list_venues(
     page_size: int = 20,
     city: str | None = None,
     is_partner: bool | None = None,
+    search: str | None = None,
     _: User = Depends(require_admin),
 ):
-    """Danh sách venues với filter theo city và is_partner."""
-    from sqlalchemy import select, func, and_
+    """Danh sách venues với filter theo city, is_partner, và search (tên/thành phố/địa chỉ)."""
+    from sqlalchemy import select, func, and_, or_
     from app.db.session import AsyncSessionLocal
     from app.models.models import Venue
 
@@ -350,6 +351,13 @@ async def list_venues(
             conditions.append(Venue.city == city)
         if is_partner is not None:
             conditions.append(Venue.is_partner == is_partner)
+        if search:
+            pattern = f"%{search.strip()}%"
+            conditions.append(or_(
+                Venue.name.ilike(pattern),
+                Venue.city.ilike(pattern),
+                Venue.address.ilike(pattern),
+            ))
 
         base_q = select(Venue)
         if conditions:

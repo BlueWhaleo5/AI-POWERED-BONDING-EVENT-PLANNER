@@ -3,6 +3,7 @@ Venue Search Service using Qdrant + Gemini Embedding (Free)
 Optionally reranks results with Cohere Rerank v3 for better precision.
 """
 import uuid
+import random
 import unicodedata
 import logging
 import google.generativeai as genai
@@ -12,7 +13,7 @@ from qdrant_client.models import (
     GeoPoint, ShardKeySelector,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, or_, func
 from app.core.config import get_settings
 from app.models.models import Venue
 from app.schemas.schemas import VenueSearchRequest, VenueSearchResult, VenueResponse
@@ -22,6 +23,16 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 genai.configure(api_key=settings.GOOGLE_API_KEY)
+
+# Venue.capacity_min/capacity_max schema defaults (see models.py). Every
+# venue currently in the DB has exactly these values — capacity data was
+# never actually populated by the scraper/import — so enforcing them as a
+# real range would silently exclude EVERY venue for any requested capacity
+# outside [10, 500] (most commonly: any small team under 10 people, a very
+# common case for trainings/leadership offsites). Treated as "unknown,
+# don't filter on it" everywhere capacity is checked in this module.
+_CAPACITY_MIN_DEFAULT = 10
+_CAPACITY_MAX_DEFAULT = 500
 
 # Map Vietnamese city names (with or without diacritics) → canonical DB value
 _CITY_ALIASES: dict[str, str] = {
@@ -64,6 +75,20 @@ _CITY_ALIASES: dict[str, str] = {
     "lâm đồng": "Da Lat",
     "lam dong": "Da Lat",
 }
+
+
+def _weighted_sample_without_replacement(items: list, weights: list[float], k: int) -> list:
+    """
+    Efraimidis-Spirakis weighted random sampling without replacement:
+    higher-weight items are more likely to be picked, but not guaranteed —
+    unlike a plain top-k slice, which is fully deterministic for identical
+    inputs (see search_venues below for why that determinism was a problem).
+    """
+    if k >= len(items):
+        return list(items)
+    keyed = [(random.random() ** (1.0 / max(w, 1e-6)), item) for item, w in zip(items, weights)]
+    keyed.sort(key=lambda x: x[0], reverse=True)
+    return [item for _, item in keyed[:k]]
 
 
 def _normalize_city(city: str) -> str:
@@ -211,18 +236,27 @@ async def search_venues(
         if request.amenities:
             conditions.append(Venue.amenities.op("&&")(request.amenities))
 
-        db_stmt = select(Venue).where(*conditions).limit(request.limit)
+        # Pull a wider pool than needed and randomly sample down — a bare
+        # `.limit(request.limit)` with no ORDER BY returns rows in a stable
+        # (effectively insertion) order, so it would always hand back the
+        # same venues on every call, same determinism problem as the
+        # Qdrant path above.
+        pool_limit = max(request.limit * 3, 15)
+        db_stmt = select(Venue).where(*conditions).limit(pool_limit)
         fallback_res = await db.execute(db_stmt)
-        fallback_venues = fallback_res.scalars().all()
+        fallback_venues = list(fallback_res.scalars().all())
 
         # If strict amenities match returns 0, try without strict array overlap to be resilient
         if not fallback_venues and request.amenities:
             fallback_stmt = select(Venue).where(
                 Venue.city == city,
                 (Venue.venue_types.op("&&")(request.venue_types)) if request.venue_types else True
-            ).limit(request.limit)
+            ).limit(pool_limit)
             fallback_res = await db.execute(fallback_stmt)
-            fallback_venues = fallback_res.scalars().all()
+            fallback_venues = list(fallback_res.scalars().all())
+
+        if len(fallback_venues) > request.limit:
+            fallback_venues = random.sample(fallback_venues, request.limit)
 
         return [
             VenueSearchResult(
@@ -236,18 +270,36 @@ async def search_venues(
         logger.warning(f"Qdrant returned 0 results for '{query_text}'. Falling back to DB.")
         return await _db_fallback()
 
-    # Filter by capacity
+    # Filter by capacity — see _CAPACITY_MIN_DEFAULT/_CAPACITY_MAX_DEFAULT for
+    # why the schema-default sentinel values are treated as "unknown, don't
+    # filter on it" rather than a genuine constraint.
     if request.capacity:
         results = [
             r for r in results
-            if r.payload.get("capacity_min", 0) <= request.capacity <= r.payload.get("capacity_max", 9999)
+            if (r.payload.get("capacity_min", 0) in (0, _CAPACITY_MIN_DEFAULT) or r.payload.get("capacity_min", 0) <= request.capacity)
+            and (r.payload.get("capacity_max", 9999) in (9999, _CAPACITY_MAX_DEFAULT) or r.payload.get("capacity_max", 9999) >= request.capacity)
         ]
 
     # ── Cohere Rerank (Pro-plan perk, optional, graceful fallback) ───────────
+    # Rerank the whole candidate pool (not just top `limit`) so the diversity
+    # sampling below has a meaningfully-scored pool to draw from.
     if request.use_rerank:
-        results = await _rerank_with_cohere(query_text, results, request.limit)
-    else:
-        results = results[:request.limit]
+        results = await _rerank_with_cohere(query_text, results, len(results))
+
+    # ── Diversify the final selection ─────────────────────────────────────
+    # A plain "top N by score" slice is fully deterministic: for the same (or
+    # similar) city/team_size/budget query, the embedding and ranking come out
+    # the same every time, so the #1-ranked venue — e.g. one specific hotel —
+    # gets recommended in every proposal. Weighted random sampling still
+    # favors higher-ranked results but doesn't guarantee the identical set
+    # run after run, so other good venues in the DB actually get surfaced.
+    pool_size = min(len(results), max(request.limit * 3, 10))
+    pool = results[:pool_size]
+    weights = [1.0 / (i + 1) for i in range(len(pool))]  # rank-based: #1 favored, not guaranteed
+    sampled = _weighted_sample_without_replacement(pool, weights, request.limit)
+    sampled_ids = {id(r) for r in sampled}
+    # Keep the sampled subset in relevance order for a sensible display order
+    results = [r for r in pool if id(r) in sampled_ids]
 
     # Enrich with full data from PostgreSQL (skip any malformed/legacy points
     # missing a valid venue_id instead of crashing the whole search)
@@ -289,6 +341,70 @@ async def search_venues(
         return await _db_fallback()
 
     return search_results
+
+
+async def search_venues_by_type_pattern(
+    city: str,
+    type_keywords: list[str],
+    limit: int,
+    db: AsyncSession,
+    capacity: int | None = None,
+    max_price_per_person: float | None = None,
+) -> list[VenueSearchResult]:
+    """
+    Category-scoped venue lookup via SUBSTRING match on venue_types,
+    bypassing Qdrant entirely.
+
+    Qdrant's venue_types filter (MatchAny, used in `search_venues` above)
+    only does EXACT value matching against array elements. The real DB
+    taxonomy (Google-Places-style tags) has hundreds of cuisine/type-specific
+    subtypes that all suffix a base category — e.g. "seafood_restaurant",
+    "vietnamese_restaurant", "pho_restaurant", "resort_hotel",
+    "historical_landmark", "buddhist_temple" — which an exact "restaurant"/
+    "hotel"/"landmark" filter silently misses entirely, even though those
+    are exactly the venues callers mean when they ask for that category.
+    Substring matching against a handful of category root words correctly
+    catches all of those variants without needing to enumerate every one.
+    """
+    city_norm = _normalize_city(city)
+    pattern_clause = or_(*[
+        func.array_to_string(Venue.venue_types, ",").ilike(f"%{kw}%")
+        for kw in type_keywords
+    ])
+    conditions = [Venue.city == city_norm, pattern_clause]
+    if capacity:
+        # See _CAPACITY_MIN_DEFAULT/_CAPACITY_MAX_DEFAULT — the schema
+        # default is treated as "unknown", not a real constraint, so it
+        # never excludes a venue on its own.
+        conditions.append(or_(Venue.capacity_min <= capacity, Venue.capacity_min == _CAPACITY_MIN_DEFAULT))
+        conditions.append(or_(Venue.capacity_max >= capacity, Venue.capacity_max == _CAPACITY_MAX_DEFAULT))
+    if max_price_per_person:
+        conditions.append(
+            (Venue.price_per_person == None) | (Venue.price_per_person <= max_price_per_person)  # noqa: E711
+        )
+
+    # Fetch a wider pool than requested, ordered by quality, then weighted-
+    # sample down to `limit` — a plain "ORDER BY quality DESC LIMIT N" would
+    # be fully deterministic, so every proposal generated for the same city
+    # would always get handed the exact same top-scored hotel/restaurant/
+    # activity every single time (the "AI always recommends the same venue"
+    # complaint this was already fixed for in search_venues above — this
+    # function needs the identical fix, not just the identical bug).
+    pool_size = max(limit * 3, 15)
+    stmt = (
+        select(Venue)
+        .where(*conditions)
+        .order_by(Venue.data_quality_score.desc(), Venue.avg_rating.desc().nulls_last())
+        .limit(pool_size)
+    )
+    result = await db.execute(stmt)
+    pool = list(result.scalars().all())
+    weights = [1.0 / (i + 1) for i in range(len(pool))]  # rank-based: top-scored favored, not guaranteed
+    sampled = _weighted_sample_without_replacement(pool, weights, limit)
+    return [
+        VenueSearchResult(venue=VenueResponse.model_validate(v), relevance_score=1.0)
+        for v in sampled
+    ]
 
 
 async def _rerank_with_cohere(query: str, results: list, limit: int) -> list:
