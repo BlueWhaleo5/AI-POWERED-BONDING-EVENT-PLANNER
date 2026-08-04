@@ -5,6 +5,7 @@ Queue: ai (isolated from embedding tasks to avoid resource contention)
 Run worker: celery -A app.workers.celery_app worker -Q ai --loglevel=info
 """
 import asyncio
+import logging
 import time
 import uuid
 from sqlalchemy import select
@@ -12,6 +13,13 @@ from sqlalchemy import select
 from app.workers.celery_app import celery_app
 from app.db.session import AsyncSessionLocal
 from app.models.models import Proposal
+
+logger = logging.getLogger(__name__)
+
+
+class _ProposalNotFound(Exception):
+    """Marker so the outer handler can fail fast instead of retrying — the
+    row being gone isn't a transient error retrying would ever fix."""
 
 
 @celery_app.task(
@@ -37,7 +45,7 @@ def generate_proposal_task(self, proposal_id: str) -> dict:
             )
             proposal = result.scalar_one_or_none()
             if not proposal:
-                return {"error": f"Proposal {proposal_id} not found"}
+                raise _ProposalNotFound(proposal_id)
 
             try:
                 proposal.status = "processing"
@@ -98,8 +106,15 @@ def generate_proposal_task(self, proposal_id: str) -> dict:
 
     try:
         return asyncio.run(_run())
+    except _ProposalNotFound:
+        logger.error(f"generate_proposal_task: proposal {proposal_id} not found — giving up, no retry")
+        return {"status": "failed", "proposal_id": proposal_id, "error": "proposal not found"}
     except Exception as exc:
-        try:
-            raise self.retry(exc=exc)
-        except self.MaxRetriesExceededError:
+        # Task.retry(exc=exc) re-raises `exc` itself once retries are
+        # exhausted (it only raises MaxRetriesExceededError when `exc` is
+        # omitted) — checking the retry count ourselves is what actually
+        # distinguishes "reschedule" from "give up" here.
+        if self.request.retries >= self.max_retries:
+            logger.error(f"generate_proposal_task: proposal {proposal_id} failed after {self.max_retries} retries: {exc}")
             return {"status": "failed", "proposal_id": proposal_id, "error": str(exc)}
+        raise self.retry(exc=exc)

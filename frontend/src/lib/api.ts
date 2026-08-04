@@ -94,13 +94,17 @@ export async function register(
   email: string,
   password: string,
   fullName: string,
-  orgName: string
+  orgName: string,
+  inviteToken?: string
 ) {
   const res = await fetch(`${API_BASE_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ email, password, full_name: fullName, org_name: orgName }),
+    body: JSON.stringify({
+      email, password, full_name: fullName, org_name: orgName,
+      invite_token: inviteToken || undefined,
+    }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -128,6 +132,25 @@ export async function fetchMe() {
   });
   if (!res.ok) throw new Error("NOT_AUTHENTICATED");
   return res.json();
+}
+
+/**
+ * Short-lived token used to authenticate the Socket.IO workspace connection
+ * (see useWorkspace) — the WS handshake hits the backend directly, not
+ * through this proxy, so it can't rely on the httpOnly cookie the way a
+ * normal fetch() here does.
+ */
+export async function getWsToken(): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/ws-token`, {
+      credentials: "include",
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.ws_token ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getAlgorithmicVenueSuggestions(
@@ -246,10 +269,10 @@ export async function generateProposal(inputMatrix: any) {
   return res.json();
 }
 
-export async function updateProposal(id: string, content: any) {
+export async function updateProposal(id: string, content: any, expectedUpdatedAt?: string) {
   const res = await apiFetch(`${API_BASE_URL}/proposals/${id}`, {
     method: "PUT",
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ content, expected_updated_at: expectedUpdatedAt || undefined }),
   });
   return res.json();
 }

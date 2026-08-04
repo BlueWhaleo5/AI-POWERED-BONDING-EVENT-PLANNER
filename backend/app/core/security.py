@@ -22,7 +22,13 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return _bcrypt.checkpw(plain.encode(), hashed.encode())
+    plain_bytes = plain.encode()
+    if len(plain_bytes) > 72:
+        # bcrypt raises ValueError past 72 bytes instead of just returning
+        # False — a login attempt with an oversized password (client bug,
+        # scripted probing, etc.) must not crash the request with a 500.
+        return False
+    return _bcrypt.checkpw(plain_bytes, hashed.encode())
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:

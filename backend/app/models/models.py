@@ -79,6 +79,11 @@ class Organization(Base):
     stripe_subscription_id: Mapped[str | None] = mapped_column(String(255))
     # When the current billing period ends (UTC). Used to gate Pro features.
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Last MoMo transId successfully applied to this org (see payments.py:
+    # momo_ipn). MoMo retries IPN delivery when it doesn't get a fast 200, so
+    # this guards against a replayed/duplicate delivery of the same payment
+    # extending current_period_end twice.
+    last_momo_trans_id: Mapped[str | None] = mapped_column(String(64))
 
     users: Mapped[list["User"]] = relationship("User", back_populates="organization")
     proposals: Mapped[list["Proposal"]] = relationship("Proposal", back_populates="organization")
@@ -106,6 +111,13 @@ class User(Base):
     # accounts, or change other users' platform_role.
     platform_role: Mapped[PlatformRole] = mapped_column(SAEnum(PlatformRole), default=PlatformRole.member, server_default="member")
     is_banned: Mapped[bool] = mapped_column(default=False, server_default="false")
+    # Single-use claim token for placeholder accounts (role=viewer,
+    # full_name==email) created by set_co_editor when inviting someone by
+    # email who doesn't have an account yet. Registering as that email only
+    # upgrades the placeholder if the request presents this exact token —
+    # without it, anyone who learns/guesses an invited email could otherwise
+    # register first and hijack the invite. Cleared (set to None) once used.
+    invite_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # Extended profile
     phone: Mapped[str | None] = mapped_column(String(20))
     city: Mapped[str | None] = mapped_column(String(100))
@@ -308,6 +320,9 @@ class VoteSession(Base):
 
 class VoteResponse(Base):
     __tablename__ = "vote_responses"
+    __table_args__ = (
+        UniqueConstraint("session_id", "voter_name", name="uq_vote_response_session_voter"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vote_sessions.id", ondelete="CASCADE"))

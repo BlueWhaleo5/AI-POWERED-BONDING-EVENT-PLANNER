@@ -3,6 +3,7 @@ Venues API Router
 GET /venues/search — semantic search
 GET /venues/{id}   — venue detail
 """
+import logging
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,7 @@ from pydantic import BaseModel
 from app.services.venue.knowledge_base import get_deterministic_venue_suggestions
 
 router = APIRouter(prefix="/venues", tags=["Venues"])
+logger = logging.getLogger(__name__)
 
 
 class VenueSuggestionsRequest(BaseModel):
@@ -66,7 +68,11 @@ async def get_suggestions(
                     "source": "db",
                 })
     except Exception:
-        pass
+        # Falls through to knowledge-base-only results below (by design —
+        # this endpoint should degrade, not fail, if the DB hiccups), but a
+        # real DB outage must not look identical to "no venues matched" in
+        # the logs.
+        logger.exception(f"get_suggestions: DB venue lookup failed for city={request.city!r}")
 
     kb_results = get_deterministic_venue_suggestions(
         city=request.city,

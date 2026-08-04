@@ -18,8 +18,14 @@ Architecture:
   Redis Pub/Sub (broadcast across multiple server instances)
 """
 import logging
+import uuid
 import socketio
+from jose import jwt, JWTError
+from sqlalchemy import select
 from app.core.config import get_settings
+from app.core.security import ALGORITHM
+from app.db.session import AsyncSessionLocal
+from app.models.models import User, Proposal
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -81,6 +87,54 @@ socket_app = socketio.ASGIApp(sio, socketio_path="/ws/socket.io")
 # user should only be cleared once every socket has disconnected/left.
 _presence: dict[str, dict[str, dict]] = {}
 
+# sid → {"id": user_id, "name": display_name}, populated at connect() from the
+# short-lived token fetched via GET /auth/ws-token (see auth.py) — this is the
+# only trusted source of identity for workspace events; client-supplied
+# user_id/user_name in event payloads must never be trusted for anything
+# access-control-relevant (a socket client can send arbitrary JSON).
+_sid_identity: dict[str, dict] = {}
+
+# sid → workspace_id the socket was authorized to join (set in
+# on_join_workspace after the DB access check). Every subsequent workspace
+# event is scoped to this value so a client can't send an arbitrary
+# workspace_id it was never authorized for.
+_sid_workspace: dict[str, str] = {}
+
+
+async def _resolve_identity(token: str | None) -> dict | None:
+    """Decode the short-lived WS token and look up the user. None if invalid/missing."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+    except JWTError:
+        return None
+    if not user_id:
+        return None
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(User).where(User.id == user_id))
+        user = result.scalar_one_or_none()
+    if not user or user.is_banned:
+        return None
+    return {"id": str(user.id), "name": user.full_name or user.email}
+
+
+async def _authorize_workspace(user_id: str, workspace_id: str) -> bool:
+    """workspace_id is the Proposal id (see proposals.py: useWorkspace is keyed
+    by proposalId, not a separate Workspace row). Only the creator or the
+    designated co-editor may join — mirrors _require_editor in proposals.py."""
+    try:
+        proposal_uuid = uuid.UUID(workspace_id)
+    except (ValueError, AttributeError, TypeError):
+        return False
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Proposal).where(Proposal.id == proposal_uuid))
+        proposal = result.scalar_one_or_none()
+    if not proposal:
+        return False
+    return user_id in (str(proposal.created_by), str(proposal.co_editor_id))
+
 # Assign a color to each user in the room for visual differentiation
 _USER_COLORS = [
     "#10b981", "#3b82f6", "#f59e0b", "#ec4899",
@@ -99,13 +153,23 @@ def _get_user_color(workspace_id: str, user_id: str) -> str:
 # ── Event Handlers ────────────────────────────────────────────────────────────
 
 @sio.event
-async def connect(sid, environ):
-    logger.debug(f"Socket.IO client connected: {sid}")
+async def connect(sid, environ, auth=None):
+    """`auth` is the object the client passes to `io(url, { auth })` — here a
+    short-lived token from GET /auth/ws-token. Anonymous connections are still
+    allowed (needed for the public vote-session rooms below), just without a
+    resolved identity, which on_join_workspace requires."""
+    token = auth.get("token") if isinstance(auth, dict) else None
+    identity = await _resolve_identity(token)
+    if identity:
+        _sid_identity[sid] = identity
+    logger.debug(f"Socket.IO client connected: {sid} (authenticated={bool(identity)})")
 
 
 @sio.event
 async def disconnect(sid):
     """Clean up presence when client disconnects (only removing this socket)."""
+    _sid_identity.pop(sid, None)
+    _sid_workspace.pop(sid, None)
     for workspace_id, users in list(_presence.items()):
         for user_id, info in list(users.items()):
             sids = info.get("sids", set())
@@ -125,15 +189,24 @@ async def disconnect(sid):
 @sio.on("join_workspace")
 async def on_join_workspace(sid, data):
     """
-    data: { workspace_id, user_id, user_name }
-    Client joins the workspace room and gets current presence.
+    data: { workspace_id }
+    Client joins the workspace room and gets current presence. Identity comes
+    from the authenticated connection (_sid_identity), never from `data` —
+    a socket client can send arbitrary JSON, so user_id/user_name here would
+    otherwise let anyone spoof another user's presence.
     """
     workspace_id = data.get("workspace_id")
-    user_id = data.get("user_id")
-    user_name = data.get("user_name", "Ẩn danh")
+    identity = _sid_identity.get(sid)
 
-    if not workspace_id or not user_id:
+    if not workspace_id or not identity:
         return
+    if not await _authorize_workspace(identity["id"], workspace_id):
+        logger.warning(f"Rejected join_workspace: user {identity['id']} lacks access to proposal {workspace_id}")
+        return
+
+    user_id = identity["id"]
+    user_name = identity["name"]
+    _sid_workspace[sid] = workspace_id
 
     await sio.enter_room(sid, workspace_id)
 
@@ -169,13 +242,27 @@ async def on_join_workspace(sid, data):
     logger.info(f"User {user_id} joined workspace {workspace_id}")
 
 
+def _verified_member(sid, data) -> str | None:
+    """Return the caller's verified user_id iff `data.workspace_id` matches the
+    workspace this sid was authorized into via on_join_workspace — otherwise
+    None, meaning the event should be dropped."""
+    workspace_id = data.get("workspace_id")
+    identity = _sid_identity.get(sid)
+    if not workspace_id or not identity or _sid_workspace.get(sid) != workspace_id:
+        return None
+    return identity["id"]
+
+
 @sio.on("leave_workspace")
 async def on_leave_workspace(sid, data):
-    """data: { workspace_id, user_id }"""
+    """data: { workspace_id }"""
+    user_id = _verified_member(sid, data)
+    if not user_id:
+        return
     workspace_id = data.get("workspace_id")
-    user_id = data.get("user_id")
 
     await sio.leave_room(sid, workspace_id)
+    _sid_workspace.pop(sid, None)
 
     if workspace_id in _presence and user_id in _presence[workspace_id]:
         sids = _presence[workspace_id][user_id].get("sids", set())
@@ -194,15 +281,18 @@ async def on_leave_workspace(sid, data):
 async def on_cell_lock(sid, data):
     """
     Optimistic lock: notify others a cell is being edited.
-    data: { workspace_id, cell_id, user_id }
+    data: { workspace_id, cell_id }
     """
+    user_id = _verified_member(sid, data)
+    if not user_id:
+        return
     workspace_id = data.get("workspace_id")
     await sio.emit(
         "cell_locked",
         {
             "cell_id": data.get("cell_id"),
-            "user_id": data.get("user_id"),
-            "color": _presence.get(workspace_id, {}).get(data.get("user_id"), {}).get("color", "#10b981"),
+            "user_id": user_id,
+            "color": _presence.get(workspace_id, {}).get(user_id, {}).get("color", "#10b981"),
         },
         room=workspace_id,
         skip_sid=sid,
@@ -211,10 +301,13 @@ async def on_cell_lock(sid, data):
 
 @sio.on("cell_unlock")
 async def on_cell_unlock(sid, data):
-    """data: { workspace_id, cell_id, user_id }"""
+    """data: { workspace_id, cell_id }"""
+    user_id = _verified_member(sid, data)
+    if not user_id:
+        return
     await sio.emit(
         "cell_unlocked",
-        {"cell_id": data.get("cell_id"), "user_id": data.get("user_id")},
+        {"cell_id": data.get("cell_id"), "user_id": user_id},
         room=data.get("workspace_id"),
         skip_sid=sid,
     )
@@ -224,16 +317,19 @@ async def on_cell_unlock(sid, data):
 async def on_cell_change(sid, data):
     """
     Broadcast a cell value change to all other users in the room.
-    data: { workspace_id, cell_id, value, user_id }
+    data: { workspace_id, cell_id, value }
     Does NOT persist — frontend still does optimistic updates + auto-save.
     """
+    user_id = _verified_member(sid, data)
+    if not user_id:
+        return
     workspace_id = data.get("workspace_id")
     await sio.emit(
         "cell_changed",
         {
             "cell_id": data.get("cell_id"),
             "value": data.get("value"),
-            "user_id": data.get("user_id"),
+            "user_id": user_id,
         },
         room=workspace_id,
         skip_sid=sid,  # Don't echo back to sender
@@ -244,10 +340,12 @@ async def on_cell_change(sid, data):
 async def on_cursor_move(sid, data):
     """
     Lightweight presence: user is looking at a section.
-    data: { workspace_id, section, user_id }
+    data: { workspace_id, section }
     """
+    user_id = _verified_member(sid, data)
+    if not user_id:
+        return
     workspace_id = data.get("workspace_id")
-    user_id = data.get("user_id")
     section = data.get("section")
 
     if workspace_id in _presence and user_id in _presence[workspace_id]:

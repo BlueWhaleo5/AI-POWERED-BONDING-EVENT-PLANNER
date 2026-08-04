@@ -140,6 +140,14 @@ CITY_NORMALIZATION = {
     "tay ninh": "Tay Ninh",
     "vĩnh long": "Vinh Long",
     "vinh long": "Vinh Long",
+    # Kien Giang — missing entirely before, so every casing/diacritic variant
+    # Google's geocoder returns ("Kien Giang", "Kiên Giang", "kiên giang",
+    # "tỉnh Kiên Giang", "Kien Giang Province", ...) was passing through
+    # unnormalized as a distinct literal city value, fragmenting search.
+    "kien giang": "Kien Giang",
+    "kiên giang": "Kien Giang",
+    "tỉnh kiên giang": "Kien Giang",
+    "kien giang province": "Kien Giang",
 }
 
 GARBAGE_CITIES = {

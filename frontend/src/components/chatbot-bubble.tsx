@@ -63,6 +63,11 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
   const [unread, setUnread] = useState(0)
+  // Persists for the whole widget session (not derived from the 6-message
+  // history window sent to the backend, which can roll the ticket
+  // confirmation out of view in a long conversation) — see chat.py:
+  // ChatMessage.ticket_already_created / ChatResponse.ticket_created.
+  const [ticketCreated, setTicketCreated] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -79,8 +84,13 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
     }
   }, [messages, open])
 
-  const sendMessage = async () => {
-    const text = input.trim()
+  const sendMessage = async (overrideText?: string) => {
+    // Accepts an explicit override (used by the quick-suggestion buttons)
+    // instead of always reading the `input` state — a setInput() followed by
+    // setTimeout(sendMessage, ...) would otherwise fire against whatever
+    // `input` was captured in that stale closure (often still ""), silently
+    // no-opping instead of sending the suggested message.
+    const text = (overrideText ?? input).trim()
     if (!text || loading) return
 
     const userMsg: Message = { role: "user", content: text }
@@ -98,6 +108,7 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
           message: text,
           context: pageContext,
           history,
+          ticket_already_created: ticketCreated,
         }),
       })
 
@@ -109,6 +120,7 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
       const data = await res.json()
       const aiMsg: Message = { role: "assistant", content: data.reply }
       setMessages((prev) => [...prev, aiMsg])
+      if (data.ticket_created) setTicketCreated(true)
 
       if (!open) setUnread((n) => n + 1)
     } catch (err: any) {
@@ -217,7 +229,7 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
             ].map((s) => (
               <button
                 key={s}
-                onClick={() => { setInput(s); setTimeout(sendMessage, 50) }}
+                onClick={() => sendMessage(s)}
                 className="text-[11px] px-2.5 py-1 rounded-full border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
               >
                 {s}
@@ -239,7 +251,7 @@ export function ChatbotBubble({ pageContext }: { pageContext?: string }) {
               disabled={loading}
             />
             <button
-              onClick={sendMessage}
+              onClick={() => sendMessage()}
               disabled={!input.trim() || loading}
               className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center text-white hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex-shrink-0"
             >

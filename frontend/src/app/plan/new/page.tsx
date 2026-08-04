@@ -76,6 +76,12 @@ export default function NewPlanPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // useAuth's `user` comes from a react-query fetchMe() that's still
+    // pending until isLoading flips false — submitting in that window (e.g.
+    // a fresh page load where the user clicks fast) previously read a
+    // stale `user === null` and bounced an already-logged-in person to
+    // /login, losing everything they'd just filled in.
+    if (isLoading) return
     if (!user) { router.push("/login"); return }
     setLoading(true)
     setFreeLimitHit(false)
@@ -84,12 +90,14 @@ export default function NewPlanPage() {
       const teamSize = parseInt(formData.pax) || 1;
       const budgetTotal = parseBudget(formData.budget, budgetType, teamSize);
       if (teamSize > 10000) { alert(t("plan_new.error_pax_max")); setLoading(false); return; }
+      const durationDays = parseInt(formData.duration) || 1;
+      if (durationDays > 7) { alert(t("plan_new.error_duration_max")); setLoading(false); return; }
       const budgetPerPerson = budgetTotal / teamSize;
       if (budgetPerPerson < 500000) { alert(t("plan_new.error_budget_min")); setLoading(false); return; }
       const inputMatrix = {
         budget_total: budgetTotal,
         team_size: teamSize,
-        duration_days: parseInt(formData.duration) || 1,
+        duration_days: durationDays,
         city: formData.location || "Ho Chi Minh City",
         event_date: formData.eventDate || undefined,
         objectives: ["Gắn kết đội ngũ"],
@@ -225,7 +233,7 @@ export default function NewPlanPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="duration" className="font-semibold text-sm">{t("plan_new.duration_label")}</Label>
                   <Input
-                    id="duration" name="duration" type="number" placeholder={t("plan_new.duration_placeholder")} min="1" required
+                    id="duration" name="duration" type="number" placeholder={t("plan_new.duration_placeholder")} min="1" max="7" required
                     value={formData.duration} onChange={handleChange}
                     className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
                   />
@@ -285,7 +293,7 @@ export default function NewPlanPage() {
 
               <Button
                 className="w-full h-12 text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all mt-2 gap-2"
-                type="submit" disabled={loading}
+                type="submit" disabled={loading || isLoading}
               >
                 {loading ? (
                   <><Loader2 className="h-5 w-5 animate-spin" /> {t("plan_new.submit_loading")}</>

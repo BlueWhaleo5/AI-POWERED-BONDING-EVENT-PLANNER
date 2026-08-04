@@ -47,7 +47,7 @@ router = APIRouter(prefix="/payments", tags=["Payments"])
 
 MOMO_ENDPOINT_SANDBOX = "https://test-payment.momo.vn/v2/gateway/api/create"
 MOMO_ENDPOINT_PROD = "https://payment.momo.vn/v2/gateway/api/create"
-MOMO_PRO_MONTHLY_AMOUNT = "50000"  # VND, matches Stripe's 50.000₫/tháng
+MOMO_PRO_MONTHLY_AMOUNT = 50000  # VND, matches Stripe's 50.000₫/tháng — MoMo's API expects `amount` as a JSON number
 
 
 def _get_stripe():
@@ -91,8 +91,11 @@ async def create_checkout_session(
     if not org:
         raise HTTPException(status_code=404, detail="Organization không tồn tại")
 
-    # Check already subscribed
-    if org.plan == OrgPlan.pro and org.subscription_status == "active":
+    # Check already subscribed — must match every status _handle_stripe_event
+    # treats as "Pro" (checkout.session.completed / customer.subscription.updated
+    # both set plan=pro for "trialing" too), otherwise an org mid-trial slips
+    # through and can create a second Stripe subscription on the same customer.
+    if org.plan == OrgPlan.pro and org.subscription_status in ("active", "trialing"):
         raise HTTPException(status_code=400, detail="Tổ chức của bạn đã đang dùng gói Pro.")
 
     # Reuse existing Stripe customer or create new one
@@ -395,17 +398,28 @@ async def momo_ipn(request: Request):
             logger.error(f"MoMo IPN: could not decode extraData for order {body.get('orderId')}")
             return JSONResponse({"received": True})
 
+        trans_id = str(body.get("transId") or "")
+
         async with AsyncSessionLocal() as db:
             org_res = await db.execute(select(Organization).where(Organization.id == org_id))
             org = org_res.scalar_one_or_none()
             if org:
+                # MoMo retries IPN delivery when it doesn't get a fast 200 —
+                # without this check a replayed delivery of the same payment
+                # would extend current_period_end by another 30 days for free.
+                if trans_id and org.last_momo_trans_id == trans_id:
+                    logger.info(f"MoMo IPN duplicate delivery ignored for org {org_id} (transId={trans_id})")
+                    return JSONResponse({"received": True})
+
                 now = datetime.now(timezone.utc)
                 # Stack onto remaining time if they're paying early/renewing
                 # before expiry, instead of resetting the clock to "now + 30d".
-                base_time = org.current_period_end if (org.current_period_end and org.current_period_end > now) else now
+                base_time = org.current_period_end if (org.current_period_end and now < org.current_period_end) else now
                 org.plan = OrgPlan.pro
                 org.subscription_status = "active"
                 org.current_period_end = base_time + timedelta(days=30)
+                if trans_id:
+                    org.last_momo_trans_id = trans_id
                 await db.commit()
                 logger.info(f"Org {org_id} extended to Pro via MoMo (until {org.current_period_end})")
             else:

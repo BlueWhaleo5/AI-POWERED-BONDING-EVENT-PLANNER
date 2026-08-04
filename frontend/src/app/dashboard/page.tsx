@@ -92,6 +92,12 @@ export default function DashboardPage() {
   const canCreate = countData?.can_create !== false
   const usedSlots = countData?.count ?? 0
   const maxSlots = countData?.limit ?? null
+  // Free plan has two independent caps enforced by POST /proposals/generate:
+  // 5 stored in total AND 3 created per calendar month — `canCreate` above
+  // already reflects both, but showing only the stored count would hide
+  // *why* creation is blocked when it's actually the monthly cap that hit.
+  const monthlyUsed = countData?.monthly_count ?? null
+  const monthlyLimit = countData?.monthly_limit ?? null
   const firstName = user?.full_name?.split(" ").pop() || "bạn"
 
   return (
@@ -131,6 +137,11 @@ export default function DashboardPage() {
                       style={{ width: `${Math.min(100, (usedSlots / maxSlots) * 100)}%` }}
                     />
                   </div>
+                  {monthlyLimit != null && (
+                    <div className={`text-[11px] mt-1.5 ${monthlyUsed >= monthlyLimit ? "text-red-400" : "text-muted-foreground"}`}>
+                      {monthlyUsed}/{monthlyLimit} {t("dashboard.events_created_this_month")}
+                    </div>
+                  )}
                 </GlassCard>
               )}
 

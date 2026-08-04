@@ -374,7 +374,8 @@ function SubscriptionTab({ orgPlan }: { orgPlan: string }) {
             <div className="p-4 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl text-white">
               <Crown className="h-6 w-6 mb-2 opacity-80" />
               <div className="font-bold text-xl mb-1">Nâng cấp lên Pro</div>
-              <div className="text-3xl font-extrabold mb-3">299.000₫<span className="text-base font-normal opacity-80">/tháng</span></div>
+              {/* Must match pricing/page.tsx's PLANS[pro].price and backend MOMO_PRO_MONTHLY_AMOUNT/Stripe price */}
+              <div className="text-3xl font-extrabold mb-3">50.000₫<span className="text-base font-normal opacity-80">/tháng</span></div>
               <ul className="space-y-1.5 mb-5">
                 {["Không giới hạn kế hoạch", "Workspace cộng tác realtime", "Xuất PDF/Excel không giới hạn"].map(f => (
                   <li key={f} className="flex items-center gap-2 text-sm opacity-90">

@@ -46,6 +46,14 @@ function DraftPlanContent() {
   const [saving, setSaving] = useState(false)
   const [selectedActivity, setSelectedActivity] = useState<any>(null)
 
+  // Save-conflict detection: the editor has no field-level live merge (see
+  // useWorkspace's onCellChange — presence/cursor only for now), so instead
+  // of silently letting a second save clobber a first one, we track the
+  // `updated_at` we last loaded and warn before overwriting a newer save.
+  const [loadedUpdatedAt, setLoadedUpdatedAt] = useState<string | null>(null)
+  const [updateAvailable, setUpdateAvailable] = useState<{ updated_by_name: string; updated_at: string } | null>(null)
+  const [showConflictDialog, setShowConflictDialog] = useState(false)
+
   // Co-editor (chỉ creator được quản lý)
   const [coEditorEmail, setCoEditorEmail] = useState("")
   const [coEditorName, setCoEditorName] = useState("")
@@ -87,6 +95,13 @@ function DraftPlanContent() {
         description: t("plan_draft.toast_colleague_update_desc", { cellId }),
       })
     },
+    // Someone else saved this proposal — the local view has no live merge,
+    // so surface it as a dismissible banner instead of the user only
+    // finding out when their own save gets rejected as a conflict.
+    onProposalUpdated: (event) => {
+      if (event.updated_by_user_id === user?.id) return // our own save echoed back
+      setUpdateAvailable(event)
+    },
   })
 
   const handleTabChange = (tab: string) => {
@@ -101,7 +116,15 @@ function DraftPlanContent() {
     })
   }
 
-  // Set các tên địa điểm ĐÃ CÓ trong lịch trình hoặc danh sách đề xuất chính
+  // Set các tên địa điểm ĐÃ CÓ trong lịch trình hoặc danh sách đề xuất chính.
+  // Deliberately depends on `proposal.schedule`/`proposal.recommended_venues`
+  // (not the whole `proposal` object) — every setProposal() call creates a
+  // new top-level object even for edits that don't touch these fields (e.g.
+  // budget), but a shallow spread keeps the nested array references stable
+  // when they're untouched. Depending on the whole object would recompute
+  // (and return a brand-new Set, breaking referential equality) on every
+  // keystroke anywhere in the document, which the Explorer-fetch effect
+  // below is watching for changes on.
   const chosenVenueNames = useMemo(() => {
     const names = new Set<string>()
     if (proposal?.schedule) {
@@ -123,7 +146,7 @@ function DraftPlanContent() {
       })
     }
     return names
-  }, [proposal])
+  }, [proposal?.schedule, proposal?.recommended_venues])
 
   // Tổng hợp tất cả GỢI Ý BỔ SUNG (từ DB + AI activity_suggestions), LOẠI TRỪ các địa điểm đã có trong lịch trình
   const displaySuggestions = useMemo(() => {
@@ -253,7 +276,14 @@ function DraftPlanContent() {
     }, 200)
 
     return () => clearTimeout(delayDebounceFn)
-  }, [proposalInputMatrix, chosenVenueNames])
+    // explorerQuery is included so the fallback branch (searchVenues, used
+    // when the primary algorithmic endpoint returns nothing) re-queries as
+    // the user types instead of staying pinned to whichever query was
+    // active the last time this effect happened to re-run for another
+    // reason. The primary branch ignores it (filtering by query is done
+    // client-side in displaySuggestions), so this only adds a redundant
+    // "all" re-fetch in that case — debounced, so low cost.
+  }, [proposalInputMatrix, chosenVenueNames, explorerQuery])
 
   useEffect(() => {
     if (!proposalId) {
@@ -274,6 +304,8 @@ function DraftPlanContent() {
           setProposalInputMatrix(data.input_matrix)
           // Lưu created_by/co_editor_id để tính quyền chỉnh sửa
           setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+          setLoadedUpdatedAt(data.updated_at)
+          setUpdateAvailable(null)
           if (data.co_editor_id) {
             setCoEditorName(data.co_editor_email || data.co_editor_id)
           }
@@ -795,10 +827,14 @@ function DraftPlanContent() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      const res = await updateProposal(proposalId as string, proposal)
+      const res = await updateProposal(proposalId as string, proposal, loadedUpdatedAt || undefined)
       if (res && res.content) {
         setProposal(res.content)
       }
+      if (res && res.updated_at) {
+        setLoadedUpdatedAt(res.updated_at)
+      }
+      setUpdateAvailable(null) // we just saved, so we're the most recent version
       setIsEditing(false)
 
       const hasUnavailable = res.content?.recommended_venues?.some(
@@ -818,15 +854,47 @@ function DraftPlanContent() {
         })
       }
     } catch (err: any) {
-      toast({
-        title: t("plan_draft.toast_error"),
-        description: err.message || t("plan_draft.toast_plan_save_failed"),
-        variant: "destructive"
-      })
+      if (err.status === 409) {
+        // Someone else saved in the meantime — don't clobber their edit.
+        // Keep isEditing/local state intact so nothing is lost; the dialog
+        // offers a reload, after which the user can redo their change.
+        setShowConflictDialog(true)
+      } else {
+        toast({
+          title: t("plan_draft.toast_error"),
+          description: err.message || t("plan_draft.toast_plan_save_failed"),
+          variant: "destructive"
+        })
+      }
     } finally {
       setSaving(false)
     }
   }
+
+  const reloadProposal = useCallback(async () => {
+    if (!proposalId) return
+    try {
+      const data = await getProposal(proposalId)
+      if (data.status === "done") {
+        setProposal(data.content)
+        setProposalInputMatrix(data.input_matrix)
+        setProposalMeta({ id: data.id, created_by: data.created_by, co_editor_id: data.co_editor_id })
+        setLoadedUpdatedAt(data.updated_at)
+        if (data.co_editor_id) {
+          setCoEditorName(data.co_editor_email || data.co_editor_id)
+        }
+      }
+    } catch {
+      toast({
+        title: t("plan_draft.toast_error"),
+        description: t("plan_draft.error_load_failed"),
+        variant: "destructive"
+      })
+    } finally {
+      setUpdateAvailable(null)
+      setShowConflictDialog(false)
+    }
+  }, [proposalId, t, toast])
 
   if (loading) {
     return (
@@ -872,6 +940,16 @@ function DraftPlanContent() {
       </div>
 
       <div className="container mx-auto py-8 px-4">
+        {/* ─── New-changes-available banner ─── */}
+        {updateAvailable && (
+          <div className="mb-4 flex items-center justify-between gap-4 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm">
+            <span>{t("plan_draft.update_available_banner", { name: updateAvailable.updated_by_name })}</span>
+            <Button size="sm" variant="outline" onClick={reloadProposal} className="shrink-0">
+              {t("plan_draft.update_available_reload")}
+            </Button>
+          </div>
+        )}
+
         {/* ─── Title + Actions ─── */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
@@ -1745,6 +1823,24 @@ function DraftPlanContent() {
           </div>
         </div>
       </div>
+
+      {/* ─── Save-conflict Modal ─────────────────────────── */}
+      <Dialog open={showConflictDialog} onOpenChange={setShowConflictDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("plan_draft.conflict_dialog_title")}</DialogTitle>
+            <DialogDescription>{t("plan_draft.conflict_dialog_desc")}</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" onClick={() => setShowConflictDialog(false)}>
+              {t("plan_draft.conflict_dialog_keep_editing")}
+            </Button>
+            <Button onClick={reloadProposal}>
+              {t("plan_draft.conflict_dialog_reload")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ─── Activity Detail Modal ─────────────────────────── */}
       <Dialog open={!!selectedActivity} onOpenChange={open => !open && setSelectedActivity(null)}>

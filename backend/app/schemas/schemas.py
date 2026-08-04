@@ -4,7 +4,7 @@ Pydantic Schemas for BondAI API
 import uuid
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 # ─────────────────────────────── Auth ────
@@ -14,6 +14,19 @@ class UserRegister(BaseModel):
     password: str = Field(min_length=8)
     full_name: Optional[str] = None
     org_name: str  # Creates a new org on register
+    # Required only when claiming a co-editor placeholder account (see
+    # User.invite_token / auth.py:register) — omitted for a brand-new signup.
+    invite_token: Optional[str] = None
+
+    @field_validator("password")
+    @classmethod
+    def _password_within_bcrypt_limit(cls, v: str) -> str:
+        # bcrypt silently ignores/truncates or outright raises past 72 BYTES
+        # (not characters — Vietnamese diacritics are multi-byte in UTF-8),
+        # so this must reject before hash_password ever sees it.
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Mật khẩu quá dài (tối đa 72 bytes)")
+        return v
 
 
 class UserLogin(BaseModel):
@@ -95,6 +108,12 @@ class VenueResponse(VenueBase):
     is_partner: bool
     data_sources: dict = {}
     created_at: datetime
+    # Without this, code that reads it off a VenueResponse (as opposed to the
+    # ORM Venue model) — e.g. proposals.py's real-time LiteAPI availability
+    # check on search results — hits AttributeError on every single venue,
+    # silently caught and logged, permanently no-op'ing that check (observed
+    # live: "'VenueResponse' object has no attribute 'liteapi_hotel_id'").
+    liteapi_hotel_id: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -204,6 +223,11 @@ class VoteSessionResponse(BaseModel):
 
 class ProposalUpdate(BaseModel):
     content: dict
+    # Optimistic concurrency: the `updated_at` the client last loaded/saw.
+    # Optional (older clients omit it) but when present and stale, the save
+    # is rejected with 409 instead of silently clobbering someone else's
+    # more recent edit — see update_proposal in proposals.py.
+    expected_updated_at: Optional[datetime] = None
 
 
 class ChecklistProgressUpdate(BaseModel):

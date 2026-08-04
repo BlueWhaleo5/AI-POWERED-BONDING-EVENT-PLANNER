@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { searchVenues, getMyFavorites, addFavorite, removeFavorite } from "@/lib/api"
@@ -79,11 +79,21 @@ function ExploreContent() {
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([])
   const [debugError, setDebugError] = useState<string | null>(null)
 
+  // Every doSearch() call claims the next sequence number and only applies
+  // its result if it's still the most recent call by the time it resolves —
+  // guards against out-of-order responses (e.g. rapidly toggling two
+  // amenity filters, where a broader/slower first request could otherwise
+  // resolve after a narrower/faster second one and overwrite it with stale
+  // results). Previously only the category-switch effect had this guard;
+  // every other trigger (Enter, search button, city change, amenity toggle,
+  // clear filter) had none.
+  const searchSeqRef = useRef(0)
+
   useEffect(() => {
     let cancelled = false
     setSearchQuery(cat.query)
     setSelectedAmenities([])
-    doSearch(cat.query, city, cat.venueTypes, [], () => cancelled)
+    doSearch(cat.query, city, cat.venueTypes, [])
     if (user) {
       getMyFavorites().then((fav: any[]) => {
         if (cancelled) return
@@ -93,33 +103,36 @@ function ExploreContent() {
     return () => { cancelled = true }
   }, [typeParam, user])
 
-  const doSearch = async (q: string, c: string, vTypes?: string[], amens?: string[], isStale?: () => boolean) => {
+  const doSearch = async (q: string, c: string, vTypes?: string[], amens?: string[]) => {
+    const seq = ++searchSeqRef.current
+    const isStale = () => searchSeqRef.current !== seq
+
     if (typeParam === "favorites") {
       setLoading(true)
       try {
         const fav = await getMyFavorites()
-        if (isStale?.()) return
+        if (isStale()) return
         setVenues(fav)
         setFavorites(new Set(fav.map((v: any) => String(v.id))))
       } catch (e: any) {
-        if (isStale?.()) return
+        if (isStale()) return
         setVenues([]); setDebugError(String(e))
       }
-      finally { if (!isStale?.()) setLoading(false) }
+      finally { if (!isStale()) setLoading(false) }
       return
     }
     setLoading(true)
     setDebugError(null)
     try {
       const res = await searchVenues(q || "địa điểm du lịch", c, vTypes, amens ?? selectedAmenities)
-      if (isStale?.()) return
+      if (isStale()) return
       setVenues(res.map((r: any) => r.venue || r))
     } catch (e: any) {
-      if (isStale?.()) return
+      if (isStale()) return
       setDebugError(String(e))
       setVenues([])
     }
-    finally { if (!isStale?.()) setLoading(false) }
+    finally { if (!isStale()) setLoading(false) }
   }
 
   const toggleAmenity = (amenityId: string) => {

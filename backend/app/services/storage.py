@@ -81,7 +81,8 @@ async def upload_image(
     Returns the public URL for the uploaded file.
     """
     bucket = bucket or settings.S3_BUCKET_VENUES
-    key = f"venues/{uuid.uuid4().hex[:8]}_{filename}"
+    safe_name = Path(filename).name  # strip any path components, same as upload_venue_image
+    key = f"venues/{uuid.uuid4().hex[:8]}_{safe_name}"
 
     async with _get_client() as s3:
         await s3.put_object(

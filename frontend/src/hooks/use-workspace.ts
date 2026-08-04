@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { getWsToken } from "@/lib/api";
 
 // Dynamic import so socket.io-client doesn't crash in SSR
 async function getIO() {
@@ -40,18 +41,39 @@ export interface LockedCell {
   color: string;
 }
 
+export interface ProposalUpdatedEvent {
+  updated_by_user_id: string;
+  updated_by_name: string;
+  updated_at: string;
+}
+
 export interface UseWorkspaceOptions {
   workspaceId: string | null;
   userId: string;
   userName: string;
   onCellChange?: (cellId: string, value: any, userId: string) => void;
+  // Fired when someone else saves the proposal (see proposals.py:
+  // update_proposal) — the page has no live field-level merge, so this is
+  // the signal to show a "new changes available" prompt instead of the user
+  // finding out only after their own overwrite-on-save.
+  onProposalUpdated?: (event: ProposalUpdatedEvent) => void;
 }
 
-export function useWorkspace({ workspaceId, userId, userName, onCellChange }: UseWorkspaceOptions) {
+export function useWorkspace({ workspaceId, userId, userName, onCellChange, onProposalUpdated }: UseWorkspaceOptions) {
   const [connected, setConnected] = useState(false);
   const [presence, setPresence] = useState<WorkspaceUser[]>([]);
   const [lockedCells, setLockedCells] = useState<Record<string, LockedCell>>({});
   const socketRef = useRef<any>(null);
+
+  // Callbacks are read via refs inside the socket handlers below so a new
+  // render (new inline function identity) doesn't require tearing down and
+  // reconnecting the socket — the connect effect intentionally only depends
+  // on [workspaceId, userId, userName]. Without this, handlers captured the
+  // very first render's callback forever (stale closure).
+  const onCellChangeRef = useRef(onCellChange);
+  useEffect(() => { onCellChangeRef.current = onCellChange; }, [onCellChange]);
+  const onProposalUpdatedRef = useRef(onProposalUpdated);
+  useEffect(() => { onProposalUpdatedRef.current = onProposalUpdated; }, [onProposalUpdated]);
 
   useEffect(() => {
     if (!workspaceId || !userId) return;
@@ -60,12 +82,22 @@ export function useWorkspace({ workspaceId, userId, userName, onCellChange }: Us
 
     const connectSocket = async () => {
       try {
-        const io = await getIO();
+        // Fetch a short-lived token over the already-authenticated REST
+        // session — the backend uses it to resolve who's actually connecting
+        // instead of trusting the client-supplied userId below (see
+        // ws/workspace.py: join_workspace rejects unauthorized workspace_ids).
+        const [io, wsToken] = await Promise.all([getIO(), getWsToken()]);
+        // The effect may have been cleaned up (fast navigation/unmount)
+        // while the above was in flight — creating and assigning the socket
+        // now would orphan a connection the cleanup below never runs for.
+        if (!mounted) return;
+
         const socket = io(WS_URL, {
           path: WS_PATH,
           transports: ["websocket", "polling"],
           reconnectionAttempts: 5,
           reconnectionDelay: 2000,
+          auth: wsToken ? { token: wsToken } : undefined,
         });
 
         socketRef.current = socket;
@@ -111,7 +143,16 @@ export function useWorkspace({ workspaceId, userId, userName, onCellChange }: Us
 
         socket.on("cell_changed", (data: any) => {
           if (!mounted) return;
-          onCellChange?.(data.cell_id, data.value, data.user_id);
+          onCellChangeRef.current?.(data.cell_id, data.value, data.user_id);
+        });
+
+        socket.on("proposal_updated", (data: any) => {
+          if (!mounted) return;
+          onProposalUpdatedRef.current?.({
+            updated_by_user_id: data.updated_by_user_id,
+            updated_by_name: data.updated_by_name,
+            updated_at: data.updated_at,
+          });
         });
 
       } catch (err) {

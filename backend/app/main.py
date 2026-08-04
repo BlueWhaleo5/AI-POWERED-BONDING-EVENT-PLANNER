@@ -6,13 +6,37 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.dynamic_settings import init_dynamic_settings
-from app.db.session import engine, Base
+from sqlalchemy import update
+from app.db.session import engine, Base, AsyncSessionLocal
 from app.db.qdrant import ensure_collection
 from app.services.storage import ensure_bucket
+from app.models.models import Proposal, ProposalStatus
 from app.api.v1.routers import auth, venues, proposals, users, admin, payments, chat
 from app.ws.workspace import socket_app
 
 settings = get_settings()
+
+
+async def _recover_stuck_proposals() -> None:
+    """Proposal generation runs as an in-process asyncio task (see
+    proposals.py: _run_proposal_generation), not a durable job queue — if the
+    server crashes or is redeployed mid-generation, the row is left at
+    status="processing" forever with nobody to ever mark it failed. A server
+    restart is exactly the moment we can detect that: any proposal still
+    "processing" at startup must be orphaned from a run that never finished.
+    """
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(
+            update(Proposal)
+            .where(Proposal.status == ProposalStatus.processing)
+            .values(
+                status=ProposalStatus.failed,
+                error_message="Server restarted while generating this proposal. Please try generating again.",
+            )
+        )
+        await db.commit()
+        if result.rowcount:
+            print(f"[WARNING] Recovered {result.rowcount} proposal(s) stuck in 'processing' from a previous run")
 
 
 @asynccontextmanager
@@ -23,8 +47,16 @@ async def lifespan(app: FastAPI):
     if settings.APP_ENV == "development":
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-    await ensure_collection()
+    try:
+        await ensure_collection()
+    except Exception as exc:
+        # Qdrant Cloud can be briefly unreachable (network blip, cold start).
+        # Venue search will fail until it recovers, but the rest of the API
+        # (auth, users, payments, ...) doesn't depend on Qdrant and shouldn't
+        # be taken down by it.
+        print(f"[WARNING] Qdrant unavailable at startup, continuing without it: {exc}")
     await ensure_bucket()
+    await _recover_stuck_proposals()
     print("BondAI backend started")
     yield
     # Shutdown

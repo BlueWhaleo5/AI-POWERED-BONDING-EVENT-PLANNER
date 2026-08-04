@@ -30,7 +30,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, fullName: string, orgName: string) => Promise<void>;
+  signUp: (email: string, password: string, fullName: string, orgName: string, inviteToken?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -87,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * signUp: đăng ký → server set cookie → invalidate để load user.
    */
   const signUp = useCallback(
-    async (email: string, password: string, fullName: string, orgName: string) => {
-      await apiRegister(email, password, fullName, orgName);
+    async (email: string, password: string, fullName: string, orgName: string, inviteToken?: string) => {
+      await apiRegister(email, password, fullName, orgName, inviteToken);
       await qc.invalidateQueries({ queryKey: ["auth", "me"] });
     },
     [qc]

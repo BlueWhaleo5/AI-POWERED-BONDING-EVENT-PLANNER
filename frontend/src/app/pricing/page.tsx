@@ -105,7 +105,12 @@ function PricingContent() {
   const momoResultCode = searchParams.get("resultCode");
 
   useEffect(() => {
-    if (showSuccess) setToast({ type: "ok", text: "Thanh toán thành công! Tài khoản của bạn đã được nâng cấp lên Pro!" });
+    // "Đang xác nhận" (in-progress), not a completed-tense claim — the
+    // Stripe webhook, not this redirect, is the real source of truth for
+    // whether Pro actually activated (same reasoning as the MoMo path
+    // below). The effect further down confirms via /payments/status and
+    // only then shows a definitive success/pending message.
+    if (showSuccess) setToast({ type: "ok", text: "Thanh toán thành công! Đang xác nhận nâng cấp gói Pro..." });
     if (showCanceled) setToast({ type: "err", text: "Thanh toán đã bị huỷ. Bạn vẫn đang dùng gói Free" });
   }, [showSuccess, showCanceled]);
 
@@ -123,28 +128,51 @@ function PricingContent() {
     }
   }, [momoReturn, momoResultCode]);
 
-  // Fetch current subscription status
-  const fetchStatus = () => {
-    if (!user) return;
-    fetch(`${API_BASE_URL}/payments/status`, { credentials: "include" })
-      .then(r => r.json())
-      .then(d => {
-        setCurrentPlan(d.plan ?? "free");
-        setSubscriptionStatus(d.subscription_status);
-        setPeriodEnd(d.current_period_end);
-        setMomoAvailable(!!d.momo_available);
-      })
-      .catch(() => { });
+  // Fetch current subscription status. Returns the fetched data so callers
+  // that need to react to the *result* (not just refresh the page state)
+  // can await it — see the Stripe/MoMo confirmation effects below.
+  const fetchStatus = async () => {
+    if (!user) return null;
+    try {
+      const r = await fetch(`${API_BASE_URL}/payments/status`, { credentials: "include" });
+      const d = await r.json();
+      setCurrentPlan(d.plan ?? "free");
+      setSubscriptionStatus(d.subscription_status);
+      setPeriodEnd(d.current_period_end);
+      setMomoAvailable(!!d.momo_available);
+      return d;
+    } catch {
+      return null;
+    }
   };
 
-  useEffect(fetchStatus, [user]);
+  useEffect(() => { fetchStatus(); }, [user]);
 
   // MoMo IPN might land a beat after our own redirect — poll /status briefly.
   useEffect(() => {
     if (!momoReturn || momoResultCode !== "0") return;
-    const t = setTimeout(fetchStatus, 2500);
+    const t = setTimeout(() => { fetchStatus(); }, 2500);
     return () => clearTimeout(t);
   }, [momoReturn, momoResultCode]);
+
+  // Stripe webhook might land a beat after our own redirect too — poll and
+  // only claim success once the backend actually confirms plan="pro",
+  // instead of trusting the redirect itself (checkout.session.completed
+  // could be delayed or fail entirely).
+  useEffect(() => {
+    if (!showSuccess) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      const d = await fetchStatus();
+      if (cancelled) return;
+      if (d?.plan === "pro") {
+        setToast({ type: "ok", text: "Thanh toán thành công! Tài khoản của bạn đã được nâng cấp lên Pro!" });
+      } else {
+        setToast({ type: "err", text: "Thanh toán đang được xử lý. Nếu gói Pro chưa kích hoạt sau vài phút, vui lòng liên hệ hỗ trợ." });
+      }
+    }, 2500);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [showSuccess]);
 
   const handleCheckout = async () => {
     if (!user) { router.push("/login"); return; }

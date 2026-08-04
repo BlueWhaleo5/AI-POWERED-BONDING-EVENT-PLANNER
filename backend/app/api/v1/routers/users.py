@@ -83,13 +83,20 @@ async def count_my_proposals(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    """Mirrors BOTH caps that POST /proposals/generate actually enforces
+    (see proposals.py) — the 5-total-stored cap AND the 3-per-month cap.
+    Previously this only reported the stored cap, so the dashboard's
+    remaining-slots UI could show room to create (e.g. "3/5") while the
+    backend would still 403 on the monthly limit."""
+    from datetime import datetime
+    from app.models.models import Organization, PlatformRole
+
     result = await db.execute(
         select(func.count()).where(Proposal.created_by == current_user.id)
     )
     count = result.scalar_one()
     plan = "free"
     try:
-        from app.models.models import Organization
         org_res = await db.execute(
             select(Organization).where(Organization.id == current_user.org_id)
         )
@@ -97,11 +104,30 @@ async def count_my_proposals(
         plan = org_obj.plan.value if org_obj else "free"
     except Exception:
         pass
+
+    is_staff = current_user.platform_role != PlatformRole.member
+    now = datetime.now()
+    first_day_of_month = datetime(now.year, now.month, 1)
+    monthly_count_res = await db.execute(
+        select(func.count()).where(
+            Proposal.created_by == current_user.id,
+            Proposal.created_at >= first_day_of_month,
+        )
+    )
+    monthly_count = monthly_count_res.scalar_one()
+    monthly_limit = 3 if (plan == "free" and not is_staff) else None
+
+    can_create = plan != "free" or count < FREE_PLAN_MAX_PROPOSALS
+    if monthly_limit is not None and monthly_count >= monthly_limit:
+        can_create = False
+
     return {
         "count": count,
         "limit": FREE_PLAN_MAX_PROPOSALS if plan == "free" else None,
+        "monthly_count": monthly_count,
+        "monthly_limit": monthly_limit,
         "plan": plan,
-        "can_create": plan != "free" or count < FREE_PLAN_MAX_PROPOSALS,
+        "can_create": can_create,
     }
 
 

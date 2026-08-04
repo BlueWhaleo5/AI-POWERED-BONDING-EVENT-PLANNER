@@ -18,6 +18,7 @@ def get_qdrant_client() -> AsyncQdrantClient:
     return AsyncQdrantClient(
         url=settings.QDRANT_URL,
         api_key=settings.QDRANT_API_KEY,
+        timeout=30,
     )
 
 
@@ -52,11 +53,17 @@ async def ensure_collection():
     #            field alongside custom shard-key routing.
     # `geo`   — geo index enables GeoRadius / GeoBoundingBox filters.
     # `venue_types` — keyword index for type-based filtering.
+    # `price_per_person` — numeric index for the max-budget Range filter
+    #            (search.py). Missing this made every search that passed
+    #            max_price_per_person fail with Qdrant 400 "Index required
+    #            but not found" (observed live), silently falling back to
+    #            the plain-Postgres path on every single request.
     for field, schema in [
         ("city", PayloadSchemaType.KEYWORD),
         ("geo", PayloadSchemaType.GEO),
         ("venue_types", PayloadSchemaType.KEYWORD),
         ("amenities", PayloadSchemaType.KEYWORD),
+        ("price_per_person", PayloadSchemaType.FLOAT),
     ]:
         try:
             await client.create_payload_index(

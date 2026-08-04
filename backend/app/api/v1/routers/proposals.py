@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Backgro
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
+from sqlalchemy.exc import IntegrityError
 from app.db.session import get_db, AsyncSessionLocal
 from app.services.storage import upload_image
 from app.models.models import (
@@ -74,7 +75,17 @@ async def _get_or_create_workspace(proposal_id: uuid.UUID, db: AsyncSession) -> 
         return workspace
     workspace = Workspace(proposal_id=proposal_id)
     db.add(workspace)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # The draft page fires several comment-loading requests in parallel
+        # on mount (one per tab/item_ref) — two can both see "no workspace
+        # yet" and race to insert, and the loser hits
+        # workspaces_proposal_id_key (observed live: 500 on GET
+        # /proposals/{id}/comments). The winner's row is what we want here.
+        await db.rollback()
+        result = await db.execute(select(Workspace).where(Workspace.proposal_id == proposal_id))
+        return result.scalar_one()
     await db.refresh(workspace)
     return workspace
 
@@ -284,10 +295,13 @@ async def _run_proposal_generation(proposal_id: str) -> None:
                         if not liteapi_id:
                             match = await match_venue_to_hotel(venue_obj.name, venue_obj.latitude, venue_obj.longitude)
                             if match:
-                                # Cache it
-                                venue_obj.liteapi_hotel_id = match.hotel_id
-                                venue_obj.ota_last_synced_at = datetime.utcnow()
-                                await db.commit()
+                                # venue_obj is a VenueResponse (Pydantic, from
+                                # the search result) not the ORM Venue row, so
+                                # it can't be mutated/committed here to cache
+                                # the match — enrich_proposal_ota does that
+                                # caching correctly later in this same
+                                # generation flow via the actual DB row. Just
+                                # use the match for this filtering decision.
                                 liteapi_id = match.hotel_id
                         
                         if liteapi_id:
@@ -369,7 +383,13 @@ async def submit_vote(
     payload: VoteSubmit,
     db: AsyncSession = Depends(get_db),
 ):
-    """Submit an employee vote on a venue and RSVP info. No auth required."""
+    """Submit an employee vote on a venue and RSVP info. No auth required.
+
+    Upserts on (session_id, voter_name) — a resubmit (double-click, retry
+    after a timeout, or the voter deliberately changing their answer) updates
+    the same row instead of creating a duplicate, which would otherwise
+    double-count that person in run_smart_allocation's headcount/grouping.
+    """
     session_result = await db.execute(select(VoteSession).where(VoteSession.id == session_id))
     session = session_result.scalar_one_or_none()
     if not session:
@@ -377,10 +397,16 @@ async def submit_vote(
     if session.expires_at and session.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=410, detail="Voting link has expired")
 
-    new_response = VoteResponse(
-        session_id=session_id,
+    existing_result = await db.execute(
+        select(VoteResponse).where(
+            VoteResponse.session_id == session_id,
+            VoteResponse.voter_name == payload.voter_name,
+        )
+    )
+    response = existing_result.scalar_one_or_none()
+
+    fields = dict(
         venue_id=payload.venue_id,
-        voter_name=payload.voter_name,
         rating=payload.rating,
         voted_date=payload.voted_date,
         feedback=payload.feedback,
@@ -390,8 +416,21 @@ async def submit_vote(
         shirt_size=payload.shirt_size,
         plus_ones=payload.plus_ones,
     )
-    db.add(new_response)
-    await db.commit()
+
+    if response:
+        for key, value in fields.items():
+            setattr(response, key, value)
+    else:
+        db.add(VoteResponse(session_id=session_id, voter_name=payload.voter_name, **fields))
+
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Concurrent double-submit raced past the check above — the other
+        # request already saved this voter's response, so this one is a
+        # no-op rather than a duplicate.
+        await db.rollback()
+
     return {"message": "Vote and RSVP submitted, thank you!"}
 
 
@@ -504,7 +543,7 @@ async def toggle_public_suggestion_vote(
         return {"voted": False}
 
     db.add(VenueSuggestionVote(suggestion_id=suggestion_id, voter_name=payload.voter_name))
-    
+
     # Notification & Realtime Emit
     notification = VoteSessionNotification(
         session_id=session.id,
@@ -513,7 +552,15 @@ async def toggle_public_suggestion_vote(
         meta_data={"author_name": payload.voter_name}
     )
     db.add(notification)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # A double-click or slow-network retry raced past the existing_vote
+        # check above and lost to another in-flight request for the same
+        # (suggestion_id, voter_name) — that request already recorded the
+        # vote, so this one is a no-op success rather than a 500.
+        await db.rollback()
+        return {"voted": True}
     await db.refresh(notification)
 
     await sio.emit("suggestion_voted", {
@@ -650,11 +697,45 @@ async def update_proposal(
     if proposal.status != "done":
         raise HTTPException(status_code=400, detail="Can only edit completed proposals")
 
+    # Optimistic concurrency: the editor page has no field-level locking or
+    # live merge (see PresenceBar/useWorkspace — real-time is presence/cursor
+    # only, full operational-transform is a future phase per the code's own
+    # comments). Without this check, a creator and co-editor who both have
+    # the page open would silently overwrite each other's saves — whoever
+    # PUTs last wins with zero warning. Compare at second resolution since
+    # JSON round-tripping through the client drops sub-second precision.
+    if payload.expected_updated_at and abs(
+        (proposal.updated_at - payload.expected_updated_at).total_seconds()
+    ) >= 1:
+        raise HTTPException(
+            status_code=409,
+            detail="CONFLICT: Kế hoạch đã được người khác cập nhật. Vui lòng tải lại trước khi lưu tiếp.",
+        )
+
     from app.services.ota import enrich_proposal_ota
     enriched_content = await enrich_proposal_ota(payload.content, proposal.input_matrix, db)
     proposal.content = enriched_content
     await db.commit()
     await db.refresh(proposal)
+
+    # Best-effort: let any other tab open on this proposal's workspace know
+    # fresh content is available, instead of leaving them to find out only
+    # via a manual reload (see finding: page polls once at load and never
+    # again after status="done").
+    try:
+        await sio.emit(
+            "proposal_updated",
+            {
+                "workspace_id": str(proposal.id),
+                "updated_by_user_id": str(current_user.id),
+                "updated_by_name": current_user.full_name or current_user.email,
+                "updated_at": proposal.updated_at.isoformat(),
+            },
+            room=str(proposal.id),
+        )
+    except Exception:
+        logger.warning(f"Failed to broadcast proposal_updated for {proposal.id}", exc_info=True)
+
     return proposal
 
 
@@ -715,6 +796,18 @@ async def set_co_editor(
     user_res = await db.execute(select(User).where(User.email == payload.email))
     co_editor = user_res.scalar_one_or_none()
 
+    if co_editor and co_editor.org_id != current_user.org_id:
+        # `email` is globally unique across the platform (one User row per
+        # email), so an existing match from a DIFFERENT org can't simply be
+        # attached here — that would hand a stranger from another org full
+        # read/edit access to this org's proposal. The "existing user" path
+        # below only makes sense for a user who already belongs to this org.
+        raise HTTPException(
+            status_code=400,
+            detail="Email này đã thuộc về một tổ chức khác trên hệ thống. Vui lòng mời bằng email khác.",
+        )
+
+    new_invite_token: str | None = None
     if not co_editor:
         # Only counts against the cap when this actually adds a NEW member —
         # re-designating an existing org member as co-editor doesn't grow headcount.
@@ -730,19 +823,21 @@ async def set_co_editor(
 
         from app.core.security import hash_password
         import uuid
+        new_invite_token = secrets.token_urlsafe(32)
         co_editor = User(
             org_id=current_user.org_id,
             email=payload.email,
             hashed_password=hash_password(str(uuid.uuid4())),
             full_name=payload.email,
-            role="viewer"
+            role="viewer",
+            invite_token=new_invite_token,
         )
         db.add(co_editor)
         await db.flush()
 
     proposal.co_editor_id = co_editor.id
     proposal.co_editor_email = payload.email
-        
+
     await db.commit()
     await db.refresh(proposal)
 
@@ -750,9 +845,23 @@ async def set_co_editor(
     from app.services.email import send_invitation_email
     from app.core.config import get_settings as _get_settings
     _settings = _get_settings()
-    proposal_link = f"{_settings.FRONTEND_URL}/plan/draft?id={proposal.id}"
+    proposal_path = f"/plan/draft?id={proposal.id}"
     inviter_name = current_user.full_name or current_user.email
-    
+
+    if new_invite_token:
+        # Brand-new placeholder account — route through registration so the
+        # invite token gets claimed (see auth.py:register) before landing on
+        # the plan.
+        import urllib.parse
+        params = urllib.parse.urlencode({
+            "email": payload.email,
+            "invite_token": new_invite_token,
+            "next": proposal_path,
+        })
+        proposal_link = f"{_settings.FRONTEND_URL}/register?{params}"
+    else:
+        proposal_link = f"{_settings.FRONTEND_URL}{proposal_path}"
+
     background_tasks.add_task(send_invitation_email, payload.email, inviter_name, proposal_link)
 
     return {

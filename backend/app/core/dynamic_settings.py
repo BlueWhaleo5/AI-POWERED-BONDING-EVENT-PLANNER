@@ -15,7 +15,8 @@ from pydantic import BaseModel, Field
 logger = logging.getLogger(__name__)
 
 # Đường dẫn tới file JSON (relative với thư mục backend/)
-_SETTINGS_FILE = Path(__file__).parents[3] / "dynamic_settings.json"
+# __file__ = backend/app/core/dynamic_settings.py → parents[2] = backend/
+_SETTINGS_FILE = Path(__file__).parents[2] / "dynamic_settings.json"
 
 
 class DynamicSettingsSchema(BaseModel):

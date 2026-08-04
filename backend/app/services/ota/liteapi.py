@@ -520,7 +520,14 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                                     rec_venue["estimated_cost"] = price_val
                                     rec_venue["price_note"] = f"{price_val:,} VNĐ / đêm"
 
-                                    # Update schedule names
+                                    # Update schedule names — and, matching the
+                                    # non-swap path below, propagate the new
+                                    # hotel's price onto the check-in timeline
+                                    # item. Without this the budget recompute
+                                    # (which sums item["estimated_cost"], not
+                                    # rec_venue) keeps the stale/original
+                                    # hotel's price instead of the swapped-in
+                                    # one's.
                                     if old_name:
                                         for day in content.get("schedule", []):
                                             for item in day.get("timeline", []):
@@ -528,6 +535,14 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
                                                     item["venue_name"] = new_name
                                                 if old_name.lower() in item.get("activity", "").lower():
                                                     item["activity"] = item["activity"].replace(old_name, new_name)
+                                                if item.get("venue_name") == new_name or new_name.lower() in item.get("activity", "").lower():
+                                                    activity_lower = item.get("activity", "").lower()
+                                                    if any(kw in activity_lower for kw in ["check-in", "check in", "nhận phòng", "nhan phong"]):
+                                                        item["estimated_cost"] = price_val
+                                                        item["price_note"] = f"{price_val:,} VNĐ / đêm"
+                                                    else:
+                                                        item["estimated_cost"] = 0
+                                                        item["price_note"] = "Bao gồm trong phòng"
 
                                     # Resolve direct URL for new hotel
                                     new_direct_url = await resolve_booking_url(new_name)
@@ -681,8 +696,14 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
     if bb and "schedule" in content:
         new_catering = 0
         new_activities = 0
-        new_venue_rental = 0
-        
+        # (day_index, per_night_cost) for each check-in item, in schedule order.
+        # Each check-in item's estimated_cost is a PER-NIGHT rate (see comment
+        # above: "Use nightly rate to prevent double multiplication") — for a
+        # multi-hotel itinerary there is one entry per hotel stay, each valid
+        # only for the nights that specific hotel is actually used, not the
+        # whole trip's night count.
+        accommodation_stays: list[tuple[int, int]] = []
+
         def is_catering(activity_name: str) -> bool:
             name = (activity_name or "").lower()
             keywords = ["ăn", "uống", "bữa", "sáng", "trưa", "tối", "tiệc", "gala", "dinner", "lunch", "breakfast", "catering", "buffet", "nướng", "bbq",
@@ -694,30 +715,36 @@ async def enrich_proposal_ota(content: dict, input_matrix: dict, db: AsyncSessio
             keywords = ["check-in", "check in", "nhận phòng", "nhan phong"]
             return any(kw in name for kw in keywords)
 
-        for day in content.get("schedule", []):
+        schedule_days = content.get("schedule", [])
+        for day_index, day in enumerate(schedule_days):
             for item in day.get("timeline", []):
                 cost = int(item.get("estimated_cost") or 0)
                 activity = item.get("activity", "")
                 if is_catering(activity):
                     new_catering += cost
                 elif is_accommodation(activity):
-                    new_venue_rental += cost
+                    if cost > 0:
+                        accommodation_stays.append((day_index, cost))
                 else:
                     # Do not count transport items under activities
                     if any(kw in activity.lower() for kw in ["di chuyển", "di chuyen", "đón đoàn", "don doan"]):
                         pass
                     else:
                         new_activities += cost
-                    
+
         bb["catering"] = new_catering
         bb["activities"] = new_activities
         bb["transportation"] = transport_cost if found_transport else 0
-        
-        if new_venue_rental > 0:
-            # Most hotels charge per night, which is max(duration_days - 1, 1)
-            nights = max(duration_days - 1, 1)
-            bb["venue_rental"] = new_venue_rental * nights
-        
+
+        if accommodation_stays:
+            total_days = len(schedule_days) or duration_days
+            new_venue_rental = 0
+            for i, (day_index, per_night_cost) in enumerate(accommodation_stays):
+                next_day_index = accommodation_stays[i + 1][0] if i + 1 < len(accommodation_stays) else total_days
+                nights_for_stay = max(next_day_index - day_index, 1)
+                new_venue_rental += per_night_cost * nights_for_stay
+            bb["venue_rental"] = new_venue_rental
+
         bb["total"] = (
             int(bb.get("venue_rental") or 0) +
             int(bb.get("catering") or 0) +

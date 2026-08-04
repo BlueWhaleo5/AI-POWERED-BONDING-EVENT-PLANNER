@@ -114,21 +114,6 @@ function SectionHeader({ title, icon: Icon }: { title: string; icon: any }) {
   );
 }
 
-// ─── Role Badge ───────────────────────────────────────────────────────────────
-
-function RoleBadge({ role }: { role: string }) {
-  const map: Record<string, string> = {
-    admin: "bg-purple-100 text-purple-700",
-    hr: "bg-blue-100 text-blue-700",
-    viewer: "bg-slate-100 text-slate-600",
-  };
-  return (
-    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${map[role] ?? "bg-gray-100 text-gray-600"}`}>
-      {role}
-    </span>
-  );
-}
-
 // ─── Platform Role Badge ────────────────────────────────────────────────────────
 
 function PlatformRoleBadge({ role }: { role: string }) {
@@ -267,7 +252,17 @@ export default function AdminPage() {
         method: "PUT",
         body: JSON.stringify({ status: newStatus }),
       });
-      setTickets(prev => prev.map(t => t.id === ticketId ? { ...t, status: newStatus as TicketRow["status"] } : t));
+      // If a status filter is active and this update moves the ticket out
+      // of it (e.g. resolving one while filtered to "Mới"), drop it from
+      // the visible list instead of leaving it looking stale until the tab
+      // is reloaded.
+      const movedOutOfFilter = ticketsStatusFilter && newStatus !== ticketsStatusFilter;
+      setTickets(prev =>
+        movedOutOfFilter
+          ? prev.filter(t => t.id !== ticketId)
+          : prev.map(t => t.id === ticketId ? { ...t, status: newStatus as TicketRow["status"] } : t)
+      );
+      if (movedOutOfFilter) setTicketsTotal(prev => Math.max(0, prev - 1));
     } catch (e: any) {
       alert(e.message);
     }

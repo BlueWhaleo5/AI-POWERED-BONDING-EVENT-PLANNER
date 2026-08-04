@@ -127,6 +127,18 @@ def _looks_like_issue_report(history: list[dict], current_message: str) -> bool:
     return any(kw in combined for kw in _ISSUE_KEYWORDS)
 
 
+def _ticket_already_created(history: list[dict]) -> bool:
+    """The confirmation message is the literal reply text sent back (and
+    echoed into the client's local history) the turn a ticket was created —
+    its presence means this conversation already has one, so the forced
+    cutoff below must not fire again just because earlier user messages
+    still contain issue keywords."""
+    return any(
+        t.get("role") == "assistant" and _TICKET_CONFIRMATION_MSG in t.get("content", "")
+        for t in history
+    )
+
+
 async def _identify_user_id(request: Request) -> Optional[str]:
     """Best-effort: if the visitor happens to be logged in, tag the ticket
     with their user id. Chat works fine anonymously, so any failure here
@@ -143,7 +155,7 @@ async def _identify_user_id(request: Request) -> Optional[str]:
         return None
 
 
-async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request: Request) -> str:
+async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request: Request) -> tuple[str, bool]:
     """If the LLM emitted a [[SUPPORT_TICKET]]...[[/SUPPORT_TICKET]] block,
     strip it from the visible reply and persist a SupportTicket row for the
     admin dashboard. Never lets a ticket-creation failure break the chat
@@ -154,7 +166,16 @@ async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request
     issue. If the model still hasn't closed out after the user has already
     replied once on what looks like a technical issue, force a ticket here
     regardless of what the model said, using the conversation itself as the
-    description. The user should never be stuck in an endless Q&A loop."""
+    description. The user should never be stuck in an endless Q&A loop.
+
+    Returns (visible_reply, ticket_created) — the caller echoes
+    `ticket_created` back in ChatResponse so the frontend can track it as
+    persistent session state (see ChatMessage.ticket_already_created) instead
+    of relying solely on the confirmation text still being within whatever
+    slice of history the client happens to send (it only sends the last N
+    messages, which can roll the confirmation out of view in a long thread —
+    `_ticket_already_created` below is kept only as a defense-in-depth
+    fallback for clients that don't send the flag)."""
     import json as _json
 
     match = _TICKET_BLOCK_RE.search(reply)
@@ -162,11 +183,13 @@ async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request
     should_force = (
         not match
         and prior_assistant_turns >= 1
+        and not payload.ticket_already_created
+        and not _ticket_already_created(payload.history)
         and _looks_like_issue_report(payload.history, payload.message)
     )
 
     if not match and not should_force:
-        return reply
+        return reply, False
 
     # Ignore whatever text the model wrote around/instead of the block — it
     # may have (incorrectly) mixed in a follow-up question, which would
@@ -207,7 +230,7 @@ async def _extract_and_create_ticket(reply: str, payload: "ChatMessage", request
     except Exception:
         logger.exception("Failed to create support ticket from chat conversation")
 
-    return visible_reply
+    return visible_reply, True
 
 
 _AI_OVERLOAD_MSG = (
@@ -254,11 +277,17 @@ class ChatMessage(BaseModel):
     context: Optional[str] = Field(default=None, max_length=500,
                                     description="Optional page context (e.g. 'planning page', 'vote page')")
     history: list[dict] = Field(default=[], description="Recent conversation history [{role, content}]")
+    # Set by the client once a prior response in this session had
+    # ticket_created=True (see ChatResponse below). `history` only carries
+    # the last few messages, which can roll the ticket confirmation out of
+    # view in a long conversation — this flag is the reliable signal instead.
+    ticket_already_created: bool = False
 
 
 class ChatResponse(BaseModel):
     reply: str
     model_used: str
+    ticket_created: bool = False
 
 
 @router.post("", response_model=ChatResponse)
@@ -334,8 +363,8 @@ async def chat(payload: ChatMessage, request: Request):
 
         response = await llm.ainvoke(lc_messages)
         reply = response.content.strip()
-        reply = await _extract_and_create_ticket(reply, payload, request)
-        return ChatResponse(reply=reply, model_used=model_name)
+        reply, ticket_created = await _extract_and_create_ticket(reply, payload, request)
+        return ChatResponse(reply=reply, model_used=model_name, ticket_created=ticket_created)
 
     except Exception as gemini_err:
         # Fall back to Groq
@@ -362,10 +391,10 @@ async def chat(payload: ChatMessage, request: Request):
 
             response = await llm.ainvoke(lc_messages)
             reply = response.content.strip()
-            reply = await _extract_and_create_ticket(reply, payload, request)
-            return ChatResponse(reply=reply, model_used=groq_model)
+            reply, ticket_created = await _extract_and_create_ticket(reply, payload, request)
+            return ChatResponse(reply=reply, model_used=groq_model, ticket_created=ticket_created)
 
         except Exception as groq_err:
             logger.warning(f"Both AI providers failed. Gemini: {str(gemini_err)[:200]}. Groq: {str(groq_err)[:200]}")
             reply = await _fallback_chat_reply(payload, request)
-            return ChatResponse(reply=reply, model_used="fallback")
+            return ChatResponse(reply=reply, model_used="fallback", ticket_created=True)

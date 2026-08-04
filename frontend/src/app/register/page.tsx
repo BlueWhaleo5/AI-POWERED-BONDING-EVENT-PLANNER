@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Compass, Loader2, Eye, EyeOff, ArrowLeft, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,11 +12,26 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { useTranslation } from "react-i18next"
 
 export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+      <RegisterContent />
+    </Suspense>
+  )
+}
+
+function RegisterContent() {
   const { t } = useTranslation()
   const { signUp } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  // Present when arriving from a co-editor invitation email (see
+  // proposals.py:set_co_editor) — the invited email is locked and the token
+  // is required server-side to claim that placeholder account.
+  const inviteToken = searchParams.get("invite_token") || ""
+  const inviteEmail = searchParams.get("email") || ""
+  const nextPath = searchParams.get("next") || "/dashboard"
   const [form, setForm] = useState({
-    email: "", password: "", confirmPassword: "", fullName: "", orgName: ""
+    email: inviteEmail, password: "", confirmPassword: "", fullName: "", orgName: ""
   })
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -37,8 +52,8 @@ export default function RegisterPage() {
     }
     setLoading(true)
     try {
-      await signUp(form.email, form.password, form.fullName, form.orgName || form.fullName + "'s Team")
-      router.push("/dashboard")
+      await signUp(form.email, form.password, form.fullName, form.orgName || form.fullName + "'s Team", inviteToken || undefined)
+      router.push(nextPath)
     } catch (err: any) {
       setError(err.message || t("register.error_default"))
     } finally {
@@ -117,7 +132,8 @@ export default function RegisterPage() {
                     onChange={e => update("email", e.target.value)}
                     required
                     autoComplete="email"
-                    className="h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50"
+                    readOnly={!!inviteToken}
+                    className={`h-11 bg-background/50 border-white/10 focus-visible:ring-primary/50 ${inviteToken ? "opacity-70 cursor-not-allowed" : ""}`}
                   />
                 </div>
                 <div className="space-y-1.5">

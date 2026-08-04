@@ -2,6 +2,7 @@
 Venue Search Service using Qdrant + Gemini Embedding (Free)
 Optionally reranks results with Cohere Rerank v3 for better precision.
 """
+import asyncio
 import uuid
 import random
 import unicodedata
@@ -104,7 +105,11 @@ def _normalize_city(city: str) -> str:
 
 async def embed_text(text: str) -> list[float]:
     """Generate embedding using Gemini gemini-embedding-001 (FREE)."""
-    result = genai.embed_content(
+    # genai.embed_content is a blocking network call with no async variant —
+    # calling it directly here would stall the whole FastAPI event loop for
+    # its duration on every search request. Offload to a worker thread.
+    result = await asyncio.to_thread(
+        genai.embed_content,
         model=settings.EMBEDDING_MODEL,
         content=text,
         task_type="retrieval_query",
@@ -434,7 +439,11 @@ async def _rerank_with_cohere(query: str, results: list, limit: int) -> list:
             for r in results
         ]
 
-        response = co.rerank(
+        # co.rerank() is the blocking sync SDK (no async client used here) —
+        # offload so a slow Cohere call doesn't stall the event loop for
+        # every other in-flight request.
+        response = await asyncio.to_thread(
+            co.rerank,
             model="rerank-multilingual-v3.0",  # multilingual supports Vietnamese
             query=query,
             documents=documents,
